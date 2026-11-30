@@ -872,31 +872,28 @@ def rapor_online(c=None):
     c = c if c is not None else CFG['online']
     out = []
     pr = out.append
-    pr('İNİN online ekonomi simülasyonu (sim2.py --online, tohum 1337)')
-    pr('Aktif oyun saati cinsinden. Vergisiz, primsiz, tek başına (rakipsiz). Hedef: hızlı BITTI 9,5–10,5;')
-    pr('normal/gerçekçi 8,5–11,5; hızlı Rektör (Sv 34) 8,5–9,5. Takvim bitince bitmediyse son oturum uzar.')
+    pr('İNİN online ekonomi simülasyonu (sim2.py --online)')
+    pr('Aktif oyun saati cinsinden. Vergisiz, primsiz, tek başına (rakipsiz). Hedefler 20 tohumun ORTANCASI için (karar R7):')
+    pr('hızlı BITTI 9,5–10,5; normal/gerçekçi 8,5–11,5; hızlı Rektör (Sv 34) 8,5–9,5. Takvim bitince bitmediyse son oturum uzar.')
     pr('')
     for ad, tk in (('3 gün × 3,33 sa', ONLINE_TAKVIM), ('4 gün × 2,5 sa', ONLINE_TAKVIM4)):
-        pr(f'## Takvim: {ad}  {tk}')
+        pr(f'## Takvim: {ad}  {tk} — 20 tohum (1337..1356), p5 / p50 / p95')
         for a in ARCH:
-            r = run_online(a, tk, c=c)
-            b = r['BITTI']
-            pr(f"{a:9s} BITTI: {b if b is not None else '>dönem':>6}  | " + ' '.join(f'{k}={v}' for k, v in r['ev'].items())
-               + f"  | gelir payı % {r['pay']}")
+            bs, rk, ev, pay = [], [], {}, None
+            for s in range(1337, 1357):
+                r = run_online(a, tk, c=c, seed=s)
+                bs.append(r['BITTI'] if r['BITTI'] is not None else 99)
+                rk.append(r['ev'].get('sv34_rektor', 99))
+                for k, v in r['ev'].items():
+                    ev.setdefault(k, []).append(v)
+                if s == 1337:
+                    pay = r['pay']
+            bs.sort()
+            rk.sort()
+            pr(f"{a:9s} BITTI {bs[1]:5.2f} / {_ortanca(bs):5.2f} / {bs[18]:5.2f}   Rektör {rk[1]:5.2f} / {_ortanca(rk):5.2f} / {rk[18]:5.2f}")
+            pr('          ortanca kilometre taşları: ' + ' '.join(f'{k}={_ortanca(v):.2f}' for k, v in ev.items())
+               + f'  | gelir payı % (tohum 1337) {pay}')
         pr('')
-    pr('## Tohum duyarlılığı (3 gün × 3,33 sa, tohum 1337..1356): BITTI ve Rektör en az / ortanca / en çok')
-    pr('Not: oturum sonundan önce bir seviye kilidini (filo Sv 9, market Sv 10) aşıp aşmamak çevrimdışı geliri')
-    pr('katladığı için tek tohum ±1,5 sa oynar; tohum 1337 dağılımın üst ucundadır.')
-    for a in ARCH:
-        bs, rk = [], []
-        for s in range(1337, 1357):
-            r = run_online(a, ONLINE_TAKVIM, c=c, seed=s)
-            bs.append(r['BITTI'] if r['BITTI'] is not None else 99)
-            rk.append(r['ev'].get('sv34_rektor', 99))
-        bs.sort()
-        rk.sort()
-        pr(f"{a:9s} BITTI {bs[0]:5.2f} / {_ortanca(bs):5.2f} / {bs[-1]:5.2f}   Rektör {rk[0]:5.2f} / {_ortanca(rk):5.2f} / {rk[-1]:5.2f}")
-    pr('')
     pr('## Vergi açıkken tek başına (bilgi: rakipsiz oyuncu da vergiyi öder)')
     for a in ARCH:
         r = run_online(a, ONLINE_TAKVIM, vergi=True, c=c)

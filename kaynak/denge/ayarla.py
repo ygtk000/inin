@@ -3,7 +3,7 @@
 Kullanım: python3 kaynak/denge/ayarla.py taban.json  -> en iyi adayları yazdırır
           python3 kaynak/denge/ayarla.py taban.json --yaz bp bi fp fi jp gp xb  -> ekonomi.json'a yazar
 Online:   python3 kaynak/denge/ayarla.py --online                  -> online taraması (10 saat hedefi)
-          python3 kaynak/denge/ayarla.py --online --yaz bp bi fp fi gp xb yx sv -> ekonomi.json "online"a yazar
+          python3 kaynak/denge/ayarla.py --online --yaz bp bi fp fi gp xb yx sv yk -> ekonomi.json "online"a yazar
           (taban: ekonomi.json'un tek kişilik üst düzey değerleri; tek kişilik değerler değişmez)
 """
 import copy, itertools, json, os, sys
@@ -69,12 +69,13 @@ def score(c):
 ONLINE_ALANLAR = ('is', 'kira', 'xp', 'isletme', 'filo', 'garaj', 'magaza')
 
 
-def make_online(bp, bi, fp, fi, gp, xb, yx, sv=1.0, on=None):
+def make_online(bp, bi, fp, fi, gp, xb, yx, sv=1.0, yk=1.0, on=None):
     """Online bölümü: tek kişilik üst düzey değerlerden çarpanlarla. Teslimat ücretleri (is) ve kira aynen kalır.
     bp/bi: işletme fiyat/gelir, fp/fi: filo fiyat/gelir, gp: garaj+mağaza fiyatları,
     xb: XP eğrisi (a, b; e sabit), yx: yatırım XP bölücüsü = tek kişilik bölücü × bp × yx,
     sv: seviye gelir çarpanlarının düzlüğü: seviyeCarpan[i] = 1 + (tek kişilik − 1) × sv (sv < 1 -> yükseltmeler
-    daha çok hedef/sink, gelir daha az katlanır; arketipler arası fark ve tohum gürültüsü küçülür).
+    daha çok hedef/sink, gelir daha az katlanır; arketipler arası fark ve tohum gürültüsü küçülür),
+    yk: yükseltme fiyat çarpanları × yk.
     Online'a özgü alanlar (sabitler, yoğunluk, talep, batarya, defter...) korunur."""
     on = copy.deepcopy(on if on is not None else BASE['online'])
     for k in ONLINE_ALANLAR:
@@ -83,6 +84,7 @@ def make_online(bp, bi, fp, fi, gp, xb, yx, sv=1.0, on=None):
         on[k].update(ek)
     I = on['isletme']
     I['seviyeCarpan'] = [round(1 + (x - 1) * sv, 3) for x in I['seviyeCarpan']]
+    I['yukseltme'] = [round(x * yk, 2) for x in I['yukseltme']]
     for k, v in I['kat'].items():
         v[0] = r50(v[0] * bp)
         v[1] = round(v[1] * bi, 1)
@@ -106,55 +108,46 @@ def make_online(bp, bi, fp, fi, gp, xb, yx, sv=1.0, on=None):
     return on
 
 
-ONLINE_TOHUMLAR = [1337 + i for i in range(int(os.environ.get("AYAR_TOHUM", 9)))]
+ONLINE_TOHUMLAR = [1337 + i for i in range(int(os.environ.get("AYAR_TOHUM", 20)))]
 
 
 def score_online(on, tohumlar=ONLINE_TOHUMLAR):
-    """Hata: tohumların ORTANCASI hedefe göre (hızlı BITTI 10, Rektör 9; normal/gerçekçi 10 ± 1) + tohum 1337'nin
-    hedef aralık dışına taşması. Tek tohum gürültülü: seviye kilidi oturum bitmeden aşılırsa çevrimdışı gelir
-    katlanır, bitişi ±1,5 sa oynatır."""
-    def bit(r):
-        return r['BITTI'] if r['BITTI'] is not None else 30
-    b, b0, rek = {}, {}, []
+    """Hata: tohumların ORTANCASI hedefe göre (karar R7: hedef tipik oyuncu için) — hızlı BITTI 10, Rektör 9,
+    normal/gerçekçi 10 ± 1 cezasız."""
+    b, rek = {}, []
     for a in sim2.ARCH:
         xs = []
         for s in tohumlar:
             r = sim2.run_online(a, sim2.ONLINE_TAKVIM, c=on, seed=s)
-            xs.append(bit(r))
-            if s == 1337:
-                b0[a] = bit(r)
+            xs.append(r['BITTI'] if r['BITTI'] is not None else 30)
             if a == 'hizli':
                 rek.append(r['ev'].get('sv34_rektor', 30))
-                if s == 1337:
-                    rek0 = rek[-1]
         b[a] = sim2._ortanca(xs)
     rk = sim2._ortanca(rek)
     err = (b['hizli'] - 10) ** 2 * 4 + (rk - 9) ** 2 * 4
     for a in ('normal', 'gercekci'):
         err += max(0, abs(b[a] - 10) - 1.0) ** 2 * 4 + (b[a] - 10) ** 2 * 0.2
-    dis = lambda x, lo, hi: max(0, lo - x, x - hi)
-    err += 4 * (dis(b0['hizli'], 9.5, 10.5) ** 2 + dis(rek0, 8.5, 9.5) ** 2
-                + dis(b0['normal'], 8.5, 11.5) ** 2 + dis(b0['gercekci'], 8.5, 11.5) ** 2)
-    return err, dict(ortanca=b, t1337=b0), dict(ortanca=rk, t1337=rek0), None
+    return err, b, rk, None
 
 
 if __name__ == '__main__' and ONLINE:
     if '--yaz' in sys.argv:
         i = sys.argv.index('--yaz')
-        vals = [float(x) for x in sys.argv[i + 1:i + 9]]
+        vals = [float(x) for x in sys.argv[i + 1:i + 10]]
         on = make_online(*vals)
-        on['_ayar'] = {'tarih': '2026-11-30', 'komut': 'python3 kaynak/denge/ayarla.py --online --yaz ' + ' '.join(sys.argv[i + 1:i + 9]),
-                       'carpanlar': dict(zip(('bp', 'bi', 'fp', 'fi', 'gp', 'xb', 'yx', 'sv'), vals)),
-                       'taban': 'ekonomi.json tek kişilik üst düzey değerler', 'tohum': 1337,
+        on['_ayar'] = {'tarih': '2026-11-30', 'komut': 'python3 kaynak/denge/ayarla.py --online --yaz ' + ' '.join(sys.argv[i + 1:i + 10]),
+                       'carpanlar': dict(zip(('bp', 'bi', 'fp', 'fi', 'gp', 'xb', 'yx', 'sv', 'yk'), vals)),
+                       'taban': 'ekonomi.json tek kişilik üst düzey değerler',
+                       'tohum': 'ortanca, tohum %d..%d' % (ONLINE_TOHUMLAR[0], ONLINE_TOHUMLAR[-1]),
                        'takvim': sim2.ONLINE_TAKVIM}
         tam = json.load(open(os.path.join(HERE, 'ekonomi.json'), encoding='utf8'))
         tam['online'] = on
         json.dump(tam, open(os.path.join(HERE, 'ekonomi.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=2)
         err, b, rek, _ = score_online(on)
-        print('yazıldı', vals, 'BITTI', b, 'rektör', rek)
+        print('yazıldı', vals, 'BITTI ortanca', b, 'rektör ortanca', rek)
         sys.exit()
     G = [[float(x) for x in a.split(',')] for a in sys.argv[2:] if a != '--online']
-    izgara = G if G else [[0.4, 0.5, 0.6], [0.3, 0.4, 0.5], [0.4, 0.5, 0.6], [0.3, 0.4, 0.5], [0.5], [0.3, 0.35, 0.4], [1.0]]
+    izgara = G if G else [[0.5, 0.6], [6], [0.25], [2.65, 2.8, 2.9], [0.4], [0.5], [9, 10], [0.2], [5]]
     best = []
     for vals in itertools.product(*izgara):
         err, b, rek, _ = score_online(make_online(*vals))

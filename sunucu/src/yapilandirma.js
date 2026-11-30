@@ -81,86 +81,86 @@ const yapilandirma = {
     "pass": 260
   },
   "xp": {
-    "a": 125,
-    "b": 58.2,
+    "a": 78,
+    "b": 36.4,
     "e": 1.25,
-    "yatirimBolen": 19
+    "yatirimBolen": 173
   },
   "isletme": {
     "kat": {
       "otomat": [
         200,
-        7.1,
+        45.6,
         2
       ],
       "kucuk": [
         500,
-        19.9,
+        128.4,
         3
       ],
       "kafe": [
         800,
-        29.3,
+        189.0,
         4
       ],
       "berber": [
         600,
-        20.7,
+        133.8,
         4
       ],
       "kirtasiye": [
         700,
-        23.8,
+        153.6,
         5
       ],
       "kafeterya": [
         950,
-        34.9,
+        225.0,
         5
       ],
       "restoran": [
         1200,
-        44.5,
+        286.8,
         6
       ],
       "zincir": [
         1550,
-        57.1,
+        368.4,
         7
       ],
       "cowork": [
         850,
-        27.0,
+        174.0,
         8
       ],
       "magaza": [
         1400,
-        41.3,
+        266.4,
         8
       ],
       "yikama": [
         1100,
-        36.5,
+        235.2,
         8
       ],
       "market": [
         2550,
-        82.5,
+        532.2,
         10
       ]
     },
     "seviyeCarpan": [
       1.0,
-      1.5,
-      2.1,
-      2.8,
-      3.6
+      1.1,
+      1.22,
+      1.36,
+      1.52
     ],
     "yukseltme": [
-      1.3,
-      2.8,
-      5.5,
-      10
+      6.5,
+      14.0,
+      27.5,
+      50.0
     ],
     "mudur": 0.5,
     "kasaSaat": 5,
@@ -272,31 +272,31 @@ const yapilandirma = {
     }
   },
   "filo": {
-    "lisans": 850,
+    "lisans": 600,
     "seviye": 9,
     "izin": {
-      "m": 800,
-      "f": 450,
-      "d": 550,
-      "t": 700
+      "m": 600,
+      "f": 300,
+      "d": 400,
+      "t": 500
     },
-    "scooterTaban": 350,
-    "scooterArtis": 6,
+    "scooterTaban": 250,
+    "scooterArtis": 4,
     "bolgeMax": 8,
-    "istasyon": 700,
-    "gelirTaban": 11.71,
+    "istasyon": 500,
+    "gelirTaban": 43.74,
     "personel": {
       "sarj": [
-        350,
-        40
+        250,
+        20
       ],
       "deng": [
-        550,
-        50
+        400,
+        40
       ],
       "tekn": [
-        450,
-        40
+        300,
+        20
       ]
     },
     "talep": {
