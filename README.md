@@ -6,6 +6,8 @@
 
 **Android APK:** https://ygtk000.github.io/inin/ININ_Kampus.apk
 
+> **v2.1.0'dan itibaren APK yeni bir imzayla geliyor.** Telefonunda eski İNİN APK'sı varsa: önce oyunda ⚙️ Ayarlar → 💾 Kayıt aktar → **Kopyala** ile kayıt kodunu bir yere kaydet, eski uygulamayı sil, yeni APK'yı kur, sonra Ayarlar → Kayıt aktar → **Yükle** ile kodu yapıştır. Bu bir kereliktir; sonraki sürümler normal güncelleme olarak kurulur.
+
 iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra internetsiz çalışır.
 
 ![QR](ININ_QR.png)
@@ -17,6 +19,7 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
   - Tüm değerler `kaynak/denge/ekonomi.json`'da; simülasyon `kaynak/denge/sim2.py`, açıklama `kaynak/denge/README.md`.
 - 💨 Hız efektleri 120 km/s'e kadar ölçeklenir (100 km/s'te tam güç, 90+ km/s'te ek görüş açısı); hız göstergesi çubuğu 120 km/s ölçeğinde.
 - 🎨 Tema rengi BinBin mavisi (#3DBCC8).
+- 📦 Android APK v2.1.0 (yeni imza, yukarıdaki nota bak). APK `kaynak/apk.py` ile üretilir.
 - 🛴 Yeni scooter modeli (batarya kutusu, kaymaz bant, LED şerit, katlanma mafsalı, far yuvası, fren kolları, çamurluklar, jantlı tekerlekler, kiralıklarda QR) ve yeni şarj etiketleri (batarya simgesi, doluluk, yüzde, tahmini menzil).
 
 ## v2.0.0
