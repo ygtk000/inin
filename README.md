@@ -10,6 +10,12 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.0.0
+- 💨 Sürüş hissi: hızlandıkça görüş açısı genişler ve kamera alçalır, hızlıyken ekran kenarında hız çizgileri belirir, kamera viraja sürücüyle birlikte eğilir. Sürücü viraja vücuduyla girer, başını düz tutar, hızlanınca öne eğilir. Ayarlar → 💨 Hız efektleri ile kapatılabilir (Ultra akıcı modda hız çizgileri ve parçacıklar zaten kapalı).
+- 🐝 Yeni arayüz: lacivert ve bal sarısı "Arı" teması, Saira yazı tipi, eğik hız göstergesi (hızla dolan çubuk, sınır aşılınca kırmızı), eğik GAZ/FREN pedalları. Üst tuşlar tek grupta toplandı; kamera tuşu zil ve farın yanına taşındı.
+- 🛣️ Yollar ve çevre: daha açık ve doğal asfalt, krem şerit çizgileri, gündüz daha derin mavi gökyüzü, daha sıcak altın saat, rüzgârda uçuşan parçacıklar (hızlanınca yanından akar).
+- `kaynak/build.py`: `kaynak/app.js`'ten `index.html` üretir; `kaynak/patch_v20_*.py` bu sürümün değişiklikleri.
+
 ## v1.9.1
 - ⚡ Ayarlar → Performans: **Akıcı** (gölgeler kapalı, görüş 300 m, büyük ağlar parçalanıp uzaktakiler çizilmiyor, çözünürlük ≤1×) ve **Ultra akıcı** (ek olarak çizgiler kapalı, 30 FPS sabit, görüş 190 m, kalabalık %35, çözünürlük ≤0.75×). Test sahnesinde çizilen üçgen sayısı 1,1 milyondan Akıcı'da ~220 bine, Ultra'da ~120 bine iniyor. Oyun uzun süre kasarsa bu ayarı kendisi önerir.
 - 🔔 Bildirimler küçüldü: seviye/ödül bildirimleri ekranın üstünde ince bir şerit, rozetler altta küçük kart, daha kısa süre. Ayarlardan "Sadece yazı" seçilirse tek satırlık bildirim olarak gelir.
