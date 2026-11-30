@@ -96,7 +96,10 @@ describe("WebSocket oturumu", () => {
     const { anahtar } = await (await kayit("wsdeneme")).json();
     const ws = await wsAc();
     ws.send(JSON.stringify({ t: "merhaba", anahtar }));
-    expect(await ws.sonraki()).toEqual({ t: "merhaba", ad: "wsdeneme" });
+    const p = await ws.sonraki();
+    expect(p.t).toBe("profil");
+    expect(p.profil).toBeNull();
+    expect(p.donem.id).toBeGreaterThan(0);
     const ws2 = await wsAc();
     ws2.send(JSON.stringify({ t: "merhaba", anahtar: "0".repeat(64) }));
     expect(await ws2.sonraki()).toEqual({ t: "hata", kod: "oturum" });
@@ -111,7 +114,7 @@ describe("WebSocket oturumu", () => {
     await a.sonraki();
     const b = await wsAc();
     b.send(JSON.stringify({ t: "merhaba", anahtar }));
-    expect(await b.sonraki()).toEqual({ t: "merhaba", ad: "ciftcihaz" });
+    expect((await b.sonraki()).t).toBe("profil");
     expect(await a.sonraki()).toEqual({ t: "kapat", sebep: "baskaCihaz" });
     expect(await a.kapandi).toBe(true);
   });

@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { PBKDF2_YINELEME } from "./yapilandirma.js";
 import { sifreOzet, yeniOturum, oturumOzeti, rastgeleBayt, hex, hexten, esit, AD_DESENI, SIFRE_EN_AZ } from "./kimlik.js";
+import { sonrakiSifirlama, donemKapat, donemAc, donemHazirla, suankiDonem, profilKaydet, profilOku, eskiDonemMi } from "./donem.js";
 import { semaKur, oyuncuBul, oyuncuEkle, oturumEkle, oturumBul } from "./db.js";
 
 const json = (o, init) =>
@@ -11,6 +12,23 @@ export class Kampus extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     semaKur(this.sql);
+    // İlk kurulumda dönem ve alarm hazır olsun.
+    ctx.blockConcurrencyWhile(() => this.hazirla());
+  }
+
+  async hazirla() {
+    await donemHazirla(this.sql, this.simdi());
+    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(suankiDonem(this.sql).bitis);
+  }
+
+  profilMesaji(oyuncuId) {
+    const d = suankiDonem(this.sql);
+    return {
+      t: "profil",
+      donem: { id: d.id, baslangic: d.baslangic, bitis: d.bitis },
+      profil: profilOku(this.sql, d.id, oyuncuId),
+      isletmeler: {},
+    };
   }
 
   // Geçersiz kılınabilir saat (ms); testler süre dolumunu db işlevlerine simdi vererek dener.
@@ -75,7 +93,14 @@ export class Kampus extends DurableObject {
     const kim = ws.deserializeAttachment();
     if (m && m.t === "merhaba") return this.merhaba(ws, m);
     if (!kim) return ws.send(JSON.stringify({ t: "hata", kod: "giris" }));
-    // oturumlu mesajlar sonraki görevlerde işlenecek.
+    if (!m) return;
+    if (m.t === "kaydet") {
+      const d = suankiDonem(this.sql);
+      if (m.profil && typeof m.profil === "object" && d) profilKaydet(this.sql, d.id, kim.oyuncuId, m.profil, this.simdi());
+      return;
+    }
+    if (m.t === "teslim" && eskiDonemMi(this.sql, m)) return ws.send(JSON.stringify({ t: "red", sebep: "donem" }));
+    // diğer oturumlu mesajlar sonraki görevlerde işlenecek.
   }
 
   async merhaba(ws, m) {
@@ -92,12 +117,31 @@ export class Kampus extends DurableObject {
       }
     }
     ws.serializeAttachment({ oyuncuId: o.id, ad: o.ad });
-    ws.send(JSON.stringify({ t: "merhaba", ad: o.ad })); // Görev 3/6: profil ile değişir
+    await donemHazirla(this.sql, this.simdi());
+    ws.send(JSON.stringify(this.profilMesaji(o.id)));
   }
 
   async webSocketClose(ws, kod, sebep) {
     try { ws.close(kod >= 1000 && kod < 5000 && kod !== 1005 && kod !== 1006 ? kod : 1000, sebep); } catch { /* kapalı */ }
   }
 
-  async alarm() {}
+  async alarm() {
+    const simdi = this.simdi();
+    const d = suankiDonem(this.sql);
+    if (d && simdi < d.bitis) return this.ctx.storage.setAlarm(d.bitis); // erken uyanma
+    let bitenSonuc = { ozet: {}, sampiyonlar: {} };
+    if (d) bitenSonuc = await donemKapat(this.sql, d.id, simdi);
+    await donemAc(this.sql, simdi);
+    const yeni = suankiDonem(this.sql);
+    const bitti = JSON.stringify({ t: "donemBitti", ...bitenSonuc });
+    for (const ws of this.ctx.getWebSockets()) {
+      const k = ws.deserializeAttachment();
+      try {
+        ws.send(bitti);
+        if (k) ws.send(JSON.stringify(this.profilMesaji(k.oyuncuId)));
+      } catch { /* kapalı */ }
+    }
+    await this.ctx.storage.setAlarm(sonrakiSifirlama(simdi));
+    return yeni;
+  }
 }
