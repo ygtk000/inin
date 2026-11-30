@@ -2,6 +2,7 @@ import { SELF, env, runInDurableObject, runDurableObjectAlarm } from "cloudflare
 import { describe, it, expect } from "vitest";
 import { sonrakiSifirlama, donemBaslangici, donemKapat, donemAc, suankiDonem, profilKaydet, kalicilariBirlestir } from "../src/donem.js";
 import { oyuncuEkle } from "../src/db.js";
+import cfg from "../src/yapilandirma.js";
 
 const T = (s) => Date.parse(s);
 
@@ -98,17 +99,20 @@ describe("bağlıyken", () => {
   it("eski dönem kimliğiyle teslim reddedilir", async () => {
     const ws = await giris("eskiteslim");
     ws.send(JSON.stringify({ t: "teslim", donem: ws.ilk.donem.id - 1, isId: "j" }));
-    expect(await ws.sonraki()).toEqual({ t: "red", sebep: "donem" });
+    expect(await ws.sonraki()).toEqual({ t: "red", sebep: "donem", isId: "j" });
   });
 
-  it("kaydet profile yazılır, tekrar merhabada geri gelir", async () => {
+  it("kaydet profile yazılır (otorite alanları hariç), tekrar merhabada geri gelir", async () => {
     const ws = await giris("kaydetci");
-    ws.send(JSON.stringify({ t: "kaydet", profil: { money: 42 } }));
+    ws.send(JSON.stringify({ t: "kaydet", profil: { money: 42, score: 77 } }));
     ws.send(JSON.stringify({ t: "teslim", donem: 0 })); // sıralama bariyeri
     await ws.sonraki();
     await runInDurableObject(stub(), async (i) => {
       const d = suankiDonem(i.sql);
-      expect(JSON.parse(i.sql.exec("SELECT durum FROM profil WHERE donem_id = ?", d.id).toArray()[0].durum)).toEqual({ money: 42 });
+      const id = i.sql.exec("SELECT id FROM oyuncu WHERE ad = 'kaydetci'").toArray()[0].id;
+      const durum = JSON.parse(i.sql.exec("SELECT durum FROM profil WHERE donem_id = ? AND oyuncu_id = ?", d.id, id).toArray()[0].durum);
+      expect(durum.score).toBe(77);
+      expect(durum.money).toBe(cfg.baslangicPara); // para sunucunun
     });
   });
 
@@ -127,7 +131,8 @@ describe("bağlıyken", () => {
     const yeni = await ws.sonraki();
     expect(yeni.t).toBe("profil");
     expect(yeni.donem.id).toBeGreaterThan(eskiId);
-    expect(yeni.profil).toBeNull();
+    expect(yeni.profil.money).toBe(cfg.baslangicPara); // yeni dönemde sunucu profili baştan
+    expect(yeni.isletmeler).toEqual({});
     expect(yeni.donem.bitis).toBeGreaterThan(yeni.donem.baslangic);
   });
 });

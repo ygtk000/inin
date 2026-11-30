@@ -197,6 +197,8 @@
     "kampusSaatHizi": 9,
     "kampusBaslangicSaati": 8,
     "cevrimdisiTavanSaat": 8,
+    "baslangicPara": 500,
+    "xpMesajTavan": 1000,
     "teslimat": {
       "rotaOrani": 2.2,
       "minHiz": 40

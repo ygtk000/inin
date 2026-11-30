@@ -98,7 +98,7 @@ describe("WebSocket oturumu", () => {
     ws.send(JSON.stringify({ t: "merhaba", anahtar }));
     const p = await ws.sonraki();
     expect(p.t).toBe("profil");
-    expect(p.profil).toBeNull();
+    expect(p.profil.lvl).toBe(1); // yeni oyuncuya sunucu profili
     expect(p.donem.id).toBeGreaterThan(0);
     const ws2 = await wsAc();
     ws2.send(JSON.stringify({ t: "merhaba", anahtar: "0".repeat(64) }));

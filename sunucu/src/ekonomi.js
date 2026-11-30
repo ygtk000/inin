@@ -58,6 +58,41 @@ export function kampusSaati(ms, donemBaslangic) {
 /** Dönem başından beri geçen kampüs saati. */
 const gecenKampusSaati = (ms, bas) => ((ms - bas) / SAAT_MS) * cfg.kampusSaatHizi;
 
+/** Dönem başından beri geçen kampüs günü (0'dan; tazelik `taze` bu günle karşılaştırılır). */
+export function kampusGunu(ms, donemBaslangic) {
+  return Math.floor(gecenKampusSaati(ms, donemBaslangic) / 24);
+}
+
+/** Müdürsüz işletmenin kasa sınırı (V18BCAP). */
+export function kasaSiniri(isletmeId, sv) {
+  const b = isletmeBul(isletmeId);
+  const s = Math.min(5, Math.max(1, sv | 0));
+  return Math.round(cfg.isletme.kat[b.kat][1] * b.pm * cfg.isletme.seviyeCarpan[s - 1] * cfg.isletme.kasaSaat);
+}
+
+/** İşletme alımı için gereken oyuncu seviyesi (kategori tablosunun 3. öğesi). */
+export function isletmeSeviyeSarti(isletmeId) {
+  return cfg.isletme.kat[isletmeBul(isletmeId).kat][2];
+}
+
+export const isletmeVarMi = (id) => typeof id === "string" && ISLETME.has(id);
+export const bolgeTuru = (id) => (typeof id === "string" && BOLGE.has(id) ? BOLGE.get(id).tur : null);
+
+/** Puanın politika hedefine kayması (V18STEP'in kapalı biçimi): rt = hedef + (rt0 − hedef)·e^(−0,06·Δkampüs saati). */
+export const PUAN_HEDEF = [4.8, 4.2, 3.4];
+export function puanKaydir(rt0, politika, dKampusSaat) {
+  const hedef = PUAN_HEDEF[politika] ?? PUAN_HEDEF[1];
+  return hedef + ((Number(rt0) || 0) - hedef) * Math.exp(-0.06 * Math.max(0, dKampusSaat));
+}
+
+/** Seviye `lvl`'den bir sonrakine gereken XP (istemcideki Ur). */
+export function seviyeXp(lvl) {
+  return Math.round(cfg.xp.a + cfg.xp.b * Math.pow(lvl - 1, cfg.xp.e));
+}
+
+/** Gerçek ms aralığının kampüs saati karşılığı. */
+export const kampusSaatFarki = (t0, t1) => ((t1 - t0) / SAAT_MS) * cfg.kampusSaatHizi;
+
 function acikMi(kat, h) {
   const [ac, kap] = cfg.isletme.acik[kat];
   return ac <= 0 && kap >= 24 ? true : h >= ac && h < kap;
