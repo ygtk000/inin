@@ -34,6 +34,9 @@ export default {
       return son;
     }
 
+    // Yalnız yerel test yapılandırmasında (wrangler dev --var TEST:1): dönemi hemen kapatır.
+    if (yol === "/test/sifirla" && env.TEST === "1") return kampus(env).fetch(req);
+
     if (yol === "/saglik") {
       const res = await kampus(env).fetch(req);
       const son = new Response(res.body, res);

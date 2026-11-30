@@ -142,6 +142,12 @@ export class Kampus extends DurableObject {
 
     if (yol === "/saglik") return json({ ok: true, donem: null });
 
+    if (yol === "/test/sifirla") {
+      if (this.env.TEST !== "1" || req.method !== "POST") return new Response("yok", { status: 404 });
+      await this.donemiBitir(this.simdi());
+      return json({ ok: true });
+    }
+
     if (yol === "/ws") {
       if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket gerekli", { status: 426 });
       const [istemci, sunucu] = Object.values(new WebSocketPair());
@@ -251,12 +257,18 @@ export class Kampus extends DurableObject {
       this.tik(simdi);
       return this.alarmKur(simdi);
     }
+    return this.donemiBitir(simdi);
+  }
+
+  /** Açık dönemi kapatır (gelir dönem sonuna ya da şimdiye kadar), şampiyonları yayınlar, yeni dönemi açar. */
+  async donemiBitir(simdi) {
+    const d = suankiDonem(this.sql);
     let bitenSonuc = { ozet: {}, sampiyonlar: {} };
     if (d) {
       // Kapanıştan önce herkesin geliri dönem sonuna kadar (çevrimdışılar tavanla) işlenir.
       const bagli = new Set(this.bagli().map(([, k]) => k.oyuncuId));
       for (const { oyuncu_id } of this.sql.exec("SELECT oyuncu_id FROM profil WHERE donem_id = ?", d.id).toArray()) {
-        hesapla(this.sql, d, oyuncu_id, tahakkukSonu(this.sql, d, oyuncu_id, d.bitis, bagli.has(oyuncu_id)), simdi);
+        hesapla(this.sql, d, oyuncu_id, tahakkukSonu(this.sql, d, oyuncu_id, Math.min(d.bitis, simdi), bagli.has(oyuncu_id)), simdi);
       }
       bitenSonuc = await donemKapat(this.sql, d.id, simdi);
     }

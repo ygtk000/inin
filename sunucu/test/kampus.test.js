@@ -37,6 +37,11 @@ describe("Kampus", () => {
     expect(await yanit).toEqual({ t: "hata", kod: "giris" });
   });
 
+  it("/test/sifirla TEST=1 olmadan yoktur (404)", async () => {
+    const res = await SELF.fetch("https://x.test/test/sifirla", { method: "POST" });
+    expect(res.status).toBe(404);
+  });
+
   it("/ws WebSocket yükseltmesi olmadan 426 verir", async () => {
     const res = await SELF.fetch("https://x.test/ws");
     expect(res.status).toBe(426);

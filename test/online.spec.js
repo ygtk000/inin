@@ -1,0 +1,192 @@
+// Online mod uçtan uca testi: yerel sunucu (wrangler dev) + statik sunucu + iki tarayıcı bağlamı.
+// Çalıştırma: node test/online.spec.js   (Playwright + Chromium kurulu olmalı)
+// Betik iki sunucuyu kendisi başlatır/durdurur. Sunucu durumu geçici bir klasörde tutulur (her çalıştırmada temiz).
+const { chromium } = require("playwright");
+const assert = require("node:assert");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const KOK = path.resolve(__dirname, "..");
+const API = "http://localhost:8787";
+const STATIK = "http://localhost:8765";
+const DAVET = "test-davet";
+const DURUM = fs.mkdtempSync(path.join(os.tmpdir(), "inin-online-"));
+// Tek kişilik kayıt: online oynadıktan sonra bayt bayt aynı kalmalı.
+const SEED = JSON.stringify({ v: 3, money: 777, xp: 12, lvl: 3, day: 4, stats: { jobs: 9 }, opt: { quality: 0, shadows: false } });
+
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = (...a) => console.log("•", ...a);
+
+async function ulasilir(url) {
+  try { return (await fetch(url)).ok; } catch { return false; }
+}
+
+async function surecBaslat(komut, arg, cwd, saglik, ad) {
+  const p = spawn(komut, arg, { cwd, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  let cikti = "";
+  p.stdout.on("data", (d) => (cikti += d));
+  p.stderr.on("data", (d) => (cikti += d));
+  for (let i = 0; i < 120; i++) {
+    if (await ulasilir(saglik)) return p;
+    if (p.exitCode !== null) break;
+    await bekle(500);
+  }
+  throw new Error(ad + " başlamadı:\n" + cikti.slice(-2000));
+}
+
+async function surecDurdur(p, saglik) {
+  if (!p || p.exitCode !== null) return;
+  try { process.kill(-p.pid, "SIGTERM"); } catch { /* yok */ }
+  for (let i = 0; i < 40 && (await ulasilir(saglik)); i++) await bekle(250);
+  try { process.kill(-p.pid, "SIGKILL"); } catch { /* yok */ }
+}
+
+const sunucuBaslat = () =>
+  surecBaslat("npx", ["wrangler", "dev", "--port", "8787", "--var", "DAVET_KODU:" + DAVET, "--var", "TEST:1", "--persist-to", DURUM],
+    path.join(KOK, "sunucu"), API + "/saglik", "wrangler dev");
+
+async function sayfaAc(tarayici, hatalar, etiket) {
+  const ctx = await tarayici.newContext({ viewport: { width: 1000, height: 640 } });
+  await ctx.addInitScript((seed) => {
+    try { if (localStorage.getItem("inin_save_v3") === null) localStorage.setItem("inin_save_v3", seed); } catch { /* yok */ }
+  }, SEED);
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => hatalar.push(etiket + ": " + e.message));
+  await p.goto(STATIK + "/index.html");
+  await p.getByText("Online oyna").waitFor({ timeout: 90000 });
+  return p;
+}
+
+async function modallariKapat(p) {
+  await p.evaluate(() => {
+    document.querySelectorAll(".modal").forEach((m) => m.remove());
+    window.__G.G.paused = false;
+  });
+}
+
+async function kayitOl(p, ad) {
+  await p.getByText("Online oyna").click();
+  await p.locator("#onKayitSek").click();
+  await p.locator("#onAd").fill(ad);
+  await p.locator("#onSifre").fill("sifre12345");
+  await p.locator("#onDavet").fill(DAVET);
+  await p.locator("#onGonder").click();
+  // dönem karşılama ekranı
+  await p.getByText(/Dönem bitişine/).waitFor({ timeout: 15000 });
+  await p.locator("#onGir").click();
+  await p.waitForFunction(() => window.NET && NET.durum === "acik" && ONLINE() && !document.getElementById("menu"), null, { timeout: 15000 });
+  await bekle(1500);
+  await modallariKapat(p);
+}
+
+async function isletmeSekmesi(p, filtre) {
+  await modallariKapat(p);
+  await p.keyboard.press("KeyM");
+  await p.locator(".phone .tab", { hasText: "İşletme" }).click();
+  if (filtre) await p.locator(".ph-body .seg .btn", { hasText: filtre }).click();
+}
+
+const kartlar = (p) => p.locator(".ph-body .card");
+
+(async () => {
+  let wr = null, st = null, tarayici = null;
+  const hatalar = [];
+  try {
+    st = await surecBaslat("python3", ["-m", "http.server", "8765"], KOK, STATIK + "/index.html", "statik sunucu");
+    wr = await sunucuBaslat();
+    tarayici = await chromium.launch();
+    const ek = Date.now().toString(36).slice(-5);
+    const adA = "ali_" + ek, adB = "bea_" + ek;
+
+    const pA = await sayfaAc(tarayici, hatalar, "A");
+    const pB = await sayfaAc(tarayici, hatalar, "B");
+    assert.strictEqual(await pA.evaluate(() => localStorage.getItem("inin_save_v3")), SEED);
+
+    // 1) kayıt → dönem karşılama → oyuna giriş
+    await kayitOl(pA, adA);
+    await kayitOl(pB, adB);
+    log("kayıt + karşılama + giriş tamam");
+    for (const p of [pA, pB]) {
+      assert.strictEqual(await p.evaluate(() => localStorage.getItem("inin_online") !== null), true, "oturum anahtarı saklanmadı");
+      // para sunucudan gelir (500 + varsa giriş ödülü), tek kişilik kayıttaki 777 değil
+      await p.waitForFunction(() => !NET.bekleyen.length && !NET.kuyruk.length && __G.G.save.money === NET.sunucu.para, null, { timeout: 10000 });
+      const para = await p.evaluate(() => __G.G.save.money);
+      assert.ok(para >= 500 && para !== 777, "online başlangıç parası sunucudan gelmeli: " + para);
+    }
+
+    // 2) A Sv 2 olur (sunucu XP'si) ve bir işletme alır
+    await pA.evaluate(() => NET.gonder({ t: "xp", d: 120, sebep: "test" }));
+    await pA.waitForFunction(() => __G.G.save.lvl >= 2, null, { timeout: 10000 });
+    await isletmeSekmesi(pA, "Satılık");
+    const al = kartlar(pA).filter({ has: pA.locator(".btn:not(.dis)", { hasText: "Satın al" }) }).first();
+    const baslik = (await al.locator(".t").innerText()).trim();
+    await al.locator(".btn", { hasText: "Satın al" }).click();
+    await pA.waitForFunction(() => Object.keys(__G.G.save.v18.biz).length === 1, null, { timeout: 10000 });
+    const paraA = await pA.evaluate(() => __G.G.save.money);
+    assert.ok(paraA < 500, "satın alma parası düşmedi: " + paraA);
+    log("A aldı:", baslik, "kalan", paraA);
+
+    // 3) A'nın İşletme sekmesinde büyüme vergisi satırı
+    await pA.getByText("Sahip olduğun 1 işletme yeni alımları %9 pahalılaştırıyor").waitFor({ timeout: 5000 });
+
+    // 4) B'de aynı işletme "Sahibi: A", "Satın al" yok
+    await pB.waitForFunction((a) => Object.values(NET.isletmeler).some((o) => o.sahip === a), adA, { timeout: 10000 });
+    for (const filtre of ["Tümü", "Başkalarının"]) {
+      await isletmeSekmesi(pB, filtre);
+      const kart = kartlar(pB).filter({ has: pB.locator(".t", { hasText: baslik }) }).first();
+      const metin = await kart.innerText();
+      assert.ok(metin.includes("Sahibi: " + adA), filtre + ": sahip görünmüyor: " + metin);
+      assert.ok(!metin.includes("Satın al"), filtre + ": Satın al hâlâ var: " + metin);
+    }
+    log("B sahibi görüyor");
+    await modallariKapat(pA);
+    await modallariKapat(pB);
+
+    // 5) sunucu durur → "Yeniden bağlanıyor…", sürüş sürer; sunucu döner → şerit kaybolur
+    await surecDurdur(wr, API + "/saglik");
+    wr = null;
+    await pA.locator("#netserit", { hasText: "Yeniden bağlanıyor…" }).waitFor({ state: "visible", timeout: 10000 });
+    const once = await pA.evaluate(() => ({ x: __G.P.x, z: __G.P.z, t: __G.G.t }));
+    await pA.keyboard.down("KeyW");
+    await bekle(2000);
+    await pA.keyboard.up("KeyW");
+    const sonra = await pA.evaluate(() => ({ x: __G.P.x, z: __G.P.z, t: __G.G.t }));
+    assert.ok(sonra.t > once.t, "oyun döngüsü durdu");
+    assert.ok(Math.hypot(sonra.x - once.x, sonra.z - once.z) > 0.5, "bağlantı yokken oyuncu hareket etmedi");
+    log("bağlantı yokken hareket:", Math.hypot(sonra.x - once.x, sonra.z - once.z).toFixed(1), "m");
+    wr = await sunucuBaslat();
+    const dondu = Date.now();
+    for (const p of [pA, pB]) await p.locator("#netserit").waitFor({ state: "hidden", timeout: 32000 });
+    log("yeniden bağlandı:", ((Date.now() - dondu) / 1000).toFixed(1), "sn");
+    for (const p of [pA, pB]) await p.waitForFunction(() => NET.durum === "acik", null, { timeout: 5000 });
+    assert.strictEqual(await pA.evaluate(() => Object.keys(__G.G.save.v18.biz).length), 1, "yeniden bağlanınca işletme kayboldu");
+
+    // 6) dönem sıfırlama → iki bağlamda da "Dönem bitti", para başlangıçtan
+    const r = await fetch(API + "/test/sifirla", { method: "POST" });
+    assert.strictEqual(r.status, 200);
+    for (const p of [pA, pB]) {
+      await p.getByText("Dönem bitti").waitFor({ timeout: 10000 });
+      await p.waitForFunction(() => __G.G.save.money === 500 && Object.keys(__G.G.save.v18.biz).length === 0, null, { timeout: 10000 });
+    }
+    assert.strictEqual(await pA.evaluate(() => Object.keys(NET.isletmeler).length), 0);
+    log("dönem bitti ekranı + sıfır profil");
+
+    // 7) tek kişilik kayıt bayt bayt aynı
+    for (const p of [pA, pB]) assert.strictEqual(await p.evaluate(() => localStorage.getItem("inin_save_v3")), SEED, "inin_save_v3 değişti");
+    if (process.env.EKRAN) await pA.screenshot({ path: path.join(process.env.EKRAN, "online_son.png") });
+
+    assert.deepStrictEqual(hatalar, [], "sayfa hataları");
+    console.log("PASS online.spec.js");
+  } catch (e) {
+    console.error("FAIL online.spec.js:", e && e.stack ? e.stack : e);
+    if (hatalar.length) console.error("sayfa hataları:", hatalar);
+    process.exitCode = 1;
+  } finally {
+    if (tarayici) await tarayici.close();
+    await surecDurdur(wr, API + "/saglik");
+    await surecDurdur(st, STATIK + "/index.html");
+    fs.rmSync(DURUM, { recursive: true, force: true });
+  }
+})();
