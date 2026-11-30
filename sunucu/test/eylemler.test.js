@@ -71,7 +71,7 @@ const isletmeVer = (id, isletmeId, alan = {}) => icinde((_i, sql, d) => {
 
 const isletmeSatiri = (isletmeId) => icinde((_i, sql, d) => sql.exec("SELECT * FROM isletme WHERE donem_id = ? AND isletme_id = ?", d.id, isletmeId).toArray()[0]);
 const bariyer = async (ws) => { ws.yolla({ t: "xp", d: 1, sebep: "bariyer" }); return ws.bekle((m) => m.t === "bakiye"); };
-const kurye = { ax: 0, az: 0, bx: 600, bz: 800, tur: "kurye" }; // 1000 m kuş uçuşu
+const kurye = { ax: -300, az: -300, bx: 300, bz: 500, tur: "kurye" }; // 1000 m kuş uçuşu
 
 describe("tek sahiplik", () => {
   it("iki istemci aynı anda isletmeAl: yalnız biri alır, öbürünün parası değişmez, ikisine de yayın", async () => {
@@ -146,18 +146,49 @@ describe("teslim", () => {
     ws.close();
   });
 
-  it("tavanı aşan → tavan; süre alt sınırının altı → sure; bahşiş payı ve ×1,5 kabul", async () => {
+  it("tavanı aşan → tavan; süre alt sınırının altı → sure; bahşiş payı kabul (×1,5 yok, R9)", async () => {
     const ws = await giris("hilebaz");
     const donem = ws.ilk.donem.id;
     const tavan = teslimatTavan(kurye);
-    ws.yolla({ t: "teslim", donem, isId: "t1", ucret: tavan * 1.5 + 26, sure: 120, ...kurye });
+    ws.yolla({ t: "teslim", donem, isId: "t1", ucret: tavan + 26, sure: 120, ...kurye });
     expect(await ws.bekle((x) => x.t === "red")).toMatchObject({ sebep: "tavan" });
     ws.yolla({ t: "teslim", donem, isId: "t2", ucret: 100, sure: 1000 / 40 - 1, ...kurye });
     expect(await ws.bekle((x) => x.t === "red")).toMatchObject({ sebep: "sure" });
     ws.yolla({ t: "teslim", donem, isId: "t3", ucret: 100, sure: 10, ...kurye, tur: "uzay" });
     expect(await ws.bekle((x) => x.t === "red")).toMatchObject({ sebep: "tavan" });
-    ws.yolla({ t: "teslim", donem, isId: "t4", ucret: tavan * 1.5 + 25, sure: 1000 / 40, ...kurye });
+    ws.yolla({ t: "teslim", donem, isId: "t4", ucret: tavan + 25, sure: 1000 / 40, ...kurye });
     expect((await ws.bekle((x) => x.t === "bakiye")).isId).toBe("t4");
+    ws.close();
+  });
+
+  it("harita dışı koordinat → harita (1e12 açığı); süre bütçesi gerçek zamanı aşamaz", async () => {
+    const ws = await giris("uzakci");
+    const donem = ws.ilk.donem.id;
+    ws.yolla({ t: "teslim", donem, isId: "u1", ucret: 1e9, sure: 1e11, ax: 0, az: 0, bx: 1e12, bz: 0, tur: "kurye" });
+    expect(await ws.bekle((x) => x.t === "red")).toMatchObject({ sebep: "harita" });
+    ws.yolla({ t: "teslim", donem, isId: "u2", ucret: 100, sure: 100, ax: cfg.harita.minX - 1, az: 0, bx: 0, bz: 0, tur: "kurye" });
+    expect(await ws.bekle((x) => x.t === "red")).toMatchObject({ sebep: "harita" });
+    // bütçe: birikim (900 sn) + boşluk kadar süre hemen kabul, fazlası red
+    const B = cfg.siklik.teslimSureBirikim;
+    ws.yolla({ t: "teslim", donem, isId: "u3", ucret: 100, sure: B - 100, ...kurye });
+    expect((await ws.bekle((x) => x.t === "bakiye")).isId).toBe("u3");
+    ws.yolla({ t: "teslim", donem, isId: "u4", ucret: 100, sure: 100 + cfg.siklik.teslimSureBosluk + 30, ...kurye });
+    expect(await ws.bekle((x) => x.t === "red")).toEqual({ t: "red", sebep: "sure", isId: "u4" });
+    ws.yolla({ t: "teslim", donem, isId: "u5", ucret: 100, sure: 1e7, ...kurye }); // uydurma uzun süre de geçmez
+    expect(await ws.bekle((x) => x.t === "red")).toMatchObject({ sebep: "sure" });
+    ws.close();
+  });
+
+  it("dönem bittiyse (alarm bekliyor) teslim ve eylem donem ile reddedilir", async () => {
+    const ws = await giris("gecikmis");
+    const d = await icinde((i, _s, d) => { i.simdi = () => d.bitis; return d; });
+    try {
+      ws.yolla({ t: "teslim", donem: d.id, isId: "g1", ucret: 100, sure: 60, ...kurye });
+      expect(await ws.bekle((x) => x.t === "red")).toMatchObject({ sebep: "donem" });
+      expect(await ws.eylem("filoLisans", {})).toMatchObject({ ok: false, hata: "donem" });
+    } finally {
+      await icinde((i) => { delete i.simdi; });
+    }
     ws.close();
   });
 
@@ -450,6 +481,102 @@ describe("filo eylemleri", () => {
       expect((await eylemUygula(sql, ws.id, d.id, "kasaTopla", { id: "migros" }, Date.now())).hata).toBe("sahip");
       expect(kasaSiniri("sofra", 1)).toBeGreaterThan(0);
     });
+    ws.close();
+  });
+});
+
+/** DO saatini şimdiden sonraki ilk `periyot` diliminin (dönem başına göre) ortasına sabitler. */
+const saatSabitle = (periyot) => icinde((i, _s, d) => {
+  const T = d.baslangic + (Math.floor((Date.now() - d.baslangic) / periyot) + 1.5) * periyot;
+  i.simdi = () => T;
+  return T;
+});
+
+describe("defter sıklık sınırları", () => {
+  const para = (ws, d, sebep, ref) => {
+    ws.yolla({ t: "para", d, sebep, ...(ref !== undefined ? { ref } : {}) });
+    return ws.bekle((m) => m.t === "bakiye" || m.t === "red");
+  };
+
+  it("Giriş ödülü günde bir; Bahşiş tek başına yok", async () => {
+    const ws = await giris("girisci");
+    expect((await para(ws, 100, "Giriş ödülü")).t).toBe("bakiye");
+    expect(await para(ws, 100, "Giriş ödülü")).toEqual({ t: "red", sebep: "siklik" });
+    expect(await para(ws, 5, "Bahşiş")).toEqual({ t: "red", sebep: "defter" });
+    ws.close();
+  });
+
+  it("Seri ödülü yalnız sunucu serisi 5/10/15/20/30'a ulaşınca, bir kez", async () => {
+    const ws = await giris("serici");
+    expect(await para(ws, 125, "Seri ödülü")).toEqual({ t: "red", sebep: "siklik" });
+    ws.yolla({ t: "teslim", donem: ws.ilk.donem.id, isId: "s0", ucret: 50, sure: 30, ...kurye, seri: 5 });
+    await ws.bekle((m) => m.t === "bakiye");
+    expect(await para(ws, 125, "Seri ödülü")).toEqual({ t: "red", sebep: "siklik" }); // seri yalnız +1 arttı
+    for (let i = 2; i <= 5; i++) {
+      ws.yolla({ t: "teslim", donem: ws.ilk.donem.id, isId: "s" + i, ucret: 50, sure: 30, ...kurye, seri: i });
+      await ws.bekle((m) => m.t === "bakiye");
+    }
+    expect((await para(ws, 125, "Seri ödülü")).t).toBe("bakiye");
+    expect(await para(ws, 125, "Seri ödülü")).toEqual({ t: "red", sebep: "siklik" });
+    ws.close();
+  });
+
+  it("Günlük görev kampüs günü başına 4, Haftalık görev dönem başına 3", async () => {
+    const ws = await giris("gorevsever");
+    const KG = (24 / cfg.kampusSaatHizi) * SAAT;
+    const T0 = await saatSabitle(KG);
+    for (let i = 0; i < cfg.siklik.gunlukGorev; i++) expect((await para(ws, 50, "Günlük görev")).t).toBe("bakiye");
+    expect(await para(ws, 50, "Günlük görev")).toEqual({ t: "red", sebep: "siklik" });
+    for (let i = 0; i < cfg.siklik.haftalikGorev; i++) expect((await para(ws, 100, "Haftalık görev")).t).toBe("bakiye");
+    expect(await para(ws, 100, "Haftalık görev")).toEqual({ t: "red", sebep: "siklik" });
+    // ertesi kampüs günü günlük sayaç sıfırlanır
+    await icinde((i) => { i.simdi = () => T0 + KG; });
+    try {
+      expect((await para(ws, 50, "Günlük görev")).t).toBe("bakiye");
+    } finally {
+      await icinde((i) => { delete i.simdi; });
+    }
+    ws.close();
+  });
+
+  it("kimlikli ödüller dönemde kimlik başına bir kez; ref zorunlu; Arı ödülü bulunan arı sayısına bağlı", async () => {
+    const ws = await giris("kimlikci");
+    expect(await para(ws, 100, "Yarış ödülü")).toEqual({ t: "red", sebep: "ref" });
+    expect((await para(ws, 100, "Yarış ödülü", "pist1:gold")).t).toBe("bakiye");
+    expect(await para(ws, 100, "Yarış ödülü", "pist1:gold")).toEqual({ t: "red", sebep: "tekrar" });
+    expect((await para(ws, 1000, "Kurye ligi ödülü", "h1")).t).toBe("bakiye");
+    expect(await para(ws, 1000, "Kurye ligi ödülü", "h1")).toEqual({ t: "red", sebep: "tekrar" });
+    expect((await para(ws, 100, "Rozet: İlk teslimat")).t).toBe("bakiye");
+    expect(await para(ws, 100, "Rozet: İlk teslimat")).toEqual({ t: "red", sebep: "tekrar" });
+    expect(await para(ws, 75, "Altın Arı", 99)).toEqual({ t: "red", sebep: "ref" });
+    expect(await para(ws, 500, "Arı ödülü", 10)).toEqual({ t: "red", sebep: "siklik" });
+    for (let i = 0; i < 10; i++) expect((await para(ws, 75, "Altın Arı", i)).t).toBe("bakiye");
+    expect(await para(ws, 75, "Altın Arı", 3)).toEqual({ t: "red", sebep: "tekrar" });
+    expect((await para(ws, 500, "Arı ödülü", 10)).t).toBe("bakiye");
+    expect(await para(ws, 500, "Arı ödülü", 10)).toEqual({ t: "red", sebep: "tekrar" });
+    // sayaçlar istemciye gitmez, kaydet ile sıfırlanamaz
+    ws.yolla({ t: "kaydet", profil: { _s: {} } });
+    expect(await para(ws, 100, "Yarış ödülü", "pist1:gold")).toEqual({ t: "red", sebep: "tekrar" });
+    ws.close();
+    const ws2 = await baglan(await anahtarAl("kimlikci2"));
+    expect(ws2.ilk.profil._s).toBeUndefined();
+    ws2.close();
+  });
+
+  it("xp mesajları kampüs saati başına bütçeli", async () => {
+    const ws = await giris("xpci");
+    const B = cfg.siklik.xpKampusSaat;
+    const KS = SAAT / cfg.kampusSaatHizi; // bir kampüs saati (ms)
+    await saatSabitle(KS); // sınır testi kampüs saati değişiminde bozulmasın
+    for (const d of [cfg.xpMesajTavan, B - 10 - cfg.xpMesajTavan]) {
+      ws.yolla({ t: "xp", d, sebep: "teslimat" });
+      expect((await ws.bekle((m) => m.t === "bakiye" || m.t === "red")).t).toBe("bakiye");
+    }
+    ws.yolla({ t: "xp", d: 11, sebep: "teslimat" });
+    expect(await ws.bekle((m) => m.t === "bakiye" || m.t === "red")).toEqual({ t: "red", sebep: "xp" });
+    ws.yolla({ t: "xp", d: 10, sebep: "teslimat" });
+    expect((await ws.bekle((m) => m.t === "bakiye" || m.t === "red")).t).toBe("bakiye");
+    await icinde((i) => { delete i.simdi; });
     ws.close();
   });
 });

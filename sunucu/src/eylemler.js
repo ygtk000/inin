@@ -22,7 +22,8 @@ const POWERBANK = 60; // istemcide sabit (app.js mağaza)
 const KENDI_SEVIYE = 8, CIP_SEVIYE = 10; // istemcideki mağaza seviye şartları
 
 /** Otorite alanları: `kaydet` bunları ezmez; sunucu değerleri geçerlidir. */
-export const OTORITE = ["money", "xp", "lvl", "own", "upg", "items", "streak"]; // + v18.biz, v18.fl, v18.gar.own.model
+// `_s`: yalnız sunucunun gördüğü sayaçlar (defter sıklığı, seri hakkı, teslimat süre bütçesi); istemciye gönderilmez.
+export const OTORITE = ["money", "xp", "lvl", "own", "upg", "items", "streak", "_s"]; // + v18.biz, v18.fl, v18.gar.own.model
 
 export function varsayilanProfil() {
   return {
@@ -49,6 +50,8 @@ function duzelt(d) {
   d.v18.fl.staff = nesne(d.v18.fl.staff);
   d.v18.gar = nesne(d.v18.gar);
   d.v18.gar.own = nesne(d.v18.gar.own);
+  d._s = nesne(d._s);
+  d._s.tek = nesne(d._s.tek);
   delete d.v18.biz; // işletmeler tablodan türetilir
   return d;
 }
@@ -93,6 +96,7 @@ function oyuncuAdi(sql, oyuncuId) {
 /** Profil mesajındaki profil: sunucu otorite alanları + tablodan işletmeler + hesaptaki kalıcı kozmetik/rozetler. */
 export function profilGorunum(sql, donemId, oyuncuId, simdi) {
   const d = kopya(profilHazirla(sql, donemId, oyuncuId, simdi).durum);
+  delete d._s;
   d.v18.biz = {};
   for (const r of D.sahipIsletmeleri(sql, donemId, oyuncuId)) d.v18.biz[r.isletme_id] = bizGorunum(r);
   const o = sql.exec("SELECT kozmetikler, rozetler FROM oyuncu WHERE id = ?", oyuncuId).toArray()[0];
@@ -254,25 +258,81 @@ export function ortancaNetHesapla(sql, donemId) {
 // ---- para / xp / teslim ----
 
 /**
- * `para{d, sebep, ref?}`. `ref` verilirse sunucu fiyatıyla satın alma (otorite alanı değişir; d yok sayılır):
+ * `para{d, sebep, ref?}`. d ≤ 0 ve `ref` verilirse sunucu fiyatıyla satın alma (otorite alanı değişir; d yok sayılır):
  *   "items.helmet|holder|gloves|bag|powerbank", "own", "upg.motor|batt|fren|lastik|susp|chip", "gar.model.<model>".
  * Aksi hâlde defter denetimi (pozitifte sunucunun seviyesiyle). Dönüş: {bakiye, ref?, degisen?} ya da {red}.
  */
-export function paraIsle(sql, donemId, oyuncuId, m, simdi) {
+export function paraIsle(sql, donem, oyuncuId, m, simdi) {
+  const donemId = donem.id;
   const p = profilHazirla(sql, donemId, oyuncuId, simdi);
   const d = p.durum;
   let degisen;
-  if (m.ref !== undefined) {
+  if (m.ref !== undefined && !(typeof m.d === "number" && m.d > 0)) { // ref + harcama = satın alma; ref + pozitif = ödül kimliği
     const s = satinAl(d, m.ref);
     if (s.hata) return { red: s.hata };
     degisen = s.degisen;
   } else {
     const k = defterDenetle(m.sebep, m.d, { para: d.money, sv: d.lvl });
     if (!k.ok) return { red: typeof m.d === "number" && m.d < 0 ? "para" : "defter" };
+    if (k.d > 0) {
+      const s = siklik(d, m.sebep, m.ref, donem, simdi);
+      if (typeof s === "string") return { red: s };
+      s();
+    }
     d.money = r2(d.money + k.d);
   }
   profilYaz(sql, donemId, oyuncuId, p, simdi);
   return { bakiye: bakiye(d), ref: m.ref, degisen };
+}
+
+const istanbulGunu = (ms) => new Date(ms + 3 * SAAT_MS).toISOString().slice(0, 10);
+const SERI_ODUL = [5, 10, 15, 20, 30]; // istemcide seri ödülü verilen seri değerleri (V18DONE)
+
+/**
+ * Pozitif `para` sebeplerinin sıklık sınırı (yalnız sunucu sayaçları, `_s`; dönemle birlikte sıfırlanır).
+ * Dönüş: hata sebebi (dize) ya da sayaçları işleyen işlev.
+ */
+function siklik(d, sebep, ref, donem, simdi) {
+  const s = d._s, S = cfg.siklik;
+  const kimlik = (x) => ((typeof x === "string" && x.length > 0 && x.length <= 64) || Number.isInteger(x) ? String(x) : null);
+  const tekSefer = (grup, id, max) => {
+    if (id === null) return "ref";
+    const k = grup + "|" + id;
+    if (s.tek[k]) return "tekrar";
+    if (Object.keys(s.tek).filter((x) => x.startsWith(grup + "|")).length >= max) return "siklik";
+    return () => { s.tek[k] = 1; };
+  };
+  const sayac = (alan, donemAnahtar, max) => {
+    const c = nesne(s[alan]);
+    const n = c.k === donemAnahtar ? c.n || 0 : 0;
+    if (n >= max) return "siklik";
+    return () => { s[alan] = { k: donemAnahtar, n: n + 1 }; };
+  };
+  switch (sebep) {
+    case "Bahşiş": return "defter"; // yalnız teslimat ücretinin içinde
+    case "Giriş ödülü": return sayac("giris", istanbulGunu(simdi), 1);
+    case "Seri ödülü":
+      if (!s.seri) return "siklik";
+      return () => { s.seri = 0; };
+    case "Günlük görev": return sayac("gunluk", kampusGunu(simdi, donem.baslangic), S.gunlukGorev);
+    case "Haftalık görev": return sayac("haftalik", donem.id, S.haftalikGorev);
+    case "Kurye ligi ödülü": return tekSefer("lig", kimlik(ref), S.kuryeLigi);
+    case "Yarış ödülü": return tekSefer("yaris", kimlik(ref), S.yaris);
+    case "Altın Arı": {
+      const i = Number.isInteger(ref) ? ref : /^\d{1,3}$/.test(String(ref)) ? Number(ref) : -1;
+      return i >= 0 && i < S.altinAri ? tekSefer("ari", String(i), S.altinAri) : "ref";
+    }
+    case "Arı ödülü": {
+      const n = Number(ref);
+      if (!S.ariOdulu.includes(n)) return "ref";
+      if (Object.keys(s.tek).filter((x) => x.startsWith("ari|")).length < n) return "siklik";
+      return tekSefer("ariOdul", String(n), S.ariOdulu.length);
+    }
+    case "İstasyon park indirimi":
+      return sayac("park", Math.floor(kampusSaatFarki(donem.baslangic, simdi)), S.istasyonParkSaat);
+  }
+  if (sebep.startsWith("Rozet: ")) return tekSefer("rozet", sebep.slice(7, 71), S.rozet);
+  return "defter"; // beyaz listede olup burada sınırı tanımlanmamış sebep yok sayılır
 }
 
 function satinAl(d, ref) {
@@ -331,9 +391,16 @@ function satinAl(d, ref) {
 }
 
 /** `xp{d, sebep}`: 0 < d ≤ xpMesajTavan. */
-export function xpIsle(sql, donemId, oyuncuId, m, simdi) {
+export function xpIsle(sql, donem, oyuncuId, m, simdi) {
+  const donemId = donem.id;
   if (typeof m.d !== "number" || !Number.isFinite(m.d) || m.d <= 0 || m.d > cfg.xpMesajTavan) return { red: "xp" };
   const p = profilHazirla(sql, donemId, oyuncuId, simdi);
+  // kampüs saati başına XP bütçesi (eylem/model XP'si sunucuda verilir ve sayılmaz)
+  const saat = Math.floor(kampusSaatFarki(donem.baslangic, simdi));
+  const c = nesne(p.durum._s.xp);
+  const n = c.k === saat ? c.n || 0 : 0;
+  if (n + m.d > cfg.siklik.xpKampusSaat) return { red: "xp" };
+  p.durum._s.xp = { k: saat, n: n + m.d };
   xpEkle(p.durum, m.d);
   profilYaz(sql, donemId, oyuncuId, p, simdi);
   return { bakiye: bakiye(p.durum) };
@@ -347,15 +414,24 @@ export function xpIsle(sql, donemId, oyuncuId, m, simdi) {
  * ek: {k:"sup", id} (kendi işletmesine tedarik: taze = bugün, puan +0,3) ya da {k:"flt", id:bölge} (batarya dolu, durum +0,15).
  */
 export function teslimIsle(sql, donem, oyuncuId, m, simdi, ortanca) {
-  if (!donem || m.donem === undefined || m.donem !== donem.id) return { red: "donem" };
+  if (!donem || m.donem === undefined || m.donem !== donem.id || simdi >= donem.bitis) return { red: "donem" };
   if (typeof m.isId !== "string" || !m.isId || m.isId.length > 64) return { red: "gecersiz" };
   if (D.teslimatVarMi(sql, donem.id, oyuncuId, m.isId)) return { red: "tekrar" };
   const sayi = (x) => typeof x === "number" && Number.isFinite(x);
-  if (![m.ucret, m.sure, m.ax, m.az, m.bx, m.bz].every(sayi) || m.ucret < 0) return { red: "gecersiz" };
-  const tavan = teslimatTavan(m) * (1 + cfg.yetismeTavan) + cfg.defter["Bahşiş"].tavan;
+  if (![m.ucret, m.sure, m.ax, m.az, m.bx, m.bz].every(sayi) || m.ucret < 0 || m.sure < 0) return { red: "gecersiz" };
+  const H = cfg.harita;
+  const icinde = (x, z) => x >= H.minX && x <= H.maxX && z >= H.minZ && z <= H.maxZ;
+  if (!icinde(m.ax, m.az) || !icinde(m.bx, m.bz)) return { red: "harita" };
+  // Tavan primsiz ücrete uygulanır (R9): teslimatTavan + en yüksek bahşiş; prim sonra sunucuda.
+  const tavan = teslimatTavan(m) + cfg.defter["Bahşiş"].tavan;
   if (!(m.ucret <= tavan) || teslimatTavan(m) <= 0) return { red: "tavan" };
   const kus = Math.hypot(m.bx - m.ax, m.bz - m.az);
   if (m.sure < kus / cfg.teslimat.minHiz) return { red: "sure" };
+  // Süre bütçesi: ardışık teslimatların süreleri toplamı gerçek zamanı aşamaz
+  // (kullanılmamış süre en fazla teslimSureBirikim sn birikir; bağlantı kuyruğundaki teslimatlar sığar).
+  const p0 = profilHazirla(sql, donem.id, oyuncuId, simdi);
+  const butce = Math.max(Number(p0.durum._s.teslimP) || 0, simdi - cfg.siklik.teslimSureBirikim * 1000);
+  if (butce + m.sure * 1000 > simdi + cfg.siklik.teslimSureBosluk * 1000) return { red: "sure" };
 
   hesapla(sql, donem, oyuncuId, Math.min(simdi, donem.bitis), simdi); // ek etkiden önce geliri işle
   const p = profilHazirla(sql, donem.id, oyuncuId, simdi);
@@ -363,7 +439,12 @@ export function teslimIsle(sql, donem, oyuncuId, m, simdi, ortanca) {
   const prim = yetismePrimi(oyuncuNet(sql, donem.id, oyuncuId, d), ortanca);
   const ucret = r2(m.ucret * prim);
   d.money = r2(d.money + ucret);
-  if (Number.isInteger(m.seri) && m.seri >= 0) d.streak = Math.min(m.seri, d.streak + 1);
+  d._s.teslimP = butce + m.sure * 1000;
+  if (Number.isInteger(m.seri) && m.seri >= 0) {
+    const yeni = Math.min(m.seri, d.streak + 1);
+    if (yeni > d.streak && SERI_ODUL.includes(yeni)) d._s.seri = yeni; // seri ödülü hakkı
+    d.streak = yeni;
+  }
   const degisen = {};
   const ek = nesne(m.ek);
   if (ek.k === "sup" && typeof ek.id === "string") {
@@ -569,7 +650,7 @@ export const EYLEM_ADLARI = Object.keys(EYLEMLER);
  */
 export async function eylemUygula(sql, oyuncuId, donemId, ad, arg, simdi) {
   const donem = donemOku(sql, donemId);
-  if (!donem) return { ok: false, hata: "donem", bakiye: null, degisen: {} };
+  if (!donem || simdi >= donem.bitis) return { ok: false, hata: "donem", bakiye: null, degisen: {} };
   hesapla(sql, donem, oyuncuId, Math.min(simdi, donem.bitis), simdi);
   const p = profilHazirla(sql, donemId, oyuncuId, simdi);
   if (typeof ad !== "string" || !Object.hasOwn(EYLEMLER, ad)) return { ok: false, hata: "bilinmeyen", bakiye: bakiye(p.durum), degisen: {} };

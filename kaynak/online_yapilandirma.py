@@ -99,6 +99,7 @@ def uret():
     on.pop('_ayar', None)
     if isinstance(on.get('defter'), dict):
         on['defter'].pop('_not', None)
+    on['siklik'].pop('_not', None)
 
     B = js_dizi(bul(app, r'var V18B = (\[.*?\n  \]);', 'V18B'))
     Z = js_dizi(bul(app, r'var V18Z = (\[.*?\n  \]);', 'V18Z'))
@@ -113,6 +114,9 @@ def uret():
     on['isletmeler'] = isletmeler
     on['bolgeler'] = [{'id': z[0], 'tur': z[4]} for z in Z]
     on['isletme']['acik'] = {k: [v[4], v[5]] for k, v in BC.items()}
+    # kampüs haritası sınırları (teslimat koordinat denetimi) ve Altın Arı sayısı (defter sıklık sınırı)
+    on['harita'] = json.loads(bul(app, r'"bounds":(\{"minX":[^}]*\})', 'harita sınırları'))
+    on['siklik']['altinAri'] = int(bul(app, r'var V18BEEN = (\d+)', 'V18BEEN'))
 
     ct, etkenler = carpan_tavan(app, on)
     I = on['is']

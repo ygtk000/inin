@@ -140,7 +140,7 @@ export function isletmeSahiplen(sql, donemId, isletmeId, oyuncuId, yatirim, simd
     oyuncuId, yatirim, simdi, donemId, isletmeId,
   );
   c.toArray();
-  return c.rowsWritten === 1;
+  return sql.exec("SELECT changes() n").toArray()[0].n === 1;
 }
 
 export function isletmeBirak(sql, donemId, isletmeId) {

@@ -23,6 +23,24 @@ const yapilandirma = {
   "cevrimdisiTavanSaat": 8,
   "baslangicPara": 500,
   "xpMesajTavan": 1000,
+  "siklik": {
+    "gunlukGorev": 4,
+    "haftalikGorev": 3,
+    "kuryeLigi": 2,
+    "yaris": 30,
+    "rozet": 60,
+    "ariOdulu": [
+      10,
+      20,
+      30,
+      40
+    ],
+    "istasyonParkSaat": 10,
+    "xpKampusSaat": 1500,
+    "teslimSureBosluk": 10,
+    "teslimSureBirikim": 900,
+    "altinAri": 40
+  },
   "teslimat": {
     "rotaOrani": 2.2,
     "minHiz": 40,
@@ -793,6 +811,12 @@ const yapilandirma = {
       "id": "kyk",
       "tur": "d"
     }
-  ]
+  ],
+  "harita": {
+    "minX": -870,
+    "maxX": 1230,
+    "minZ": -725,
+    "maxZ": 755
+  }
 };
 export default yapilandirma;

@@ -167,8 +167,8 @@ export class Kampus extends DurableObject {
     const yanit = (r) => this.gonder(ws, r.red ? { t: "red", sebep: r.red } : { t: "bakiye", ...r.bakiye, ...(r.ref !== undefined ? { ref: r.ref } : {}), ...(r.degisen ? { degisen: r.degisen } : {}) });
     switch (m.t) {
       case "kaydet": return kaydetIsle(this.sql, d.id, id, m.profil, simdi);
-      case "para": return yanit(paraIsle(this.sql, d.id, id, m, simdi));
-      case "xp": return yanit(xpIsle(this.sql, d.id, id, m, simdi));
+      case "para": return yanit(paraIsle(this.sql, d, id, m, simdi));
+      case "xp": return yanit(xpIsle(this.sql, d, id, m, simdi));
       case "teslim": {
         const r = teslimIsle(this.sql, d, id, m, simdi, this.ortancaNet(simdi));
         if (r.red) return this.gonder(ws, { t: "red", sebep: r.red, ...(typeof m.isId === "string" ? { isId: m.isId } : {}) });
