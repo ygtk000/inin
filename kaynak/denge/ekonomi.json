@@ -1,0 +1,198 @@
+{
+  "_not": "İNİN ekonomisi: oyun (kaynak/patch_v21_econ.py ile app.js'e yazılır) ve simülasyon (kaynak/denge/sim2.py) bu dosyayı okur. Para ₺, süreler oyun saati (1 gerçek saat = 9 oyun saati).",
+  "is": {
+    "kuryeTaban": 45,
+    "kuryeMetre": 0.16,
+    "notTaban": 40,
+    "notMetre": 0.14,
+    "sarjTaban": 60,
+    "sarjMetre": 0.11,
+    "dengeTaban": 50,
+    "dengeMetre": 0.1,
+    "vipTaban": 160,
+    "vipMetre": 0.26,
+    "hizliBonus": 1.2,
+    "seriAdim": 0.1,
+    "seriTavan": 1.0,
+    "kask": 1.1
+  },
+  "kira": {
+    "acilis": 3,
+    "dakika": 0.5,
+    "passDakika": 0.2,
+    "pass": 260
+  },
+  "xp": {
+    "a": 156,
+    "b": 72.8,
+    "e": 1.25,
+    "yatirimBolen": 32
+  },
+  "isletme": {
+    "kat": {
+      "otomat": [
+        350,
+        7.6,
+        2
+      ],
+      "kucuk": [
+        850,
+        21.4,
+        3
+      ],
+      "kafe": [
+        1300,
+        31.5,
+        4
+      ],
+      "berber": [
+        1000,
+        22.3,
+        4
+      ],
+      "kirtasiye": [
+        1150,
+        25.6,
+        5
+      ],
+      "kafeterya": [
+        1550,
+        37.5,
+        5
+      ],
+      "restoran": [
+        2000,
+        47.8,
+        6
+      ],
+      "zincir": [
+        2550,
+        61.4,
+        7
+      ],
+      "cowork": [
+        1400,
+        29.0,
+        8
+      ],
+      "magaza": [
+        2300,
+        44.4,
+        8
+      ],
+      "yikama": [
+        1850,
+        39.2,
+        8
+      ],
+      "market": [
+        4250,
+        88.7,
+        10
+      ]
+    },
+    "seviyeCarpan": [
+      1,
+      1.5,
+      2.1,
+      2.8,
+      3.6
+    ],
+    "yukseltme": [
+      1.3,
+      2.8,
+      5.5,
+      10
+    ],
+    "mudur": 0.5,
+    "kasaSaat": 5
+  },
+  "filo": {
+    "lisans": 2450,
+    "seviye": 9,
+    "izin": {
+      "m": 2300,
+      "f": 1300,
+      "d": 1600,
+      "t": 1950
+    },
+    "scooterTaban": 1000,
+    "scooterArtis": 16,
+    "bolgeMax": 8,
+    "istasyon": 1950,
+    "gelirTaban": 15.62,
+    "personel": {
+      "sarj": [
+        1000,
+        100
+      ],
+      "deng": [
+        1600,
+        150
+      ],
+      "tekn": [
+        1300,
+        100
+      ]
+    }
+  },
+  "garaj": {
+    "model": {
+      "retro": [
+        1900,
+        8
+      ],
+      "sprint": [
+        3300,
+        9
+      ],
+      "dagci": [
+        2800,
+        9
+      ],
+      "kargo": [
+        4200,
+        10
+      ]
+    },
+    "kozmetikCarpan": 0.94
+  },
+  "magaza": {
+    "kask": 200,
+    "tutacak": 150,
+    "eldiven": 100,
+    "canta": 300,
+    "kendi": 2800,
+    "cip": 850,
+    "yukseltme": {
+      "motor": [
+        350,
+        4
+      ],
+      "batt": [
+        300,
+        4
+      ],
+      "fren": [
+        200,
+        3
+      ],
+      "lastik": [
+        250,
+        3
+      ],
+      "susp": [
+        400,
+        3
+      ]
+    },
+    "yukseltmeArtis": 1.7
+  },
+  "zorlukPasif": 0,
+  "_ayar": {
+    "tarih": "2026-11-30",
+    "komut": "ayarla.make(2.6, 0.42, 5.2, 1.0, 3.2, 3, 2.6); isletme.yukseltme=[1.3,2.8,5.5,10]; isletme.mudur=0.5",
+    "taban": "ekonomi_v19.json (v1.9.1 değerleri)",
+    "tohum": 1337
+  }
+}

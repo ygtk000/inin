@@ -1,0 +1,18 @@
+hizli       1 sa/gün  bitiş:  30.02  | ilk_isletme=0.02 kendi_scooter=2.02 filo_lisansi=2.23 tum_isletmeler=4.82 tum_filo=15.02 sv34_rektor=25.02 tum_isletmeler_max=30.02
+            gelir payı % {'job': 36, 'biz': 27, 'fleet': 13, 'off': 23, 'side': 1}
+hizli     1.5 sa/gün  bitiş:  21.03  | ilk_isletme=0.01 kendi_scooter=1.01 filo_lisansi=1.47 tum_isletmeler=3.21 tum_filo=10.57 sv34_rektor=17.49 tum_isletmeler_max=21.03
+            gelir payı % {'job': 40, 'biz': 28, 'fleet': 14, 'off': 16, 'side': 2}
+hizli       2 sa/gün  bitiş:  16.52  | ilk_isletme=0.01 kendi_scooter=1.01 filo_lisansi=1.13 tum_isletmeler=2.43 tum_filo=8.1 sv34_rektor=13.72 tum_isletmeler_max=16.52
+            gelir payı % {'job': 42, 'biz': 29, 'fleet': 15, 'off': 12, 'side': 2}
+normal      1 sa/gün  bitiş:  33.27  | ilk_isletme=0.02 kendi_scooter=2.02 filo_lisansi=2.63 tum_isletmeler=5.62 tum_filo=17.28 sv34_rektor=27.98 tum_isletmeler_max=33.27
+            gelir payı % {'job': 31, 'biz': 29, 'fleet': 14, 'off': 25, 'side': 2}
+normal    1.5 sa/gün  bitiş:  23.37  | ilk_isletme=0.01 kendi_scooter=1.49 filo_lisansi=1.69 tum_isletmeler=3.73 tum_filo=11.9 sv34_rektor=19.01 tum_isletmeler_max=23.37
+            gelir payı % {'job': 35, 'biz': 31, 'fleet': 15, 'off': 17, 'side': 2}
+normal      2 sa/gün  bitiş:  18.06  | ilk_isletme=0.01 kendi_scooter=1.01 filo_lisansi=1.29 tum_isletmeler=2.81 tum_filo=9.01 sv34_rektor=14.77 tum_isletmeler_max=18.06
+            gelir payı % {'job': 37, 'biz': 32, 'fleet': 16, 'off': 14, 'side': 2}
+gercekci    1 sa/gün  bitiş:  32.12  | ilk_isletme=0.02 kendi_scooter=1.93 filo_lisansi=2.23 tum_isletmeler=5.02 tum_filo=16.53 sv34_rektor=26.45 tum_isletmeler_max=32.12
+            gelir payı % {'job': 33, 'biz': 28, 'fleet': 14, 'off': 24, 'side': 2}
+gercekci  1.5 sa/gün  bitiş:  22.52  | ilk_isletme=0.01 kendi_scooter=1.26 filo_lisansi=1.49 tum_isletmeler=3.34 tum_filo=11.16 sv34_rektor=18.01 tum_isletmeler_max=22.52
+            gelir payı % {'job': 37, 'biz': 30, 'fleet': 15, 'off': 17, 'side': 2}
+gercekci    2 sa/gün  bitiş:  17.33  | ilk_isletme=0.01 kendi_scooter=0.95 filo_lisansi=1.12 tum_isletmeler=2.48 tum_filo=8.54 sv34_rektor=13.89 tum_isletmeler_max=17.33
+            gelir payı % {'job': 39, 'biz': 31, 'fleet': 15, 'off': 13, 'side': 2}

@@ -21814,7 +21814,7 @@ void main() {
     let e = hn(512, 1024),
       t = e.getContext("2d"),
       r = Wn(n === "ana" ? 17 : n === "ara" ? 19 : 23);
-    ((t.fillStyle = "#3a3d43"), t.fillRect(0, 0, 512, 1024));
+    ((t.fillStyle = "#5d5e62"), t.fillRect(0, 0, 512, 1024));
     for (let i = 0; i < 26; i++) {
       let x2 = r() * 512,
         y2 = r() * 1024,
@@ -21825,8 +21825,8 @@ void main() {
     }
     for (let i = 0; i < 70000; i++) {
       let v = r(),
-        c = (v < 0.5 ? 85 + r() * 60 : 18 + r() * 20) | 0;
-      ((t.fillStyle = `rgba(${c},${c},${c + 4},${0.25 + r() * 0.4})`), t.fillRect(r() * 512, r() * 1024, 1 + r() * 1.6, 1 + r() * 1.6));
+        c = (v < 0.5 ? 95 + r() * 70 : 22 + r() * 22) | 0;
+      ((t.fillStyle = `rgba(${c + 3},${c + 1},${c},${0.25 + r() * 0.4})`), t.fillRect(r() * 512, r() * 1024, 1 + r() * 1.6, 1 + r() * 1.6));
     }
     if (n !== "plain")
       for (let cx of [0.27, 0.73]) {
@@ -21844,7 +21844,7 @@ void main() {
     }
     if (n !== "plain") {
       let line = (x2, y2, w2, h2) => {
-        ((t.fillStyle = "#f3f2ec"), t.fillRect(x2, y2, w2, h2), (t.fillStyle = "rgba(255,255,255,0.35)"));
+        ((t.fillStyle = "#f6f1e2"), t.fillRect(x2, y2, w2, h2), (t.fillStyle = "rgba(255,255,255,0.35)"));
         for (let i = 0; i < 300; i++) t.fillRect(x2 + r() * w2, y2 + r() * h2, 1, 1);
         t.fillStyle = "rgba(40,40,44,0.25)";
         for (let i = 0; i < 260; i++) t.fillRect(x2 + r() * w2, y2 + r() * h2, 1.5, 1.5);
@@ -22069,9 +22069,9 @@ void main() {
     let n = hn(256, 64),
       e = n.getContext("2d");
     return (
-      (e.fillStyle = "#19c3d6"),
+      (e.fillStyle = "#3dbcc8"),
       e.fillRect(0, 0, 256, 64),
-      (e.fillStyle = "#032227"),
+      (e.fillStyle = "#04252a"),
       (e.font = "bold italic 44px sans-serif"),
       (e.textAlign = "center"),
       (e.textBaseline = "middle"),
@@ -23569,8 +23569,8 @@ void main() {
     }
     return t;
   }
-  var H6 = { skyT: new Le(5214160), skyB: new Le(13624304), fog: new Le(12572390) },
-    G6 = { skyT: new Le(3820678), skyB: new Le(15769712), fog: new Le(13146752) },
+  var H6 = { skyT: new Le(4032230), skyB: new Le(15004917), fog: new Le(13886444) },
+    G6 = { skyT: new Le(3820678), skyB: new Le(16757370), fog: new Le(14920074) },
     V6 = { skyT: new Le(395800), skyB: new Le(1712696), fog: new Le(1317416) },
     X6 = { skyT: new Le(6121072), skyB: new Le(9279134), fog: new Le(9081755) },
     w1 = new Le(),
@@ -23664,7 +23664,11 @@ void main() {
     return (
       Zn.ok ||
         ((Zn.ok = !0),
-        (Zn.green = yn(1688534)),
+        (Zn.green = yn(4045768)),
+        (Zn.deck = yn(1384756)),
+        (Zn.rim = yn(13751520)),
+        (Zn.led = new qt({ color: 8255475 })),
+        (Zn.qr = new lt({ map: QRTX() })),
         (Zn.dark = yn(1974822)),
         (Zn.gray = yn(7041400)),
         (Zn.tire = yn(1381653)),
@@ -23675,41 +23679,90 @@ void main() {
       Zn
     );
   }
+  function QRTX() {
+    let n = hn(64, 64),
+      e = n.getContext("2d"),
+      r = Wn(77);
+    ((e.fillStyle = "#fff"), e.fillRect(0, 0, 64, 64), (e.fillStyle = "#0b1326"));
+    for (let y = 0; y < 8; y++) for (let x2 = 0; x2 < 8; x2++) r() < 0.5 && e.fillRect(8 + x2 * 6, 8 + y * 6, 6, 6);
+    for (let [a, b] of [[6, 6], [40, 6], [6, 40]]) (e.fillRect(a, b, 18, 18), (e.fillStyle = "#fff"), e.fillRect(a + 3, b + 3, 12, 12), (e.fillStyle = "#0b1326"), e.fillRect(a + 6, b + 6, 6, 6));
+    return pi(n, !1);
+  }
   function b1(n = !1) {
     let e = Y6(),
       t = new Tn(),
-      i = new Tn();
+      i = new Tn(),
+      C = n ? e.own : e.green;
     t.add(i);
-    let s = new Ie(new ot(0.2, 0.08, 0.78), n ? e.own : e.green);
+    // gövde: renkli kabuk, altta koyu batarya kutusu, üstte kaymaz bant, yanlarda LED şerit
+    let s = new Ie(new ot(0.2, 0.06, 0.8), C);
     (s.position.set(0, 0.17, 0), i.add(s));
-    let a = new Ie(new ot(0.17, 0.01, 0.66), e.dark);
-    (a.position.set(0, 0.215, -0.02), i.add(a));
-    let r = new Ie(new ln(0.03, 0.035, 1.05, 6), n ? e.own : e.green);
-    (r.position.set(0, 0.68, 0.43), (r.rotation.x = -0.18), i.add(r));
-    let o = new Ie(new ot(0.075, 0.25, 0.04), e.brand);
-    (o.position.set(0, 0.6, 0.39), (o.rotation.x = -0.18), i.add(o));
-    let c = new Ie(new ln(0.018, 0.018, 0.55, 5), e.dark);
+    let bx = new Ie(new ot(0.16, 0.05, 0.62), e.deck);
+    (bx.position.set(0, 0.125, -0.02), i.add(bx));
+    let a = new Ie(new ot(0.17, 0.012, 0.68), e.dark);
+    (a.position.set(0, 0.205, -0.02), i.add(a));
+    for (let E of [-1, 1]) {
+      let lz = new Ie(new ot(0.008, 0.012, 0.6), e.led);
+      (lz.position.set(E * 0.101, 0.165, -0.02), i.add(lz));
+    }
+    // ön boyun ve katlanma mafsalı
+    let nk = new Ie(new ot(0.12, 0.1, 0.12), C);
+    (nk.position.set(0, 0.22, 0.4), (nk.rotation.x = -0.5), i.add(nk));
+    let jt = new Ie(new ln(0.05, 0.05, 0.08, 10), e.gray);
+    ((jt.rotation.z = Math.PI / 2), jt.position.set(0, 0.3, 0.43), i.add(jt));
+    // direksiyon borusu (kalın) + İNİN plakası + kiralık scooterda QR
+    let r = new Ie(new ln(0.032, 0.038, 0.92, 10), C);
+    (r.position.set(0, 0.74, 0.44), (r.rotation.x = -0.18), i.add(r));
+    let o = new Ie(new ot(0.08, 0.24, 0.035), e.brand);
+    (o.position.set(0, 0.62, 0.405), (o.rotation.x = -0.18), i.add(o));
+    if (!n) {
+      let q = new Ie(new ot(0.07, 0.07, 0.006), e.qr);
+      (q.position.set(0, 0.86, 0.505), (q.rotation.x = -0.18), (q.rotation.y = Math.PI), i.add(q));
+    }
+    // gidon, elcikler, fren kolları
+    let c = new Ie(new ln(0.018, 0.018, 0.56, 8), e.dark);
     ((c.rotation.z = Math.PI / 2), c.position.set(0, 1.18, 0.52), i.add(c));
     for (let E of [-1, 1]) {
-      let w = new Ie(new ln(0.024, 0.024, 0.12, 5), e.tire);
+      let w = new Ie(new ln(0.026, 0.026, 0.13, 8), e.tire);
       ((w.rotation.z = Math.PI / 2), w.position.set(E * 0.24, 1.18, 0.52), i.add(w));
+      let lv = new Ie(new ot(0.11, 0.01, 0.02), e.gray);
+      (lv.position.set(E * 0.2, 1.17, 0.565), (lv.rotation.y = E * 0.2), i.add(lv));
     }
-    let l = new Ie(new ot(0.1, 0.02, 0.07), new qt({ color: 5627391 }));
-    (l.position.set(0, 1.2, 0.5), i.add(l));
-    let u = new Ie(new ot(0.08, 0.05, 0.03), e.light);
-    (u.position.set(0, 1, 0.5), i.add(u));
-    let h = new Ie(new ot(0.1, 0.03, 0.02), e.red);
-    (h.position.set(0, 0.26, -0.43), i.add(h));
-    let f = new Ie(new ot(0.1, 0.02, 0.3), n ? e.own : e.green);
+    // ekran (batarya/hız), far yuvası, far
+    let dh = new Ie(new ot(0.12, 0.035, 0.09), e.dark);
+    (dh.position.set(0, 1.19, 0.5), i.add(dh));
+    let l = new Ie(new ot(0.095, 0.01, 0.065), new qt({ color: 5627391 }));
+    (l.position.set(0, 1.21, 0.5), i.add(l));
+    let hs = new Ie(new ln(0.045, 0.04, 0.05, 12), C);
+    ((hs.rotation.x = Math.PI / 2), hs.position.set(0, 1.0, 0.505), i.add(hs));
+    let u = new Ie(new ln(0.034, 0.034, 0.012, 12), e.light);
+    ((u.rotation.x = Math.PI / 2), u.position.set(0, 1.0, 0.532), i.add(u));
+    // arka çamurluk + stop lambası, ön çamurluk
+    let f = new Ie(new ot(0.12, 0.02, 0.32), C);
     (f.position.set(0, 0.25, -0.38), (f.rotation.x = 0.25), i.add(f));
-    let p = new ln(0.12, 0.12, 0.06, 12);
+    let h = new Ie(new ot(0.11, 0.03, 0.02), e.red);
+    (h.position.set(0, 0.26, -0.545), i.add(h));
+    let ff = new Ie(new ot(0.1, 0.018, 0.26), C);
+    (ff.position.set(0, 0.255, 0.53), (ff.rotation.x = -0.2), i.add(ff));
+    // tekerlekler: lastik + renkli jant + göbek
+    let p = new ln(0.12, 0.12, 0.06, 16);
     p.rotateZ(Math.PI / 2);
     let y = new Ie(p, e.tire);
     (y.position.set(0, 0.12, 0.5), i.add(y));
     let g = new Ie(p, e.tire);
     (g.position.set(0, 0.12, -0.38), i.add(g));
-    let m = new ln(0.06, 0.06, 0.07, 8);
-    (m.rotateZ(Math.PI / 2), y.add(new Ie(m, e.gray)), g.add(new Ie(m, e.gray)));
+    let m = new ln(0.085, 0.085, 0.066, 12);
+    m.rotateZ(Math.PI / 2);
+    let hb = new ln(0.03, 0.03, 0.075, 8);
+    hb.rotateZ(Math.PI / 2);
+    for (let W of [y, g]) {
+      W.add(new Ie(m, e.rim));
+      W.add(new Ie(hb, C));
+      let sp = new Ie(new ot(0.07, 0.15, 0.025), e.rim);
+      W.add(sp);
+      let sp2 = new Ie(new ot(0.07, 0.025, 0.15), e.rim);
+      W.add(sp2);
+    }
     let d = new Ie(new ot(0.02, 0.02, 0.2), e.dark);
     return (
       d.position.set(-0.11, 0.08, -0.05),
@@ -23859,20 +23912,31 @@ void main() {
       i.eyes && (i.eyes.scale.y = performance.now() % 3200 < 120 ? 0.15 : 1),
       (i.la.rotation.z = 0),
       (i.ra.rotation.z = 0),
-      (i.hip.rotation.x = 0));
+      (i.hip.rotation.x = 0),
+      (i.hip.rotation.z = 0),
+      (i.ll.rotation.z = 0),
+      (i.rl.rotation.z = 0),
+      i.neck && (i.neck.rotation.x = 0));
   }
-  function s4(n, e, t, i) {
-    let s = n.userData;
+  function s4(n, e, t, i, v) {
+    let s = n.userData,
+      k = Math.max(-0.6, Math.min(0.6, e)),
+      tk = FEEL.on() ? Math.max(0, Math.min(1, ((v || 0) - 5) / 22)) : 0,
+      bl = FEEL.on() ? 0.32 : 0;
     ((s.ll.rotation.x = 0.12),
       (s.rl.rotation.x = -0.12),
       (s.ll.position.z = 0.12),
       (s.rl.position.z = -0.12),
-      (s.la.rotation.x = -1.05 - i * 0.2),
-      (s.ra.rotation.x = -1.05 - i * 0.2),
+      (s.ll.rotation.z = k * bl),
+      (s.rl.rotation.z = k * bl),
+      (s.la.rotation.x = -1.05 - i * 0.2 - tk * 0.3 + t * 0.5),
+      (s.ra.rotation.x = -1.05 - i * 0.2 - tk * 0.3 - t * 0.5),
       (s.la.rotation.z = -0.12 + t * 0.2),
       (s.ra.rotation.z = 0.12 + t * 0.2),
-      (s.hip.position.y = 0.92 + 0.2 - i * 0.1),
-      (s.hip.rotation.x = 0.12 + i * 0.15));
+      (s.hip.position.y = 0.92 + 0.2 - i * 0.1 - tk * 0.09),
+      (s.hip.rotation.x = 0.12 + i * 0.15 + tk * 0.32),
+      (s.hip.rotation.z = -k * bl),
+      s.neck && ((s.neck.rotation.z = k * (bl + 0.5)), (s.neck.rotation.x = -tk * 0.3)));
   }
   function a4(n) {
     let e = n.userData;
@@ -24647,7 +24711,7 @@ void main() {
         u = Math.atan2(Ss(x.x + c * 0.45, x.z + l * 0.45) - Ss(x.x - c * 0.45, x.z - l * 0.45), 0.9);
       (r.position.set(x.x, x.y + x.yOff + i, x.z),
         (r.rotation.order = "YXZ"),
-        r.rotation.set(-u, x.yaw, -x.lean),
+        r.rotation.set(-u, x.yaw, -FEEL.lean(x.lean)),
         (r.userData.bar.rotation.y = 0),
         (r.userData.ks.visible = !1));
       let h = (x.speed * n) / 0.12;
@@ -24656,7 +24720,7 @@ void main() {
         s.position.copy(r.position),
         (s.position.y += 0.21),
         s.rotation.copy(r.rotation),
-        s4(s, x.lean, x.steerA, Math.min(1, x.speed / 7)),
+        s4(s, x.lean, x.steerA, Math.min(1, x.speed / 7), x.speed),
         (a.hel.visible = !!e.helmet),
         r.userData.head.material.color.setHex(x.headlight ? 16774864 : 5592388),
         (x.light.intensity = x.headlight ? 25 : 0));
@@ -24965,7 +25029,7 @@ void main() {
   }
   function V18DIFF(i, t) {
     i(
-      `🎚️ Zorluk · ödül çarpanı ×${V18DM().toFixed(2)}<div class="d" style="font-weight:400;font-family:Barlow;font-size:12px">Rahat: hiçbir şey yavaşlatmaz, ceza yok (×1.0). Normal: arazi ve yavaşlatmalar açık, ceza yok (×1.5). Gerçekçi: her şey açık (×2.0). Çarpan iş ücretine, iş XP'sine, işletme ve filo gelirine uygulanır. Aşağıdaki ayarları tek tek de değiştirebilirsin.</div>`,
+      `🎚️ Zorluk · ödül çarpanı ×${V18DM().toFixed(2)}<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Rahat: hiçbir şey yavaşlatmaz, ceza yok (×1.0). Normal: arazi ve yavaşlatmalar açık, ceza yok (×1.5). Gerçekçi: her şey açık (×2.0). Çarpan teslimat ücretine ve XP'sine uygulanır: yavaş sürüşün telafisidir. İşletme ve filo geliri her ayarda aynıdır. Aşağıdaki ayarları tek tek de değiştirebilirsin.</div>`,
       [
         ["rahat", "Rahat"],
         ["normal", "Normal"],
@@ -25103,6 +25167,8 @@ void main() {
   var V18TL = (n) => Math.round(n).toLocaleString("tr-TR") + "₺";
   // ---- işletmeler (OSM 27.11.2026 + İTÜ/yemek.com kaynakları) ----
   // [ad, simge, fiyat, saatlik gelir, açılış, kapanış, seviye]
+  var ECON = {"is":{"kuryeTaban":45,"kuryeMetre":0.16,"notTaban":40,"notMetre":0.14,"sarjTaban":60,"sarjMetre":0.11,"dengeTaban":50,"dengeMetre":0.1,"vipTaban":160,"vipMetre":0.26,"hizliBonus":1.2,"seriAdim":0.1,"seriTavan":1.0,"kask":1.1},"kira":{"acilis":3,"dakika":0.5,"passDakika":0.2,"pass":260},"xp":{"a":156,"b":72.8,"e":1.25,"yatirimBolen":32},"isletme":{"kat":{"otomat":[350,7.6,2],"kucuk":[850,21.4,3],"kafe":[1300,31.5,4],"berber":[1000,22.3,4],"kirtasiye":[1150,25.6,5],"kafeterya":[1550,37.5,5],"restoran":[2000,47.8,6],"zincir":[2550,61.4,7],"cowork":[1400,29.0,8],"magaza":[2300,44.4,8],"yikama":[1850,39.2,8],"market":[4250,88.7,10]},"seviyeCarpan":[1,1.5,2.1,2.8,3.6],"yukseltme":[1.3,2.8,5.5,10],"mudur":0.5,"kasaSaat":5},"filo":{"lisans":2450,"seviye":9,"izin":{"m":2300,"f":1300,"d":1600,"t":1950},"scooterTaban":1000,"scooterArtis":16,"bolgeMax":8,"istasyon":1950,"gelirTaban":15.62,"personel":{"sarj":[1000,100],"deng":[1600,150],"tekn":[1300,100]}},"garaj":{"model":{"retro":[1900,8],"sprint":[3300,9],"dagci":[2800,9],"kargo":[4200,10]},"kozmetikCarpan":0.94},"magaza":{"kask":200,"tutacak":150,"eldiven":100,"canta":300,"kendi":2800,"cip":850,"yukseltme":{"motor":[350,4],"batt":[300,4],"fren":[200,3],"lastik":[250,3],"susp":[400,3]},"yukseltmeArtis":1.7},"zorlukPasif":0};
+  Object.assign(rn, { unlock: ECON.kira.acilis, perMin: ECON.kira.dakika, passPerMin: ECON.kira.passDakika, ownPrice: ECON.magaza.kendi });
   var V18BC = {
     otomat: ["Otomat", "🥤", 450, 58, 0, 24, 2],
     kucuk: ["Simit · Börek · Lokanta", "🥯", 1050, 163, 7, 22, 3],
@@ -25117,6 +25183,10 @@ void main() {
     yikama: ["Oto yıkama", "🚗", 2300, 299, 8, 19, 8],
     market: ["Market", "🛒", 5250, 676, 8, 21.5, 10],
   };
+  for (let k in ECON.isletme.kat) {
+    let q = ECON.isletme.kat[k];
+    V18BC[k] && ((V18BC[k][2] = q[0]), (V18BC[k][3] = q[1]), (V18BC[k][6] = q[2]));
+  }
   var V18FOOD = { otomat: 1, kucuk: 1, kafe: 1, kafeterya: 1, restoran: 1, zincir: 1, cowork: 1 };
   var V18B = [
     ["robean", "Robean Cafe Otomatı", "otomat", -215, 131],
@@ -25203,15 +25273,15 @@ void main() {
     let c = V18BC[b.cat];
     return Math.round((c[2] * b.pm * (1 - 0.04 * V18RLV(b.zi))) / 50) * 50;
   }
-  var V18LVM = [1, 1.5, 2.1, 2.8, 3.6],
-    V18UPC = [0.9, 1.8, 3.2, 5.5];
+  var V18LVM = ECON.isletme.seviyeCarpan,
+    V18UPC = ECON.isletme.yukseltme;
   function V18BOPEN(b, h) {
     let c = V18BC[b.cat];
     h = ((h % 24) + 24) % 24;
     return c[4] <= 0 && c[5] >= 24 ? !0 : h >= c[4] && h < c[5];
   }
   function V18BCAP(b, st) {
-    return Math.round(V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * 5);
+    return Math.round(V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * ECON.isletme.kasaSaat);
   }
   function V18BINC(b, st, h) {
     if (!V18BOPEN(b, h)) return 0;
@@ -25229,7 +25299,7 @@ void main() {
     ev === "mac" && /restoran|kucuk/.test(b.cat) && (m *= 1.4);
     ev === "kariyer" && b.cat === "zincir" && (m *= 1.4);
     ev === "mezun" && (b.id === "satis1773" || b.id === "gratis") && (m *= 2);
-    m *= [0.85, 1, 1.25][st.pr] * (0.55 + 0.1 * st.rt) * (1 + 0.05 * V18RLV(b.zi)) * (st.fresh === S.save.day ? 1.25 : 1) * V18DM();
+    m *= [0.85, 1, 1.25][st.pr] * (0.55 + 0.1 * st.rt) * (1 + 0.05 * V18RLV(b.zi)) * (st.fresh === S.save.day ? 1.25 : 1);
     return m;
   }
   function V18BOWN() {
@@ -25248,7 +25318,7 @@ void main() {
     (xn(-p, b.name + " satın alındı"),
       (v.biz[id] = { lv: 1, cash: 0, mgr: 0, pr: 1, rt: 4, fresh: 0, inv: p, full: 0 }),
       (v.st.bizN = Object.keys(v.biz).length),
-      S3(Math.round(15 + p / 40)),
+      S3(Math.round(15 + p / ECON.xp.yatirimBolen)),
       V18SIGN(id),
       S.audio && S.audio.level(),
       Ot() && Ot().big("🏪 " + b.name, "Artık senin! Kasası dolunca yanına gidip topla ya da müdür tut.", "good"),
@@ -25260,16 +25330,16 @@ void main() {
     if (!st || st.lv >= 5) return;
     let p = Math.round((V18BC[b.cat][2] * b.pm * V18UPC[st.lv - 1]) / 50) * 50;
     if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-    (xn(-p, b.name + " yükseltme"), st.lv++, (st.inv += p), S3(Math.round(15 + p / 40)), mt("⬆️ " + b.name + " Sv " + st.lv, "good"), V18SIGN(id), Ln());
+    (xn(-p, b.name + " yükseltme"), st.lv++, (st.inv += p), S3(Math.round(15 + p / ECON.xp.yatirimBolen)), mt("⬆️ " + b.name + " Sv " + st.lv, "good"), V18SIGN(id), Ln());
   }
   function V18BMGR(id) {
     let b = V18BI[id],
       st = V18S().biz[id];
     if (!st) return;
     if (st.mgr) return ((st.mgr = 0), mt("Müdür ayrıldı. Kasayı artık sen toplayacaksın.", "info"), Ln());
-    let p = Math.round((V18BC[b.cat][2] * b.pm * 0.4) / 50) * 50;
+    let p = Math.round((V18BC[b.cat][2] * b.pm * ECON.isletme.mudur) / 50) * 50;
     if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-    (xn(-p, "Müdür: " + b.name), (st.mgr = 1), (st.inv += p), S3(Math.round(p / 40)), st.cash > 0 && (xn(st.cash, "Kasa"), (st.cash = 0)), mt("👔 Müdür işe başladı: gelir otomatik hesabına geçer (%12 pay alır)", "good"), Ln());
+    (xn(-p, "Müdür: " + b.name), (st.mgr = 1), (st.inv += p), S3(Math.round(p / ECON.xp.yatirimBolen)), st.cash > 0 && (xn(st.cash, "Kasa"), (st.cash = 0)), mt("👔 Müdür işe başladı: gelir otomatik hesabına geçer (%12 pay alır)", "good"), Ln());
   }
   function V18BSELL(id) {
     let v = V18S(),
@@ -25326,17 +25396,18 @@ void main() {
     v.lastH !== hi && (v.lastH >= 0 && (v.ema = v.ema * 0.85 + v.hourIn * 0.15), (v.hourIn = 0), (v.lastH = hi));
   }
   // ---- filo patronluğu ----
-  var V18FLV = 9,
-    V18FLIC = 1500,
+  var V18FLV = ECON.filo.seviye,
+    V18FLIC = ECON.filo.lisans,
     V18FST = {
       sarj: ["🔌 Şarjcı", "Bataryaları %60'ın altına düşürmez", 600, 60],
       deng: ["🔁 Dengeleyici", "Scooter'ları yoğun noktalara taşır: filo geliri +%25", 1000, 90],
       tekn: ["🔧 Teknisyen", "Arıza ve yıpranmayı önler, bakımları yapar", 800, 75],
     },
-    V18FMAX = 8,
+    V18FMAX = ECON.filo.bolgeMax,
     V18FHUB = [];
+  for (let k in ECON.filo.personel) V18FST[k] && ((V18FST[k][2] = ECON.filo.personel[k][0]), (V18FST[k][3] = ECON.filo.personel[k][1]));
   function V18FZP(zi) {
-    return { m: 1400, f: 800, d: 1000, t: 1200 }[V18Z[zi][4]];
+    return ECON.filo.izin[V18Z[zi][4]];
   }
   function V18FCNT() {
     let n = 0,
@@ -25345,13 +25416,13 @@ void main() {
     return n;
   }
   function V18FSP() {
-    return 600 + 10 * V18FCNT();
+    return ECON.filo.scooterTaban + ECON.filo.scooterArtis * V18FCNT();
   }
   function V18FRATE(zi, h) {
     let v = V18S(),
       z = v.fl.z[V18Z[zi][0]];
     if (!z || !z.n || z.b <= 0.03) return 0;
-    return 50 * Math.pow(z.n, 0.9) * V18DEM(zi, h) * z.c * (v.fl.staff.deng ? 1.25 : 1) * (V18EV() === "filo" ? 1.6 : 1) * (1 + 0.05 * V18RLV(zi)) * V18DM();
+    return ECON.filo.gelirTaban * Math.pow(z.n, 0.9) * V18DEM(zi, h) * z.c * (v.fl.staff.deng ? 1.25 : 1) * (V18EV() === "filo" ? 1.6 : 1) * (1 + 0.05 * V18RLV(zi));
   }
   function V18FSTEP(dh, h) {
     let v = V18S(),
@@ -25387,7 +25458,7 @@ void main() {
       p = V18FZP(zi);
     if (v.fl.z[k] && v.fl.z[k].on) return;
     if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-    (xn(-p, "Bölge izni: " + V18Z[zi][1]), (v.fl.z[k] = { on: 1, n: 0, b: 1, c: 1, st: 0 }), S3(Math.round(15 + p / 40)), mt("✅ " + V18Z[zi][1] + " izni alındı", "good"), Ln());
+    (xn(-p, "Bölge izni: " + V18Z[zi][1]), (v.fl.z[k] = { on: 1, n: 0, b: 1, c: 1, st: 0 }), S3(Math.round(15 + p / ECON.xp.yatirimBolen)), mt("✅ " + V18Z[zi][1] + " izni alındı", "good"), Ln());
   }
   function V18FADD(zi, d) {
     let v = V18S(),
@@ -25397,7 +25468,7 @@ void main() {
       if (z.n >= V18FMAX) return mt("Bu bölgede en fazla " + V18FMAX + " scooter olabilir", "bad");
       let p = V18FSP();
       if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-      (xn(-p, "Filoya scooter"), (z.b = (z.b * z.n + 1) / (z.n + 1)), (z.c = (z.c * z.n + 1) / (z.n + 1)), z.n++, S3(Math.round(15 + p / 40)));
+      (xn(-p, "Filoya scooter"), (z.b = (z.b * z.n + 1) / (z.n + 1)), (z.c = (z.c * z.n + 1) / (z.n + 1)), z.n++, S3(Math.round(15 + p / ECON.xp.yatirimBolen)));
     } else {
       if (!z.n) return;
       (z.n--, xn(Math.round((V18FSP() - 10) * 0.5), "Scooter satıldı"));
@@ -25407,8 +25478,8 @@ void main() {
   function V18FSTN(zi) {
     let z = V18S().fl.z[V18Z[zi][0]];
     if (!z || z.st) return;
-    if (S.save.money < 1200) return mt("Para yetmiyor (1.200₺)", "bad");
-    (xn(-1200, "Şarj istasyonu"), (z.st = 1), S3(45), mt("⚡ Şarj istasyonu kuruldu", "good"), Ln());
+    if (S.save.money < ECON.filo.istasyon) return mt("Para yetmiyor (" + V18TL(ECON.filo.istasyon) + ")", "bad");
+    (xn(-ECON.filo.istasyon, "Şarj istasyonu"), (z.st = 1), S3(45), mt("⚡ Şarj istasyonu kuruldu", "good"), Ln());
   }
   function V18FREP(zi) {
     let z = V18S().fl.z[V18Z[zi][0]];
@@ -25423,7 +25494,7 @@ void main() {
       d = V18FST[k];
     if (f.staff[k]) return ((f.staff[k] = 0), mt(d[0] + " işten ayrıldı", "info"), Ln());
     if (S.save.money < d[2]) return mt("Para yetmiyor (" + V18TL(d[2]) + ")", "bad");
-    (xn(-d[2], d[0] + " işe alındı"), (f.staff[k] = 1), S3(Math.round(d[2] / 40)), mt(d[0] + " işe başladı · günlük maaş " + d[3] + "₺", "good"), Ln());
+    (xn(-d[2], d[0] + " işe alındı"), (f.staff[k] = 1), S3(Math.round(d[2] / ECON.xp.yatirimBolen)), mt(d[0] + " işe başladı · günlük maaş " + d[3] + "₺", "good"), Ln());
   }
   // gün sonu: maaşlar ve özet
   function V18FDAY() {
@@ -25690,7 +25761,7 @@ void main() {
       to,
       item,
       frag,
-      pay: Math.round((45 + l * 0.16 * w + frag * 10) * (pm || 1)),
+      pay: Math.round((ECON.is.kuryeTaban + l * ECON.is.kuryeMetre * w + frag * 10) * (pm || 1)),
       mins: Math.round(((l / 4.3 + 70) * Lr) / 60),
       dist: l,
       who: Ai(_4),
@@ -25876,6 +25947,8 @@ void main() {
       ],
     ],
   };
+  for (let k in ECON.garaj.model) V18M[k] && ((V18M[k][2] = ECON.garaj.model[k][0]), (V18M[k][3] = ECON.garaj.model[k][1]));
+  for (let g in V18CS) for (let it of V18CS[g][1]) it[1] > 0 && (it[1] = Math.max(10, Math.round((it[1] * ECON.garaj.kozmetikCarpan) / 10) * 10));
   // arı ödülleriyle açılanlar: [arı sayısı, grup, sıra]
   var V18BEEU = [
     [10, "bell", 4],
@@ -26344,7 +26417,7 @@ void main() {
   }
   function V18PERFUI(i, t) {
     (i(
-      `⚡ Performans<div class="d" style="font-weight:400;font-family:Barlow;font-size:12px">Akıcı: gölgeler kapanır, görüş mesafesi ve çözünürlük düşer. Ultra akıcı: ek olarak çizgiler kapanır, 30 FPS sabitlenir, kalabalık azalır. En iyi sonuç için Grafik'i de Düşük yapıp oyunu yeniden aç.</div>`,
+      `⚡ Performans<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Akıcı: gölgeler kapanır, görüş mesafesi ve çözünürlük düşer. Ultra akıcı: ek olarak çizgiler kapanır, 30 FPS sabitlenir, kalabalık azalır. En iyi sonuç için Grafik'i de Düşük yapıp oyunu yeniden aç.</div>`,
       [
         [0, "Görsel"],
         [1, "Akıcı"],
@@ -26356,7 +26429,18 @@ void main() {
       },
     ),
       i(
-        `🔔 Büyük bildirimler<div class="d" style="font-weight:400;font-family:Barlow;font-size:12px">Seviye, ödül ve olay bildirimleri: üstte küçük bir şerit ya da sadece kısa yazı.</div>`,
+        `💨 Hız efektleri<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Hızlandıkça açılan görüş, viraja eğilen kamera, hız çizgileri ve sürücünün vücutla yatması.</div>`,
+        [
+          [1, "Açık"],
+          [0, "Kapalı"],
+        ],
+        t.fx === 0 ? 0 : 1,
+        (s) => {
+          t.fx = s;
+        },
+      ),
+      i(
+        `🔔 Büyük bildirimler<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Seviye, ödül ve olay bildirimleri: üstte küçük bir şerit ya da sadece kısa yazı.</div>`,
         [
           [1, "Küçük şerit"],
           [0, "Sadece yazı"],
@@ -26885,7 +26969,7 @@ void main() {
           { t: `+1<br><small>${V18TL(V18FSP())}</small>`, cls: z.n >= V18FMAX || e.money < V18FSP() ? "dis" : "", fn: () => (V18FADD(i, 1), V18RR(n)) },
           { t: "−1", cls: "gray", fn: () => (V18FADD(i, -1), V18RR(n)) },
         ];
-      (z.st || B.push({ t: "⚡<br><small>1.200₺</small>", cls: e.money < 1200 ? "dis" : "", fn: () => (V18FSTN(i), V18RR(n)) }),
+      (z.st || B.push({ t: "⚡<br><small>" + V18TL(ECON.filo.istasyon) + "</small>", cls: e.money < ECON.filo.istasyon ? "dis" : "", fn: () => (V18FSTN(i), V18RR(n)) }),
         !f.staff.tekn && rp > 20 && B.push({ t: `🔧<br><small>${V18TL(rp)}</small>`, fn: () => (V18FREP(i), V18RR(n)) }));
       n.appendChild(
         Gn(
@@ -27041,7 +27125,7 @@ void main() {
       let b = V18BI[id],
         st = v.biz[id];
       if (!b) continue;
-      let avg = V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * 0.6 * [0.85, 1, 1.25][st.pr] * V18DM();
+      let avg = V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * 0.6 * [0.85, 1, 1.25][st.pr];
       if (st.mgr) inc += avg * gh * 0.5 * 0.88;
       else {
         let add = Math.min(V18BCAP(b, st) - st.cash, avg * gh * 0.5);
@@ -27089,6 +27173,169 @@ void main() {
       }
     }
   }
+  // --- İNİN v2.0: sürüş hissi ---
+  var FEEL = {
+    acc: 0,
+    roll: 0,
+    t: 0,
+    last: 0,
+    sf: 0,
+    cv: null,
+    cx: null,
+    lines: [],
+    on() {
+      return !(S.save && S.save.opt && S.save.opt.fx === 0);
+    },
+    lean(l) {
+      return this.on() ? Math.max(-0.75, Math.min(0.75, l * 1.1)) : l;
+    },
+    // her karede: hız oranı, ivme, sarsıntı fazı
+    step(dt, ride, speed) {
+      let v = ride ? Math.abs(speed) : 0,
+        a = dt > 0 ? (v - this.last) / dt : 0;
+      this.last = v;
+      this.acc += (Math.max(-12, Math.min(12, a)) - this.acc) * Math.min(1, dt * 4);
+      let target = this.on() ? Math.min(1, v / 30) : 0;
+      this.sf += (target - this.sf) * Math.min(1, dt * 3);
+      this.t += dt * (6 + v * 1.4);
+    },
+    fov(base, maxAdd) {
+      if (!this.on()) return null;
+      let k = Math.pow(this.sf, 1.3);
+      return base + maxAdd * k + Math.max(-3, Math.min(5, this.acc * 0.9)) * (0.3 + this.sf) + Math.max(0, this.last - 25) * 0.6;
+    },
+    // kamera: viraja doğru hafif eğilme + hız titreşimi
+    cam(cam, dt, lean, jolt, fp) {
+      if (!this.on()) return;
+      let tr = lean * (fp ? 0.5 : 0.3);
+      this.roll += (tr - this.roll) * Math.min(1, dt * 5);
+      let amp = (0.012 + jolt * 0.02) * this.sf * this.sf,
+        t = this.t;
+      cam.position.x += (Math.sin(t * 1.7) + Math.sin(t * 3.1) * 0.5) * amp;
+      cam.position.y += (Math.sin(t * 2.3) + Math.sin(t * 4.7) * 0.4) * amp;
+      cam.rotateZ(this.roll);
+    },
+    // hız çizgileri ve kenar kararması (2B tuval, düşük çözünürlük)
+    draw(dt, host) {
+      let show = this.on() && V18PF() < 2 && this.sf > 0.28;
+      if (!this.cv) {
+        if (!show) return;
+        let c = document.createElement("canvas");
+        c.id = "speedfx";
+        c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+        host.after(c);
+        this.cv = c;
+        this.cx = c.getContext("2d");
+      }
+      let c = this.cv,
+        g = this.cx;
+      if (!show) {
+        c.style.display !== "none" && ((c.style.display = "none"), (this.lines.length = 0));
+        return;
+      }
+      c.style.display = "";
+      let W = Math.round(innerWidth * 0.5),
+        H = Math.round(innerHeight * 0.5);
+      (c.width !== W || c.height !== H) && ((c.width = W), (c.height = H));
+      let k = Math.min(1, (this.sf - 0.28) / 0.62),
+        cx = W / 2,
+        cy = H * 0.46,
+        R = Math.hypot(W, H) * 0.55;
+      g.clearRect(0, 0, W, H);
+      let vg = g.createRadialGradient(cx, cy, R * 0.38, cx, cy, R * 0.95);
+      (vg.addColorStop(0, "rgba(0,0,0,0)"), vg.addColorStop(1, "rgba(4,10,18," + (0.5 * k).toFixed(3) + ")"));
+      ((g.fillStyle = vg), g.fillRect(0, 0, W, H));
+      let want = Math.round(18 + 46 * k);
+      for (; this.lines.length < want;) this.lines.push({ a: Math.random() * Math.PI * 2, r: 0.3 + Math.random() * 0.7, l: 0.12 + Math.random() * 0.2, w: 0.8 + Math.random() * 1.6 });
+      this.lines.length > want && (this.lines.length = want);
+      g.lineCap = "round";
+      for (let L of this.lines) {
+        L.r += dt * (1.1 + k * 2.2) * (0.6 + L.r);
+        if (L.r > 1.15) ((L.a = Math.random() * Math.PI * 2), (L.r = 0.3 + Math.random() * 0.2));
+        let ca = Math.cos(L.a),
+          sa = Math.sin(L.a) * 0.8,
+          r0 = L.r * R,
+          r1 = (L.r + L.l * (0.6 + k)) * R,
+          al = Math.min(1, (L.r - 0.3) * 4) * 0.8 * k;
+        g.strokeStyle = "rgba(235,248,255," + al.toFixed(3) + ")";
+        g.lineWidth = L.w;
+        g.beginPath();
+        g.moveTo(cx + ca * r0, cy + sa * r0);
+        g.lineTo(cx + ca * r1, cy + sa * r1);
+        g.stroke();
+      }
+    },
+  };
+  function SCLBL(b, ye) {
+    let B = Math.max(0, Math.min(1, ye.batt)),
+      col = ye.job ? "#ff9a2a" : B < 0.15 ? "#ff5e4d" : B < 0.4 ? "#ffc233" : "#4fd68f",
+      km = Math.max(0, Math.round(B * 24));
+    b.clearRect(0, 0, 200, 64);
+    ((b.fillStyle = "rgba(11,19,38,.88)"), b.beginPath(), b.roundRect(3, 3, 194, 58, 16), b.fill());
+    ((b.strokeStyle = ye.job ? "#ff9a2a" : "rgba(61,188,200,.85)"), (b.lineWidth = 3), b.stroke());
+    // batarya gövdesi ve ucu
+    ((b.strokeStyle = "#e8eef8"), (b.lineWidth = 3), b.beginPath(), b.roundRect(14, 17, 46, 30, 6), b.stroke());
+    ((b.fillStyle = "#e8eef8"), b.fillRect(60, 26, 5, 12));
+    ((b.fillStyle = col), b.beginPath(), b.roundRect(19, 22, Math.max(3, 36 * B), 20, 3), b.fill());
+    if (ye.job) {
+      ((b.fillStyle = "#0b1326"), b.beginPath(), b.moveTo(40, 20), b.lineTo(29, 34), b.lineTo(37, 34), b.lineTo(33, 45), b.lineTo(46, 30), b.lineTo(38, 30), b.closePath(), b.fill());
+    }
+    ((b.textAlign = "left"), (b.textBaseline = "middle"), (b.fillStyle = "#ffffff"), (b.font = "italic 800 30px Saira, sans-serif"));
+    b.fillText("%" + Math.round(B * 100), 76, 27);
+    ((b.fillStyle = "#9aa8c7"), (b.font = "600 15px Saira, sans-serif"));
+    b.fillText(ye.job ? "Şarj işi" : "≈ " + km + " km", 78, 49);
+  }
+  var WIND = {
+    n: 170,
+    m: null,
+    P: null,
+    t: 0,
+    step(dt, scene) {
+      let on = FEEL.on() && V18PF() < 2;
+      if (!this.m) {
+        if (!on) return;
+        let g = new St();
+        this.P = new Float32Array(this.n * 3);
+        let a = new Float32Array(this.n * 6);
+        for (let i = 0; i < this.n; i++) this.P.set([x.x + (Math.random() - 0.5) * 50, x.y + Math.random() * 6, x.z + (Math.random() - 0.5) * 50], i * 3);
+        g.setAttribute("position", new wt(a, 3));
+        this.m = new Zo(g, new yr({ color: 16775148, transparent: !0, opacity: 0.3, fog: !0 }));
+        this.m.frustumCulled = !1;
+        scene.add(this.m);
+      }
+      this.m.visible = on && dt > 0;
+      if (!this.m.visible) return;
+      this.t += dt;
+      let v = x.mode === "ride" ? x.speed : x.mode === "walk" ? x.speed : 0,
+        vx = Math.sin(x.yaw) * v,
+        vz = Math.cos(x.yaw) * v,
+        bx = 0.9 + Math.sin(this.t * 0.3) * 0.5,
+        bz = 0.4,
+        rx = vx - bx,
+        rz = vz - bz,
+        k = Math.min(0.16, 0.006 + Math.abs(v) * 0.008),
+        P = this.P,
+        A = this.m.geometry.attributes.position.array;
+      for (let i = 0; i < this.n; i++) {
+        let j = i * 3,
+          px = P[j] + (bx + Math.sin(this.t * 1.3 + i) * 0.3) * dt,
+          py = P[j + 1] + Math.sin(this.t * 0.9 + i * 1.7) * 0.25 * dt,
+          pz = P[j + 2] + (bz + Math.cos(this.t * 1.1 + i) * 0.3) * dt,
+          dx = px - x.x,
+          dz = pz - x.z;
+        if (dx * dx + dz * dz > 30 * 30 || py < x.y - 1 || py > x.y + 8) {
+          let ah = Math.atan2(vx, vz) + (Math.random() - 0.5) * (Math.abs(v) > 3 ? 1.6 : 6.2),
+            d = Math.abs(v) > 3 ? 18 + Math.random() * 11 : Math.random() * 28;
+          ((px = x.x + Math.sin(ah) * d), (pz = x.z + Math.cos(ah) * d), (py = x.y + 0.3 + Math.random() * 5));
+        }
+        ((P[j] = px), (P[j + 1] = py), (P[j + 2] = pz));
+        let o = i * 6;
+        ((A[o] = px), (A[o + 1] = py), (A[o + 2] = pz), (A[o + 3] = px + rx * k + 0.03), (A[o + 4] = py), (A[o + 5] = pz + rz * k));
+      }
+      this.m.geometry.attributes.position.needsUpdate = !0;
+      this.m.material.opacity = 0.35 + 0.5 * FEEL.sf;
+    },
+  };
   function V18F(dt, act) {
     if (!V18READY || !S.save) return;
     V18PERFF(dt);
@@ -27260,7 +27507,7 @@ void main() {
     for (n > 0 && FLOAT("+" + Math.round(n) + " XP", "#ffd36a"), e.xp += n; e.xp >= Ur(e.lvl);)
       ((e.xp -= Ur(e.lvl)), e.lvl++, Ot() && Ot().big("SEVİYE " + e.lvl, V18LV(e.lvl), "lvl"), S.audio && S.audio.level(), CONFETTI(90));
   }
-  var Ur = (n) => Math.round(60 + 28 * Math.pow(n - 1, 1.25));
+  var Ur = (n) => Math.round(ECON.xp.a + ECON.xp.b * Math.pow(n - 1, ECON.xp.e));
   function T3(n) {
     return (
       {
@@ -27576,7 +27823,7 @@ void main() {
       while (Math.hypot(r.x - a.x, r.z - a.z) < 150 && ++o < 30);
       let c = n === "vip" ? ["Profes\xF6r\xFCn maketi", 3.5] : Ai(m7),
         l = C1(a, r),
-        u = Math.round((n === "vip" ? 160 : 45) + l * (n === "vip" ? 0.26 : 0.16) * e + c[1] * 10),
+        u = Math.round((n === "vip" ? ECON.is.vipTaban : ECON.is.kuryeTaban) + l * (n === "vip" ? ECON.is.vipMetre : ECON.is.kuryeMetre) * e + c[1] * 10),
         h = Math.round(((l / 4.3 + 70) * Lr) / 60);
       return {
         id: R1++,
@@ -27609,7 +27856,7 @@ void main() {
         to: { ...a },
         item: "Ders notu",
         frag: 0,
-        pay: Math.round((40 + o * 0.14 * e) * c),
+        pay: Math.round((ECON.is.notTaban + o * ECON.is.notMetre * e) * c),
         mins: Math.round(((o / 5.2 + 45) * Lr) / 60),
         dist: o,
         who: Ai(_4),
@@ -27638,7 +27885,7 @@ void main() {
         to: { x: o[0], z: o[1], name: o[2] },
         item: null,
         frag: 0,
-        pay: Math.round((60 + l * 0.11) * e),
+        pay: Math.round((ECON.is.sarjTaban + l * ECON.is.sarjMetre) * e),
         mins: Math.round(((l / 3 + 120) * Lr) / 60),
         dist: l,
         who: "\u0130N\u0130N Operasyon",
@@ -27662,7 +27909,7 @@ void main() {
         to: { x: o[1], z: o[2], name: (an.D.pois[o[0]] || { name: o[0] }).name + " istasyonu" },
         item: null,
         frag: 0,
-        pay: Math.round((50 + c * 0.1) * e),
+        pay: Math.round((ECON.is.dengeTaban + c * ECON.is.dengeMetre) * e),
         mins: Math.round(((c / 4 + 90) * Lr) / 60),
         dist: c,
         who: "\u0130N\u0130N Operasyon",
@@ -27722,14 +27969,14 @@ void main() {
     }
     t
       ? (OPTX.pen && ((s *= 0.7), a.push("Ge\xE7 kald\u0131n (%70 \xFCcret)")), ts(-2, "Ge\xE7 teslimat"), (e.streak = 0))
-      : (i < 0.5 && ((s *= 1.2), a.push("H\u0131zl\u0131 teslim bonusu %20"), Or("fast")),
+      : (i < 0.5 && ((s *= ECON.is.hizliBonus), a.push("H\u0131zl\u0131 teslim bonusu %" + Math.round((ECON.is.hizliBonus - 1) * 100)), Or("fast")),
         (e.streak = (e.streak || 0) + 1),
         (e.bestStreak = Math.max(e.bestStreak || 0, e.streak)),
         e.streak > 1 && ((s *= 1 + Math.min(1, (e.streak - 1) * 0.1)), a.push("\u{1F525} Seri x" + e.streak + " +%" + Math.round(Math.min(1, (e.streak - 1) * 0.1) * 100))));
     js() && (S.flags.nightJob = !0);
     let r = 0;
     (!t && n.cond > 90 && n.type === "kurye" && Math.random() < 0.6 && (r = 5 + Math.round(Math.random() * 20)),
-      S.save.items.helmet && (s *= 1.1),
+      S.save.items.helmet && (s *= ECON.is.kask),
       (s = V18PAY(n, s, a)),
       (s = Math.round(s)),
       n.type === "vip" && n.cond < 60 && ((s = 0), (a = ["Maket par\xE7aland\u0131, \xF6deme yok!"]), ts(-5, "VIP hasar")),
@@ -28491,9 +28738,9 @@ S\xFCre ${i.toFixed(1)} sn (Alt\u0131n \u2264 ${e.gold.toFixed(0)} sn)${
     q4,
     U3 = !1,
     M7 = `
-:root{--bg:#0F1113;--panel:rgba(30,33,37,.72);--panel2:rgba(48,52,58,.74);--line:rgba(205,215,220,.16);--fg:#EBE8E4;--muted:#A09A94;--acc:#19C3D6;--acc2:#0E93A6;--accg:rgba(25,195,214,.35);--ink:#032227;--gold:#E8B04B;--red:#E0766C;--win:#6CC58C;--hd:'Barlow Condensed','Barlow',system-ui,sans-serif}
+:root{--bg:#0F1113;--panel:rgba(30,33,37,.72);--panel2:rgba(48,52,58,.74);--line:rgba(205,215,220,.16);--fg:#EBE8E4;--muted:#A09A94;--acc:#19C3D6;--acc2:#0E93A6;--accg:rgba(25,195,214,.35);--ink:#032227;--gold:#E8B04B;--red:#E0766C;--win:#6CC58C;--hd:'Saira',system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:'Barlow',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:'Saira',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui .pe{pointer-events:auto}
@@ -28519,7 +28766,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #big h2{margin:0 0 6px;font-family:var(--hd);font-weight:800;font-size:34px;letter-spacing:1px;text-transform:uppercase}#big p{margin:0;white-space:pre-line;font-size:15px;color:#d8d4cf}
 #big.good h2{color:var(--win)}#big.bad h2{color:var(--red)}#big.lvl h2{color:var(--gold);text-shadow:0 0 18px rgba(232,176,75,.5)}#big.info h2{color:var(--acc);text-shadow:0 0 18px var(--accg)}
 #speed{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 16px;display:none;text-align:center;min-width:220px}
-#speed .v{font-family:var(--hd);font-size:42px;font-weight:800;line-height:1}#speed .u{font-size:12px;color:var(--muted);font-family:'Barlow'}
+#speed .v{font-family:var(--hd);font-size:42px;font-weight:800;line-height:1}#speed .u{font-size:12px;color:var(--muted);font-family:'Saira'}
 #speed .sub{display:flex;gap:10px;justify-content:center;font-size:13px;margin-top:3px;white-space:nowrap}
 #limit{position:absolute;left:calc(50% + 128px);bottom:22px;width:48px;height:48px;border-radius:50%;background:#fff;border:5px solid #d22;color:#111;font-family:var(--hd);font-weight:800;display:none;align-items:center;justify-content:center;font-size:20px}
 #ctrlL{position:absolute;left:0;bottom:0;width:42vw;height:62vh;pointer-events:auto}
@@ -28530,7 +28777,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #small{position:absolute;right:calc(196px + env(safe-area-inset-right));bottom:14px;display:flex;flex-direction:column;gap:8px}
 #acts{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:160px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .act{pointer-events:auto;padding:11px 18px;border-radius:14px;background:linear-gradient(165deg,#3dd9ea,#109aad);color:var(--ink);font-family:var(--hd);font-weight:800;font-size:18px;letter-spacing:.3px;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.25) inset,0 0 18px var(--accg);text-align:right;max-width:46vw;animation:tin .25s ease-out;transition:transform .1s}
-.act small{display:block;font-family:'Barlow';font-weight:600;font-size:12px;opacity:.85;letter-spacing:0}
+.act small{display:block;font-family:'Saira';font-weight:600;font-size:12px;opacity:.85;letter-spacing:0}
 .act:active{transform:scale(.95)}
 #steerVis{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:26px;width:230px;height:64px;border-radius:32px;display:none}
 #steerVis i{position:absolute;top:6px;left:calc(50% - 26px);width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfe9ef);box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 14px var(--accg)}
@@ -28632,6 +28879,64 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #job .tx{float:right;margin:-2px -3px 0 8px;padding:0 5px;font-size:13px;opacity:.75;border-radius:6px;background:rgba(255,255,255,.08)}
 #joyVis{width:104px;height:104px}#joyVis i{left:29px;top:29px;width:46px;height:46px}
 #stat .money{transition:color .3s}#stat .money.up{color:#7ff0a0}
+
+/* ---- İNİN v2.0: Arı teması ---- */
+:root{--bg:#0B1326;--panel:rgba(16,26,51,.86);--panel2:rgba(27,42,78,.92);--line:rgba(160,185,235,.17);--fg:#F2F5FA;--muted:#9AA8C7;--acc:#3DBCC8;--acc2:#2A97A2;--accg:rgba(61,188,200,.32);--ink:#04252A;--gold:#E8B04B;--red:#FF5E4D;--win:#3FD68B;--hd:'Saira',system-ui,sans-serif;--sk:-9deg}
+html,body{font-stretch:100%}
+#stat .money,.lv,#job b,#big h2,#speed .v,#limit,.pedal,.act,.ph-top,.tab,.card .t,.btn,#menu .logo,#menu h3,#menu .mbtn,.loading,.ttl,#rot,.fl,.achpop .tt,.achpop .nm,.achc .n{font-stretch:78%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05)}
+#stat .money{font-style:italic;font-weight:800;letter-spacing:0}
+.lv{background:var(--acc);color:var(--ink);border-radius:4px;padding:0 8px;font-weight:800;transform:skewX(var(--sk));display:inline-block}
+.bar{background:rgba(255,255,255,.09)}.bar>i{background:var(--acc)}
+#mini{border:2px solid rgba(61,188,200,.75);box-shadow:0 0 0 4px rgba(11,19,38,.6),0 4px 16px rgba(0,0,0,.45)}
+#topbtn{padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);gap:5px}
+.rbtn{background:rgba(27,42,78,.95);border:1px solid var(--line);box-shadow:none;border-radius:8px}
+.rbtn:active{border-color:var(--acc);background:rgba(61,188,200,.18)}
+#small{padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);gap:5px}
+#small.walk{display:none!important}
+#job{border-left:3px solid var(--acc)}#job b{color:var(--acc)}
+.toast{background:rgba(16,26,51,.94);border-left-color:var(--acc);border-radius:8px}
+#big.info h2,#big.lvl h2{color:var(--acc);text-shadow:none}
+#speed{transform:translateX(-50%) skewX(var(--sk));padding:5px 18px 6px;min-width:190px;border-radius:8px;border-bottom:3px solid var(--acc)}
+#speed .in{transform:skewX(calc(var(--sk) * -1))}
+#speed .v{font-style:italic;font-weight:800;font-size:calc(var(--rb) * 1.12);line-height:.95;letter-spacing:-.5px}
+#speed .u{font-family:var(--hd);font-style:italic;font-weight:600;font-size:12px;margin-left:4px;color:var(--muted);letter-spacing:.5px}
+#speed .seg{display:flex;gap:2px;justify-content:center;margin:4px 0 2px}
+#speed .seg i{width:9px;height:4px;border-radius:1px;background:rgba(255,255,255,.12);transform:skewX(var(--sk))}
+#speed .seg i.on{background:var(--acc)}#speed .seg.over i.on{background:var(--red)}
+#speed .sub{color:#d5dcec}
+#limit{left:calc(50% + 112px)}
+.pedal{transform:skewX(var(--sk));border-radius:9px;font-style:italic;font-weight:800;letter-spacing:1.5px;border:0;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 -5px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+#gas{background:linear-gradient(175deg,#6FD6DF,#2FA4B0);color:var(--ink)}
+#brk{background:linear-gradient(175deg,#FF7A67,#C8382A);color:#fff}
+.pedal.on{filter:brightness(1.12);transform:skewX(var(--sk)) translateY(3px) scale(.97);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.18)}
+.act{background:linear-gradient(170deg,#6FD6DF,#2FA4B0);color:var(--ink);border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.38),inset 0 -4px 0 rgba(0,0,0,.14);font-weight:800}
+.btn{background:linear-gradient(170deg,#6FD6DF,#2FA4B0);color:var(--ink);border-radius:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.btn.gray{background:rgba(27,42,78,.95);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.red{background:linear-gradient(170deg,#FF7A67,#C8382A)}
+.price{color:var(--acc)}
+#steerVis i{background:radial-gradient(circle at 35% 30%,#fff,#c9f1f5);box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#joyVis{border-color:rgba(61,188,200,.55);background:rgba(11,19,38,.3)}#joyVis i{background:radial-gradient(circle at 35% 30%,#fff,#c9f1f5)}
+.modal{background:rgba(5,9,20,.62)}
+.phone{background:#0E1730;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.ph-top{background:#13204A;color:var(--acc);font-style:italic;border-bottom:1px solid var(--line)}
+.tabs{background:rgba(5,9,20,.35)}
+.tab.on{color:var(--fg);border-color:var(--acc);text-shadow:none}.tab:active{background:rgba(61,188,200,.12)}
+.card{background:rgba(27,42,78,.55);border-radius:10px}.card:active{border-color:rgba(61,188,200,.5)}
+.achc{background:rgba(27,42,78,.55);border-radius:10px}
+#menu{background:linear-gradient(90deg,rgba(11,19,38,.95) 0%,rgba(11,19,38,.84) 38%,rgba(11,19,38,.15) 70%,rgba(11,19,38,0) 100%)}
+#menu .logo{font-style:italic;font-size:92px;letter-spacing:-1px;text-shadow:none}
+#menu .logo span{color:var(--acc)}
+#menu h3{text-transform:none;letter-spacing:.3px;font-size:21px;color:#c9d2e6}
+#menu .tag{border-color:rgba(61,188,200,.5);color:var(--acc);border-radius:4px}
+#menu .mbtn{border-radius:9px;background:rgba(27,42,78,.92);font-style:italic;transform:skewX(var(--sk))}
+#menu .mbtn > *{transform:skewX(calc(var(--sk) * -1))}
+#menu .mbtn.pri{background:linear-gradient(170deg,#6FD6DF,#2FA4B0);color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 -4px 0 rgba(0,0,0,.14)}
+#menu .mbtn:active{transform:skewX(var(--sk)) translateX(6px) scale(.98)}
+.loading{background:radial-gradient(ellipse at center,#1B2A4E,#0B1326 70%);font-style:italic}
+.loading .b i{background:repeating-linear-gradient(-45deg,#3DBCC8 0 8px,#0B1326 8px 14px);box-shadow:none}
+.qr{border-color:var(--acc);box-shadow:0 0 24px var(--accg)}.qr i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+@media (prefers-reduced-motion:reduce){.card,.toast,.act,#menu .box,#menu .mbtn,.phone{animation:none!important}}
 `;
   function K4() {
     let n = document.createElement("style");
@@ -28641,7 +28946,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
       (mi.innerHTML = `
   <div id="stat" class="panel"></div>
   <canvas id="mini" width="264" height="264"></canvas>
-  <div id="topbtn"><div class="rbtn pe" id="bPhone">\u{1F4F1}</div><div class="rbtn pe" id="bJobs">\u{1F4BC}</div><div class="rbtn pe" id="bSet">\u2699\uFE0F</div><div class="rbtn pe" id="bPause">\u23F8</div><div class="rbtn pe" id="bCam">\u{1F3A5}</div></div>
+  <div id="topbtn"><div class="rbtn pe" id="bPhone">\u{1F4F1}</div><div class="rbtn pe" id="bJobs">\u{1F4BC}</div><div class="rbtn pe" id="bSet">\u2699\uFE0F</div><div class="rbtn pe" id="bPause">\u23F8</div></div>
   <div id="job" class="panel"></div>
   <div id="toasts"></div>
   <div id="ctrlL"></div>
@@ -28650,7 +28955,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="hint"></div>
   <div id="speed" class="panel"></div>
   <div id="limit">10</div>
-  <div id="small"><div class="rbtn pe" id="bBell">\u{1F514}</div><div class="rbtn pe" id="bLight">\u{1F4A1}</div></div>
+  <div id="small"><div class="rbtn pe" id="bCam">\u{1F3A5}</div><div class="rbtn pe" id="bBell">\u{1F514}</div><div class="rbtn pe" id="bLight">\u{1F4A1}</div></div>
   <div id="acts"></div>
   <div id="ctrlR"><div class="pedal" id="brk">FREN</div><div class="pedal" id="gas">GAZ</div></div>
   <div id="big" class="panel"></div>
@@ -28925,7 +29230,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
       ((Xe.steerVis.style.display = i ? "block" : "none"),
       (Xe.speed.style.display = i ? "block" : "none"),
       (Xe.ctrlR.style.display = i ? "flex" : "none"),
-      (Xe.small.style.display = i ? "flex" : "none"),
+      (Xe.small.style.display = "flex"),
+      Xe.small.classList.toggle("walk", !i),
       (Xe.hint.textContent =
         x.mode === "walk" && Fe.joyTouch == null ? "Sol tarafa dokunup s\xFCr\xFCkle: y\xFCr\xFC (sona kadar = ko\u015F)" : ""),
       (z3 += n),
@@ -28937,16 +29243,18 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
         r = Math.round(s.batt * 100),
         o = Math.round((x.grad || 0) * 100),
         c = S.ride;
-      Xe.speed.innerHTML = `<div class="v">${a.toFixed(0)}<span class="u"> km/s</span></div><div class="sub"><span style="color:${r < 15 ? "#ff6a5a" : r < 35 ? "#ffc23a" : "#7fe6f2"}">\u{1F50B} %${r}</span><span>${o > 0 ? "\u2B08" : o < 0 ? "\u2B0A" : "\u27A1"} %${Math.abs(o)}</span>${c && !c.own && !c.work ? `<span>\u23F1 ${Math.round(c.mins)} dk \xB7 ${Qn(c.cost)}</span>` : c && c.work ? "<span>\u0130\u015F scooter\u0131</span>" : "<span>Kendi scooter\u0131n</span>"}</div>`;
+      let sg = Math.round(Math.min(1, a / 120) * 14),
+        lm = Rr(x.x, x.z);
+      Xe.speed.innerHTML = `<div class="in"><div class="v">${a.toFixed(0)}<span class="u">km/s</span></div><div class="seg${lm && a > 12 ? " over" : ""}">${"<i class=on></i>".repeat(sg)}${"<i></i>".repeat(14 - sg)}</div><div class="sub"><span style="color:${r < 15 ? "#ff5e4d" : r < 35 ? "#ffc233" : "#7ee2a8"}">\u{1F50B} %${r}</span><span>${o > 0 ? "\u2B08" : o < 0 ? "\u2B0A" : "\u27A1"} %${Math.abs(o)}</span>${c && !c.own && !c.work ? `<span>\u23F1 ${Math.round(c.mins)} dk \xB7 ${Qn(c.cost)}</span>` : c && c.work ? "<span>\u0130\u015F scooter\u0131</span>" : "<span>Kendi scooter\u0131n</span>"}</div></div>`;
       let l = Rr(x.x, x.z);
       Xe.limit.style.display = l ? "flex" : "none";
     } else i || (Xe.limit.style.display = "none");
     if (L3 > 0.2) {
       L3 = 0;
       let s = Dn[t.weather];
-      Xe.stat.innerHTML = `<div class="row"><span class="money">${Qn(t.money)}</span><span class="lv">${V18TS(t.lvl)}</span><div class="bar"><i style="width:${((t.xp / Ur(t.lvl)) * 100).toFixed(0)}%;background:#ffd36a"></i></div></div>
-      <div class="row">\u2B50 ${Math.round(t.score)} <span style="opacity:.6">puan</span> \xB7 \u26A1 <div class="bar"><i style="width:${t.energy}%;background:${t.energy < 20 ? "#ff5a4a" : "#19c3d6"}"></i></div></div>
-      <div class="row">\u{1F4F1} %${Math.round(t.phone)} \xB7 ${s.i} ${A3()} \xB7 G\xFCn ${t.day}${Ci() ? ' \xB7 <b style="color:#19c3d6">PASS</b>' : ""}</div>${V18HUD(t)}`;
+      Xe.stat.innerHTML = `<div class="row"><span class="money">${Qn(t.money)}</span><span class="lv">${V18TS(t.lvl)}</span><div class="bar"><i style="width:${((t.xp / Ur(t.lvl)) * 100).toFixed(0)}%"></i></div></div>
+      <div class="row">\u2B50 ${Math.round(t.score)} <span style="opacity:.6">puan</span> \xB7 \u26A1 <div class="bar"><i style="width:${t.energy}%;background:${t.energy < 20 ? "#ff5e4d" : "#3fd68b"}"></i></div></div>
+      <div class="row">\u{1F4F1} %${Math.round(t.phone)} \xB7 ${s.i} ${A3()} \xB7 G\xFCn ${t.day}${Ci() ? ' \xB7 <b style="color:#3dbcc8">PASS</b>' : ""}</div>${V18HUD(t)}`;
       let a = S.job,
         r = S.race;
       if (((a || r) && (Xe.job.dataset.t = ""), a)) {
@@ -29384,7 +29692,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           "\u26D1\uFE0F",
           "Kask",
           "G\xFCvenli s\xFCr\xFCc\xFC primi: t\xFCm i\u015F \xFCcretleri +%10.",
-          220,
+          ECON.magaza.kask,
           i.helmet,
           () => (i.helmet = !0),
         ),
@@ -29392,16 +29700,16 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           "\u{1F4F2}",
           "Telefon tutaca\u011F\u0131",
           "S\xFCrerken mini harita daha geni\u015F alan\u0131 g\xF6sterir.",
-          180,
+          ECON.magaza.tutacak,
           i.holder,
           () => (i.holder = !0),
         ),
-        s("\u{1F9E4}", "Eldiven", "Hata yap\u0131nca daha az yava\u015Flars\u0131n.", 120, i.gloves, () => (i.gloves = !0)),
+        s("\u{1F9E4}", "Eldiven", "Hata yap\u0131nca daha az yava\u015Flars\u0131n.", ECON.magaza.eldiven, i.gloves, () => (i.gloves = !0)),
         s(
           "\u{1F392}",
           "Termal kurye \xE7antas\u0131",
           "Paketler sars\u0131nt\u0131dan %50 daha az etkilenir.",
-          300,
+          ECON.magaza.canta,
           i.bag,
           () => (i.bag = !0),
           2,
@@ -29432,23 +29740,23 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
         let a = e.upg,
           r = (o, c, l, u, h, f) => {
             let p = a[o],
-              y = Math.round(h * Math.pow(1.7, p));
+              y = Math.round((h * Math.pow(ECON.magaza.yukseltmeArtis, p)) / 10) * 10;
             p >= f
               ? s(c, l + " (MAX)", u, 0, !0)
               : s(c, `${l} Sv ${p} \u2192 ${p + 1}`, u, y, !1, () => {
                   a[o]++;
                 });
           };
-        (r("motor", "\u2699\uFE0F", "Motor", "Yoku\u015F \xE7\u0131k\u0131\u015F g\xFCc\xFC +90W", 350, 4),
-          r("batt", "\u{1F50B}", "Batarya", "Menzil +%50", 300, 4),
-          r("fren", "\u{1F6D1}", "Fren", "Daha k\u0131sa duru\u015F", 200, 3),
-          r("lastik", "\u{1F6DE}", "Lastik", "Islak/\xE7imde tutu\u015F", 250, 3),
-          r("susp", "\u{1FA80}", "S\xFCspansiyon", "Kasis/kald\u0131r\u0131m/arnavut tolerans\u0131", 400, 3),
+        (r("motor", "\u2699\uFE0F", "Motor", "Yoku\u015F \xE7\u0131k\u0131\u015F g\xFCc\xFC +90W", ECON.magaza.yukseltme.motor[0], ECON.magaza.yukseltme.motor[1]),
+          r("batt", "\u{1F50B}", "Batarya", "Menzil +%50", ECON.magaza.yukseltme.batt[0], ECON.magaza.yukseltme.batt[1]),
+          r("fren", "\u{1F6D1}", "Fren", "Daha k\u0131sa duru\u015F", ECON.magaza.yukseltme.fren[0], ECON.magaza.yukseltme.fren[1]),
+          r("lastik", "\u{1F6DE}", "Lastik", "Islak/\xE7imde tutu\u015F", ECON.magaza.yukseltme.lastik[0], ECON.magaza.yukseltme.lastik[1]),
+          r("susp", "\u{1FA80}", "S\xFCspansiyon", "Kasis/kald\u0131r\u0131m/arnavut tolerans\u0131", ECON.magaza.yukseltme.susp[0], ECON.magaza.yukseltme.susp[1]),
           s(
             "\u{1F480}",
             "H\u0131z \xE7ipi",
             "120 km/s! (Kamp\xFCs s\u0131n\u0131r\u0131 50, g\xFCvenlik yakalarsa ceza)",
-            900,
+            ECON.magaza.cip,
             a.chip,
             () => (a.chip = !0),
             10,
@@ -29526,7 +29834,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           },
         ),
         i(
-          "\u26F0\uFE0F Arazi zorluklar\u0131<div class=\"d\" style=\"font-weight:400;font-family:Barlow;font-size:12px\">Kapal\u0131yken yoku\u015F, \xE7im, arnavut kald\u0131r\u0131m\u0131, kasis, kald\u0131r\u0131m ve ya\u011Fmur seni yava\u015Flatmaz.</div>",
+          "\u26F0\uFE0F Arazi zorluklar\u0131<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">Kapal\u0131yken yoku\u015F, \xE7im, arnavut kald\u0131r\u0131m\u0131, kasis, kald\u0131r\u0131m ve ya\u011Fmur seni yava\u015Flatmaz.</div>",
           [
             [!0, "A\xE7\u0131k"],
             [!1, "Kapal\u0131"],
@@ -29537,7 +29845,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           },
         ),
         i(
-          "\u{1F680} H\u0130\xC7B\u0130R \u015EEY YAVA\u015ELATMASIN<div class=\"d\" style=\"font-weight:400;font-family:Barlow;font-size:12px\">A\xE7\u0131kken \xE7arpma, kald\u0131r\u0131m, kasis, zemin, yoku\u015F, ya\u011Fmur, yaya/ara\xE7 temas\u0131 ve d\xFC\u015F\xFCk batarya \u0130N\u0130N'i yava\u015Flatmaz; batarya %25'in alt\u0131na d\xFC\u015Fmez.</div>",
+          "\u{1F680} H\u0130\xC7B\u0130R \u015EEY YAVA\u015ELATMASIN<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">A\xE7\u0131kken \xE7arpma, kald\u0131r\u0131m, kasis, zemin, yoku\u015F, ya\u011Fmur, yaya/ara\xE7 temas\u0131 ve d\xFC\u015F\xFCk batarya \u0130N\u0130N'i yava\u015Flatmaz; batarya %25'in alt\u0131na d\xFC\u015Fmez.</div>",
           [
             [!0, "A\xE7\u0131k"],
             [!1, "Kapal\u0131"],
@@ -29548,7 +29856,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           },
         ),
         i(
-          "\u{1F46E} Cezalar<div class=\"d\" style=\"font-weight:400;font-family:Barlow;font-size:12px\">Kapal\u0131yken h\u0131z s\u0131n\u0131r\u0131, park, \xE7arpma, revir ve taksi \xFCcreti yok; puan\u0131n d\xFC\u015Fmez.</div>",
+          "\u{1F46E} Cezalar<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">Kapal\u0131yken h\u0131z s\u0131n\u0131r\u0131, park, \xE7arpma, revir ve taksi \xFCcreti yok; puan\u0131n d\xFC\u015Fmez.</div>",
           [
             [!0, "A\xE7\u0131k"],
             [!1, "Kapal\u0131"],
@@ -29914,9 +30222,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   }
   function th(n, e, t) {
     let i =
-      Bt(`<div id="menu"><div class="box"><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v1.9</div>
+      Bt(`<div id="menu"><div class="box"><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.0</div>
     ${n ? '<div class="mbtn pri" id="mc"><i>\u25B6</i>Devam et</div>' : ""}<div class="mbtn ${n ? "" : "pri"}" id="mn"><i>${n ? "\uFF0B" : "\u25B6"}</i>${n ? "Yeni oyun" : "Ba\u015Fla"}</div><div class="mbtn" id="mh"><i>?</i>Nas\u0131l oynan\u0131r</div>
-    <div class="foot">v1.9.1 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
+    <div class="foot">v2.0.0 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
     (mi.appendChild(i), mi.classList.add("inmenu"), (S.inMenu = !0));
     let s = i.querySelector(".box");
     i.addEventListener("pointermove", (r) => {
@@ -30135,10 +30443,10 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
     let R = [];
     for (let se = 0; se < 6; se++) {
       let de = document.createElement("canvas");
-      ((de.width = 128), (de.height = 48));
+      ((de.width = 200), (de.height = 64));
       let G = new Fn(de),
         Q = new bi(new hi({ map: G, depthWrite: !1, fog: !1 }));
-      (Q.scale.set(1.1, 0.41, 1), (Q.visible = !1), r.add(Q), R.push({ sp: Q, c: de, t: G, key: "" }));
+      (Q.scale.set(1.35, 0.432, 1), (Q.visible = !1), r.add(Q), R.push({ sp: Q, c: de, t: G, key: "" }));
     }
     ((x.on.fall = (se, de, G) => B4(se, de, G)),
       (x.on.cargoHit = (se, de) => Nr(se, de)),
@@ -30258,7 +30566,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           ie.position.set(G.ownPos[0], ta.heightAt(G.ownPos[0], G.ownPos[1]) + A1(G.ownPos[0], G.ownPos[1]), G.ownPos[1]),
           (ie.userData.ks.visible = !0));
       }
-      if ((V18F(de, xe), k)) {
+      if ((V18F(de, xe), FEEL.step(de, x.mode === "ride", x.speed), k)) {
         let ie = x.mode !== "walk",
           ue = x.mode === "fallen" ? x.fallYaw : x.yaw;
         x.mode === "walk" && x.speed < 0.2 && (ue = M.yaw);
@@ -30276,7 +30584,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
         x.yawCam = CY;
         let ye = G.opt.cam === 3 ? 0 : G.opt.cam,
           A = ye === 0 ? (ie ? 4.6 : 4) : ye === 1 ? (ie ? 2.8 : 2.6) : 11,
-          b = ye === 0 ? (ie ? 2.2 : 2) : ye === 1 ? 1.7 : 8,
+          b = (ye === 0 ? (ie ? 2.2 : 2) : ye === 1 ? 1.7 : 8) - (ye < 2 ? FEEL.sf * 0.45 : 0),
           B = Math.abs(x.speed) * 3.6,
           J = x.x - Math.sin(CY) * (A + Math.min(2.5, B * 0.025)) * Math.cos(LOOK.pitch * 0.6),
           ne = x.z - Math.cos(CY) * (A + Math.min(2.5, B * 0.025)) * Math.cos(LOOK.pitch * 0.6),
@@ -30309,13 +30617,15 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
             M.pos.set(hx, hy, hz),
             M.look.set(hx + Math.sin(CY) * cp * 5, hy + Math.sin(LOOK.pitch - 0.12) * 5, hz + Math.cos(CY) * cp * 5),
             l.lookAt(M.look),
-            (l.fov += (72 + Math.min(18, B * 0.18) - l.fov) * Math.min(1, de * 3)),
+            FEEL.cam(l, de, x.mode === "ride" ? x.lean : 0, x.jolt, !0),
+            (l.fov += ((FEEL.fov(70, 22) ?? 72 + Math.min(18, B * 0.18)) - l.fov) * Math.min(1, de * 3)),
             l.updateProjectionMatrix());
         } else
           (l.position.set(M.pos.x + (Math.random() - 0.5) * le, M.pos.y + (Math.random() - 0.5) * le, M.pos.z),
             M.look.set(x.x + Math.sin(CY) * 3, x.y + (ye === 2 ? 0 : 1.2) + LOOK.pitch * 3.5, x.z + Math.cos(CY) * 3),
             l.lookAt(M.look),
-            (l.fov += (62 + Math.min(22, B * 0.22) - l.fov) * Math.min(1, de * 3)),
+            FEEL.cam(l, de, x.mode === "ride" ? x.lean : 0, x.jolt, !1),
+            (l.fov += ((FEEL.fov(60, 22) ?? 62 + Math.min(22, B * 0.22)) - l.fov) * Math.min(1, de * 3)),
             l.updateProjectionMatrix());
       } else {
         let ie = ta.D.pois.med,
@@ -30398,15 +30708,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           A = ye.id + ":" + Math.round(ye.batt * 100) + (ye.job ? "j" : "");
         if (ie.key !== A) {
           ie.key = A;
-          let b = ie.c.getContext("2d");
-          (b.clearRect(0, 0, 128, 48), (b.fillStyle = "rgba(12,16,20,.82)"), b.beginPath(), b.roundRect(4, 4, 120, 40, 12), b.fill());
-          let B = ye.batt;
-          ((b.fillStyle = ye.job ? "#ff9a2a" : B < 0.15 ? "#ff5a4a" : B < 0.4 ? "#ffd23a" : "#19c3d6"),
-            (b.font = "bold 24px sans-serif"),
-            (b.textAlign = "center"),
-            (b.textBaseline = "middle"),
-            b.fillText((ye.job ? "\u26A1" : "\u{1F50B}") + Math.round(B * 100) + "%", 64, 25),
-            (ie.t.needsUpdate = !0));
+          ((SCLBL(ie.c.getContext("2d"), ye), ie.t.needsUpdate = !0));
         }
         ((ie.sp.visible = !0), ie.sp.position.set(ye.x, ta.heightAt(ye.x, ye.z) + 1.7, ye.z));
       });
@@ -30414,6 +30716,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
       let ze = tn(x.x, x.z);
       (W4(x.mode === "ride" ? x.speed : 0, x.powerW || 0, ($s[ze] || $s[0]).jolt, p.visible ? 1 : 0, x.mode === "ride"),
         k && Q4(de, {}),
+        FEEL.draw(k ? de : 0, a.domElement),
+        WIND.step(k ? de : 0, r),
         i.shadows && (a.shadowMap.needsUpdate = (S.frame & 1) === 0 || x.speed > 5),
         a.render(r, l));
     }

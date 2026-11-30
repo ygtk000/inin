@@ -6,9 +6,27 @@
 
 **Android APK:** https://ygtk000.github.io/inin/ININ_Kampus.apk
 
+> **v2.1.0'dan itibaren APK yeni bir imzayla geliyor.** Telefonunda eski İNİN APK'sı varsa: önce oyunda ⚙️ Ayarlar → 💾 Kayıt aktar → **Kopyala** ile kayıt kodunu bir yere kaydet, eski uygulamayı sil, yeni APK'yı kur, sonra Ayarlar → Kayıt aktar → **Yükle** ile kodu yapıştır. Bu bir kereliktir; sonraki sürümler normal güncelleme olarak kurulur.
+
 iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra internetsiz çalışır.
 
 ![QR](ININ_QR.png)
+
+## v2.1.0
+- ⚖️ Ekonomi baştan dengelendi: günde 1,5 saat oynayan biri her şeyi (44 işletme Sv 5 + müdür, tam filo, garaj, mağaza, Rektör) yaklaşık 3 haftada bitirir (1 sa/gün ~4,5 hafta, 2 sa/gün ~2,5 hafta). Yavaşlatmaları kapatıp 100 km/s'le oynayanlar da hesaba katıldı.
+  - Zorluk çarpanı artık yalnızca teslimat ücretine ve XP'sine uygulanır (yavaş sürüşü telafi eder); işletme ve filo geliri her ayarda aynı.
+  - İşletmeler daha yavaş kazandırır (~5 saatte kendini öder), son yükseltmeler uzun vadeli hedef. Filo oyunun ortasına yayıldı. Seviye eğrisi uzadı: Rektör ~18. gün.
+  - Tüm değerler `kaynak/denge/ekonomi.json`'da; simülasyon `kaynak/denge/sim2.py`, açıklama `kaynak/denge/README.md`.
+- 💨 Hız efektleri 120 km/s'e kadar ölçeklenir (100 km/s'te tam güç, 90+ km/s'te ek görüş açısı); hız göstergesi çubuğu 120 km/s ölçeğinde.
+- 🎨 Tema rengi BinBin mavisi (#3DBCC8).
+- 📦 Android APK v2.1.0 (yeni imza, yukarıdaki nota bak). APK `kaynak/apk.py` ile üretilir.
+- 🛴 Yeni scooter modeli (batarya kutusu, kaymaz bant, LED şerit, katlanma mafsalı, far yuvası, fren kolları, çamurluklar, jantlı tekerlekler, kiralıklarda QR) ve yeni şarj etiketleri (batarya simgesi, doluluk, yüzde, tahmini menzil).
+
+## v2.0.0
+- 💨 Sürüş hissi: hızlandıkça görüş açısı genişler ve kamera alçalır, hızlıyken ekran kenarında hız çizgileri belirir, kamera viraja sürücüyle birlikte eğilir. Sürücü viraja vücuduyla girer, başını düz tutar, hızlanınca öne eğilir. Ayarlar → 💨 Hız efektleri ile kapatılabilir (Ultra akıcı modda hız çizgileri ve parçacıklar zaten kapalı).
+- 🐝 Yeni arayüz: lacivert "Arı" teması (v2.1 ile vurgu rengi mavi), Saira yazı tipi, eğik hız göstergesi (hızla dolan çubuk, sınır aşılınca kırmızı), eğik GAZ/FREN pedalları. Üst tuşlar tek grupta toplandı; kamera tuşu zil ve farın yanına taşındı.
+- 🛣️ Yollar ve çevre: daha açık ve doğal asfalt, krem şerit çizgileri, gündüz daha derin mavi gökyüzü, daha sıcak altın saat, rüzgârda uçuşan parçacıklar (hızlanınca yanından akar).
+- `kaynak/build.py`: `kaynak/app.js`'ten `index.html` üretir; `kaynak/patch_v20_*.py` bu sürümün değişiklikleri.
 
 ## v1.9.1
 - ⚡ Ayarlar → Performans: **Akıcı** (gölgeler kapalı, görüş 300 m, büyük ağlar parçalanıp uzaktakiler çizilmiyor, çözünürlük ≤1×) ve **Ultra akıcı** (ek olarak çizgiler kapalı, 30 FPS sabit, görüş 190 m, kalabalık %35, çözünürlük ≤0.75×). Test sahnesinde çizilen üçgen sayısı 1,1 milyondan Akıcı'da ~220 bine, Ultra'da ~120 bine iniyor. Oyun uzun süre kasarsa bu ayarı kendisi önerir.
