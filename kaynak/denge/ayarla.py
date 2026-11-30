@@ -67,6 +67,13 @@ if __name__ == '__main__':
         i = sys.argv.index('--yaz')
         vals = [float(x) for x in sys.argv[i + 1:i + 8]]
         c = make(*vals)
+        # online bölümü (sunucu) bu taramanın konusu değil: mevcut dosyadaki korunur
+        try:
+            eski = json.load(open(os.path.join(HERE, 'ekonomi.json'), encoding='utf8'))
+        except (OSError, ValueError):
+            eski = {}
+        if 'online' in eski:
+            c['online'] = eski['online']
         json.dump(c, open(os.path.join(HERE, 'ekonomi.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=2)
         err, f, js, lv, res = score(c)
         print('yazıldı', vals, 'bitiş', f, 'sürüş payı', round(js, 2), 'sv34', lv)

@@ -1,5 +1,7 @@
 // Dönem takvimi, sıfırlama, şampiyonlar.
 // Sınır: her Pazartesi ve Perşembe 19:00 TSİ (UTC+3, yaz saati yok) = 16:00 UTC.
+import { netDeger } from "./ekonomi.js";
+
 const GUN = 86400000;
 const SINIR_SAAT = 16 * 3600000;
 const SINIR_GUNLER = [1, 4]; // UTC haftanın günü: Pazartesi, Perşembe (16:00 UTC aynı takvim günü)
@@ -36,18 +38,6 @@ export async function donemHazirla(sql, simdi) {
   return suankiDonem(sql) || (await donemAc(sql, simdi));
 }
 
-/**
- * Net değer = para + alış değerlerinin %50'si.
- * GEÇİCİ: Görev 4 ekonomi.js `netDeger` bunun yerine geçebilir.
- * İşletme alış değeri `isletme.yatirim` sütunundan (yatirimIsletme), filo alış değeri
- * profil JSON'unda `v18.fl.yatirim` alanından gelir.
- */
-export function netDeger(durum, yatirimIsletme = 0) {
-  const para = Number(durum && durum.money) || 0;
-  const fl = Number(durum && durum.v18 && durum.v18.fl && durum.v18.fl.yatirim) || 0;
-  return para + 0.5 * (yatirimIsletme + fl);
-}
-
 function enIyi(satirlar) {
   // [{oyuncu, deger}] -> en yüksek deger, eşitlikte küçük oyuncu id
   let b = null;
@@ -66,9 +56,9 @@ export async function donemKapat(sql, donemId, simdi) {
   for (const p of profiller) {
     let d = {};
     try { d = JSON.parse(p.durum) || {}; } catch { /* bozuk */ }
-    netler.set(p.oyuncu_id, netDeger(d, islY.get(p.oyuncu_id) || 0));
+    netler.set(p.oyuncu_id, netDeger(d, [{ yatirim: islY.get(p.oyuncu_id) || 0 }]));
   }
-  for (const [id, y] of islY) if (!netler.has(id)) netler.set(id, netDeger({}, y));
+  for (const [id, y] of islY) if (!netler.has(id)) netler.set(id, netDeger({}, [{ yatirim: y }]));
 
   const kazananlar = {
     net: enIyi([...netler].map(([oyuncu, deger]) => ({ oyuncu, deger }))),

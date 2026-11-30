@@ -189,6 +189,383 @@
     "yukseltmeArtis": 1.7
   },
   "zorlukPasif": 0,
+  "online": {
+    "_not": "Online mod (sunucu) ekonomisi. Görev 5 ayarlar; şimdilik tek kişilik değerlerin kopyası. kaynak/online_yapilandirma.py bunu app.js'teki işletme/bölge tablolarıyla birleştirip sunucu/src/yapilandirma.js'i üretir. Tek kişilik oyun bu bölümü okumaz.",
+    "pbkdf2Yineleme": 100000,
+    "buyumeVergisi": 0.09,
+    "yetismeTavan": 0.5,
+    "kampusSaatHizi": 9,
+    "kampusBaslangicSaati": 8,
+    "teslimat": {
+      "rotaOrani": 2.2,
+      "minHiz": 40
+    },
+    "carpismaEsik": 20,
+    "is": {
+      "kuryeTaban": 45,
+      "kuryeMetre": 0.16,
+      "notTaban": 40,
+      "notMetre": 0.14,
+      "sarjTaban": 60,
+      "sarjMetre": 0.11,
+      "dengeTaban": 50,
+      "dengeMetre": 0.1,
+      "vipTaban": 160,
+      "vipMetre": 0.26,
+      "hizliBonus": 1.2,
+      "seriAdim": 0.1,
+      "seriTavan": 1.0,
+      "kask": 1.1
+    },
+    "kira": {
+      "acilis": 3,
+      "dakika": 0.5,
+      "passDakika": 0.2,
+      "pass": 260
+    },
+    "xp": {
+      "a": 156,
+      "b": 72.8,
+      "e": 1.25,
+      "yatirimBolen": 32
+    },
+    "isletme": {
+      "kat": {
+        "otomat": [
+          350,
+          7.6,
+          2
+        ],
+        "kucuk": [
+          850,
+          21.4,
+          3
+        ],
+        "kafe": [
+          1300,
+          31.5,
+          4
+        ],
+        "berber": [
+          1000,
+          22.3,
+          4
+        ],
+        "kirtasiye": [
+          1150,
+          25.6,
+          5
+        ],
+        "kafeterya": [
+          1550,
+          37.5,
+          5
+        ],
+        "restoran": [
+          2000,
+          47.8,
+          6
+        ],
+        "zincir": [
+          2550,
+          61.4,
+          7
+        ],
+        "cowork": [
+          1400,
+          29.0,
+          8
+        ],
+        "magaza": [
+          2300,
+          44.4,
+          8
+        ],
+        "yikama": [
+          1850,
+          39.2,
+          8
+        ],
+        "market": [
+          4250,
+          88.7,
+          10
+        ]
+      },
+      "seviyeCarpan": [
+        1,
+        1.5,
+        2.1,
+        2.8,
+        3.6
+      ],
+      "yukseltme": [
+        1.3,
+        2.8,
+        5.5,
+        10
+      ],
+      "mudur": 0.5,
+      "kasaSaat": 5,
+      "mudurPayi": 0.88,
+      "politika": [
+        0.85,
+        1,
+        1.25
+      ],
+      "puan": [
+        0.55,
+        0.1
+      ],
+      "tazelik": 1.25,
+      "itibarAdim": 0.05,
+      "yogunluk": [
+        {
+          "kat": [
+            "otomat",
+            "kucuk",
+            "kafe",
+            "kafeterya",
+            "restoran",
+            "zincir",
+            "cowork"
+          ],
+          "saat": [
+            [
+              11.5,
+              14,
+              1.5
+            ],
+            [
+              8,
+              10,
+              1.25
+            ],
+            [
+              18,
+              20.5,
+              1.2
+            ]
+          ],
+          "diger": 0.85
+        },
+        {
+          "kat": [
+            "market"
+          ],
+          "saat": [
+            [
+              17,
+              20,
+              1.35
+            ]
+          ],
+          "diger": 1
+        }
+      ]
+    },
+    "filo": {
+      "lisans": 2450,
+      "seviye": 9,
+      "izin": {
+        "m": 2300,
+        "f": 1300,
+        "d": 1600,
+        "t": 1950
+      },
+      "scooterTaban": 1000,
+      "scooterArtis": 16,
+      "bolgeMax": 8,
+      "istasyon": 1950,
+      "gelirTaban": 15.62,
+      "personel": {
+        "sarj": [
+          1000,
+          100
+        ],
+        "deng": [
+          1600,
+          150
+        ],
+        "tekn": [
+          1300,
+          100
+        ]
+      },
+      "talep": {
+        "f": {
+          "saat": [
+            [
+              8.5,
+              17.5,
+              1.3
+            ],
+            [
+              7.5,
+              20,
+              0.7
+            ]
+          ],
+          "diger": 0.2
+        },
+        "d": {
+          "saat": [
+            [
+              7,
+              9.5,
+              1.3
+            ],
+            [
+              17,
+              23.5,
+              1.3
+            ],
+            [
+              9.5,
+              17,
+              0.6
+            ]
+          ],
+          "diger": 0.25
+        },
+        "m": {
+          "saat": [
+            [
+              7.5,
+              10,
+              1.6
+            ],
+            [
+              16.5,
+              19.5,
+              1.6
+            ],
+            [
+              10,
+              16.5,
+              0.8
+            ]
+          ],
+          "diger": 0.3
+        },
+        "t": {
+          "saat": [
+            [
+              8,
+              19,
+              1.1
+            ]
+          ],
+          "diger": 0.25
+        }
+      },
+      "batarya": {
+        "bosEsik": 0.03,
+        "tuketim": 0.07,
+        "istasyonSarj": 0.12,
+        "sarjciEsik": 0.6,
+        "sarjciSarj": 0.3,
+        "yipranma": 0.012,
+        "durumTaban": 0.4,
+        "teknisyenOnarim": 0.05,
+        "dengeleyici": 1.25,
+        "itibarAdim": 0.05
+      }
+    },
+    "garaj": {
+      "model": {
+        "retro": [
+          1900,
+          8
+        ],
+        "sprint": [
+          3300,
+          9
+        ],
+        "dagci": [
+          2800,
+          9
+        ],
+        "kargo": [
+          4200,
+          10
+        ]
+      },
+      "kozmetikCarpan": 0.94
+    },
+    "magaza": {
+      "kask": 200,
+      "tutacak": 150,
+      "eldiven": 100,
+      "canta": 300,
+      "kendi": 2800,
+      "cip": 850,
+      "yukseltme": {
+        "motor": [
+          350,
+          4
+        ],
+        "batt": [
+          300,
+          4
+        ],
+        "fren": [
+          200,
+          3
+        ],
+        "lastik": [
+          250,
+          3
+        ],
+        "susp": [
+          400,
+          3
+        ]
+      },
+      "yukseltmeArtis": 1.7
+    },
+    "defter": {
+      "_not": "Pozitif para hareketleri yalnızca bu sebeplerle (istemcinin xn() metinleri) ve tavanla kabul edilir. tavan: sabit üst sınır; taban/svArtis/yuvarla: round(taban*(1+svArtis*(sv-1))/yuvarla)*yuvarla; onek: sebep bu metinle başlar.",
+      "Günlük görev": {
+        "taban": 120,
+        "svArtis": 0.08,
+        "yuvarla": 5
+      },
+      "Haftalık görev": {
+        "taban": 1500,
+        "svArtis": 0.1,
+        "yuvarla": 50
+      },
+      "Giriş ödülü": {
+        "tavan": 1200
+      },
+      "Seri ödülü": {
+        "tavan": 750
+      },
+      "Yarış ödülü": {
+        "tavan": 300
+      },
+      "Kurye ligi ödülü": {
+        "tavan": 3000
+      },
+      "Altın Arı": {
+        "tavan": 75
+      },
+      "Arı ödülü": {
+        "tavan": 5000
+      },
+      "Rozet: ": {
+        "tavan": 150,
+        "onek": true
+      },
+      "İstasyon park indirimi": {
+        "tavan": 3
+      },
+      "Bahşiş": {
+        "tavan": 25
+      }
+    }
+  },
   "_ayar": {
     "tarih": "2026-11-30",
     "komut": "ayarla.make(2.6, 0.42, 5.2, 1.0, 3.2, 3, 2.6); isletme.yukseltme=[1.3,2.8,5.5,10]; isletme.mudur=0.5",

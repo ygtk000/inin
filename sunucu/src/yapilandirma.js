@@ -1,3 +1,795 @@
-// Geçici: Görev 4 bu dosyayı kaynak/online_yapilandirma.py ile üretecek; PBKDF2_YINELEME sabiti korunmalı.
+// ÜRETİLDİ — elle düzenleme. Üretici: python3 kaynak/online_yapilandirma.py
+// Kaynak: kaynak/denge/ekonomi.json ("online") + kaynak/app.js (V18B, V18BC, V18Z, V18H32, V18ZI, m7, V18T).
+// teslimat.carpanTavan = 47.4106, şu çarpanların en büyüklerinin çarpımı:
+//   zorluk V18DM en fazla (arazi+ceza+yavaşlatma): 2
+//   ünvan V18TI en fazla: 1+0.02*17: 1.34
+//   itibar en fazla: 1+0.04*4: 1.16
+//   hızlı teslim bonusu: 1.2
+//   seri en fazla: 1+seriTavan: 2
+//   kask: 1.1
+//   hava en fazla (Dn.pay): 1.3
+//   gece js(): 1.15
+//   puan >= 90: 1.15
+//   etkinlik en fazla (final ders notu): 1.6
+//   yağmurlu gece: 1.5
+//   kargo modeli: 1.12
+//   kendi dükkanın: 1.25
 export const PBKDF2_YINELEME = 100000;
-export default {};
+const yapilandirma = {
+  "buyumeVergisi": 0.09,
+  "yetismeTavan": 0.5,
+  "kampusSaatHizi": 9,
+  "kampusBaslangicSaati": 8,
+  "teslimat": {
+    "rotaOrani": 2.2,
+    "minHiz": 40,
+    "carpanTavan": 47.410553,
+    "tur": {
+      "kurye": {
+        "taban": 45,
+        "metre": 0.16,
+        "frag": 22.0,
+        "carpan": 1
+      },
+      "vip": {
+        "taban": 160,
+        "metre": 0.26,
+        "frag": 35.0,
+        "carpan": 1
+      },
+      "not": {
+        "taban": 40,
+        "metre": 0.14,
+        "frag": 0,
+        "carpan": 1.25
+      },
+      "sarj": {
+        "taban": 60,
+        "metre": 0.11,
+        "frag": 0,
+        "carpan": 1
+      },
+      "dengele": {
+        "taban": 50,
+        "metre": 0.1,
+        "frag": 0,
+        "carpan": 1
+      }
+    }
+  },
+  "carpismaEsik": 20,
+  "is": {
+    "kuryeTaban": 45,
+    "kuryeMetre": 0.16,
+    "notTaban": 40,
+    "notMetre": 0.14,
+    "sarjTaban": 60,
+    "sarjMetre": 0.11,
+    "dengeTaban": 50,
+    "dengeMetre": 0.1,
+    "vipTaban": 160,
+    "vipMetre": 0.26,
+    "hizliBonus": 1.2,
+    "seriAdim": 0.1,
+    "seriTavan": 1.0,
+    "kask": 1.1
+  },
+  "kira": {
+    "acilis": 3,
+    "dakika": 0.5,
+    "passDakika": 0.2,
+    "pass": 260
+  },
+  "xp": {
+    "a": 156,
+    "b": 72.8,
+    "e": 1.25,
+    "yatirimBolen": 32
+  },
+  "isletme": {
+    "kat": {
+      "otomat": [
+        350,
+        7.6,
+        2
+      ],
+      "kucuk": [
+        850,
+        21.4,
+        3
+      ],
+      "kafe": [
+        1300,
+        31.5,
+        4
+      ],
+      "berber": [
+        1000,
+        22.3,
+        4
+      ],
+      "kirtasiye": [
+        1150,
+        25.6,
+        5
+      ],
+      "kafeterya": [
+        1550,
+        37.5,
+        5
+      ],
+      "restoran": [
+        2000,
+        47.8,
+        6
+      ],
+      "zincir": [
+        2550,
+        61.4,
+        7
+      ],
+      "cowork": [
+        1400,
+        29.0,
+        8
+      ],
+      "magaza": [
+        2300,
+        44.4,
+        8
+      ],
+      "yikama": [
+        1850,
+        39.2,
+        8
+      ],
+      "market": [
+        4250,
+        88.7,
+        10
+      ]
+    },
+    "seviyeCarpan": [
+      1,
+      1.5,
+      2.1,
+      2.8,
+      3.6
+    ],
+    "yukseltme": [
+      1.3,
+      2.8,
+      5.5,
+      10
+    ],
+    "mudur": 0.5,
+    "kasaSaat": 5,
+    "mudurPayi": 0.88,
+    "politika": [
+      0.85,
+      1,
+      1.25
+    ],
+    "puan": [
+      0.55,
+      0.1
+    ],
+    "tazelik": 1.25,
+    "itibarAdim": 0.05,
+    "yogunluk": [
+      {
+        "kat": [
+          "otomat",
+          "kucuk",
+          "kafe",
+          "kafeterya",
+          "restoran",
+          "zincir",
+          "cowork"
+        ],
+        "saat": [
+          [
+            11.5,
+            14,
+            1.5
+          ],
+          [
+            8,
+            10,
+            1.25
+          ],
+          [
+            18,
+            20.5,
+            1.2
+          ]
+        ],
+        "diger": 0.85
+      },
+      {
+        "kat": [
+          "market"
+        ],
+        "saat": [
+          [
+            17,
+            20,
+            1.35
+          ]
+        ],
+        "diger": 1
+      }
+    ],
+    "acik": {
+      "otomat": [
+        0,
+        24
+      ],
+      "kucuk": [
+        7,
+        22
+      ],
+      "kafe": [
+        7.5,
+        23
+      ],
+      "berber": [
+        9,
+        20
+      ],
+      "kirtasiye": [
+        8,
+        19
+      ],
+      "kafeterya": [
+        8,
+        20
+      ],
+      "restoran": [
+        11,
+        22.5
+      ],
+      "zincir": [
+        7,
+        22
+      ],
+      "cowork": [
+        8,
+        24
+      ],
+      "magaza": [
+        9,
+        19
+      ],
+      "yikama": [
+        8,
+        19
+      ],
+      "market": [
+        8,
+        21.5
+      ]
+    }
+  },
+  "filo": {
+    "lisans": 2450,
+    "seviye": 9,
+    "izin": {
+      "m": 2300,
+      "f": 1300,
+      "d": 1600,
+      "t": 1950
+    },
+    "scooterTaban": 1000,
+    "scooterArtis": 16,
+    "bolgeMax": 8,
+    "istasyon": 1950,
+    "gelirTaban": 15.62,
+    "personel": {
+      "sarj": [
+        1000,
+        100
+      ],
+      "deng": [
+        1600,
+        150
+      ],
+      "tekn": [
+        1300,
+        100
+      ]
+    },
+    "talep": {
+      "f": {
+        "saat": [
+          [
+            8.5,
+            17.5,
+            1.3
+          ],
+          [
+            7.5,
+            20,
+            0.7
+          ]
+        ],
+        "diger": 0.2
+      },
+      "d": {
+        "saat": [
+          [
+            7,
+            9.5,
+            1.3
+          ],
+          [
+            17,
+            23.5,
+            1.3
+          ],
+          [
+            9.5,
+            17,
+            0.6
+          ]
+        ],
+        "diger": 0.25
+      },
+      "m": {
+        "saat": [
+          [
+            7.5,
+            10,
+            1.6
+          ],
+          [
+            16.5,
+            19.5,
+            1.6
+          ],
+          [
+            10,
+            16.5,
+            0.8
+          ]
+        ],
+        "diger": 0.3
+      },
+      "t": {
+        "saat": [
+          [
+            8,
+            19,
+            1.1
+          ]
+        ],
+        "diger": 0.25
+      }
+    },
+    "batarya": {
+      "bosEsik": 0.03,
+      "tuketim": 0.07,
+      "istasyonSarj": 0.12,
+      "sarjciEsik": 0.6,
+      "sarjciSarj": 0.3,
+      "yipranma": 0.012,
+      "durumTaban": 0.4,
+      "teknisyenOnarim": 0.05,
+      "dengeleyici": 1.25,
+      "itibarAdim": 0.05
+    }
+  },
+  "garaj": {
+    "model": {
+      "retro": [
+        1900,
+        8
+      ],
+      "sprint": [
+        3300,
+        9
+      ],
+      "dagci": [
+        2800,
+        9
+      ],
+      "kargo": [
+        4200,
+        10
+      ]
+    },
+    "kozmetikCarpan": 0.94
+  },
+  "magaza": {
+    "kask": 200,
+    "tutacak": 150,
+    "eldiven": 100,
+    "canta": 300,
+    "kendi": 2800,
+    "cip": 850,
+    "yukseltme": {
+      "motor": [
+        350,
+        4
+      ],
+      "batt": [
+        300,
+        4
+      ],
+      "fren": [
+        200,
+        3
+      ],
+      "lastik": [
+        250,
+        3
+      ],
+      "susp": [
+        400,
+        3
+      ]
+    },
+    "yukseltmeArtis": 1.7
+  },
+  "defter": {
+    "Günlük görev": {
+      "taban": 120,
+      "svArtis": 0.08,
+      "yuvarla": 5
+    },
+    "Haftalık görev": {
+      "taban": 1500,
+      "svArtis": 0.1,
+      "yuvarla": 50
+    },
+    "Giriş ödülü": {
+      "tavan": 1200
+    },
+    "Seri ödülü": {
+      "tavan": 750
+    },
+    "Yarış ödülü": {
+      "tavan": 300
+    },
+    "Kurye ligi ödülü": {
+      "tavan": 3000
+    },
+    "Altın Arı": {
+      "tavan": 75
+    },
+    "Arı ödülü": {
+      "tavan": 5000
+    },
+    "Rozet: ": {
+      "tavan": 150,
+      "onek": true
+    },
+    "İstasyon park indirimi": {
+      "tavan": 3
+    },
+    "Bahşiş": {
+      "tavan": 25
+    }
+  },
+  "isletmeler": [
+    {
+      "id": "robean",
+      "kat": "otomat",
+      "pm": 1.1005136016383767,
+      "zi": 4
+    },
+    {
+      "id": "otokuzey",
+      "kat": "otomat",
+      "pm": 1.1322608163626864,
+      "zi": 5
+    },
+    {
+      "id": "sofra",
+      "kat": "kucuk",
+      "pm": 0.9450697765406221,
+      "zi": 1
+    },
+    {
+      "id": "simit",
+      "kat": "kucuk",
+      "pm": 0.9945911773527041,
+      "zi": 0
+    },
+    {
+      "id": "sariyer",
+      "kat": "kucuk",
+      "pm": 1.1096743744611741,
+      "zi": 4
+    },
+    {
+      "id": "tost",
+      "kat": "kucuk",
+      "pm": 0.9384675406990572,
+      "zi": 2
+    },
+    {
+      "id": "pisaco",
+      "kat": "kucuk",
+      "pm": 1.0400895197689533,
+      "zi": 0
+    },
+    {
+      "id": "faki",
+      "kat": "kucuk",
+      "pm": 0.9016770979017019,
+      "zi": 0
+    },
+    {
+      "id": "oses",
+      "kat": "kucuk",
+      "pm": 0.9632711438229308,
+      "zi": 0
+    },
+    {
+      "id": "pilavist",
+      "kat": "kucuk",
+      "pm": 1.0195606866804883,
+      "zi": 0
+    },
+    {
+      "id": "unkapani",
+      "kat": "kucuk",
+      "pm": 0.9409626957960426,
+      "zi": 4
+    },
+    {
+      "id": "kahve1773",
+      "kat": "kafe",
+      "pm": 1.0149074736237527,
+      "zi": 1
+    },
+    {
+      "id": "cabra",
+      "kat": "kafe",
+      "pm": 1.0695032687857746,
+      "zi": 1
+    },
+    {
+      "id": "mg",
+      "kat": "kafe",
+      "pm": 0.9878394549014047,
+      "zi": 1
+    },
+    {
+      "id": "caldo",
+      "kat": "kafe",
+      "pm": 0.8914557127747684,
+      "zi": 0
+    },
+    {
+      "id": "mekansal",
+      "kat": "kafe",
+      "pm": 1.0396483935089782,
+      "zi": 3
+    },
+    {
+      "id": "golet",
+      "kat": "kafe",
+      "pm": 0.8869966887496412,
+      "zi": 9
+    },
+    {
+      "id": "dolunay",
+      "kat": "kafe",
+      "pm": 0.9470597302960232,
+      "zi": 4
+    },
+    {
+      "id": "starbucks",
+      "kat": "zincir",
+      "pm": 1.0874095950229092,
+      "zi": 10
+    },
+    {
+      "id": "espressolab",
+      "kat": "zincir",
+      "pm": 1.1188345765508712,
+      "zi": 1
+    },
+    {
+      "id": "moc",
+      "kat": "zincir",
+      "pm": 1.1121912276465447,
+      "zi": 1
+    },
+    {
+      "id": "coffy",
+      "kat": "zincir",
+      "pm": 0.8806232048291713,
+      "zi": 4
+    },
+    {
+      "id": "fanfan",
+      "kat": "restoran",
+      "pm": 0.9953330772323534,
+      "zi": 3
+    },
+    {
+      "id": "bestra",
+      "kat": "restoran",
+      "pm": 1.0147033256385476,
+      "zi": 4
+    },
+    {
+      "id": "kucukev",
+      "kat": "restoran",
+      "pm": 0.9619465428823605,
+      "zi": 3
+    },
+    {
+      "id": "selfis",
+      "kat": "restoran",
+      "pm": 1.0385163795156405,
+      "zi": 4
+    },
+    {
+      "id": "bigslice",
+      "kat": "restoran",
+      "pm": 1.1067409620853141,
+      "zi": 6
+    },
+    {
+      "id": "cajun",
+      "kat": "restoran",
+      "pm": 0.9297782686632127,
+      "zi": 1
+    },
+    {
+      "id": "cafe1773",
+      "kat": "restoran",
+      "pm": 1.0556757519673556,
+      "zi": 1
+    },
+    {
+      "id": "kafeterya1773",
+      "kat": "kafeterya",
+      "pm": 1.122640178310685,
+      "zi": 4
+    },
+    {
+      "id": "luqs",
+      "kat": "kafeterya",
+      "pm": 1.1064099170919508,
+      "zi": 3
+    },
+    {
+      "id": "kuzey",
+      "kat": "kafeterya",
+      "pm": 0.9288799447519704,
+      "zi": 5
+    },
+    {
+      "id": "osm",
+      "kat": "kafeterya",
+      "pm": 1.0812224551569671,
+      "zi": 5
+    },
+    {
+      "id": "migros",
+      "kat": "market",
+      "pm": 1.0081207885034382,
+      "zi": 4
+    },
+    {
+      "id": "sok",
+      "kat": "market",
+      "pm": 1.1107620878703892,
+      "zi": 3
+    },
+    {
+      "id": "a101",
+      "kat": "market",
+      "pm": 1.0640398602001369,
+      "zi": 5
+    },
+    {
+      "id": "satis1773",
+      "kat": "magaza",
+      "pm": 1.0460560195939617,
+      "zi": 1
+    },
+    {
+      "id": "gratis",
+      "kat": "magaza",
+      "pm": 0.9926680145645514,
+      "zi": 4
+    },
+    {
+      "id": "cantaylar",
+      "kat": "kirtasiye",
+      "pm": 1.038122306894511,
+      "zi": 2
+    },
+    {
+      "id": "goldenmert",
+      "kat": "kirtasiye",
+      "pm": 0.908134532738477,
+      "zi": 0
+    },
+    {
+      "id": "maslakbaski",
+      "kat": "kirtasiye",
+      "pm": 0.9086200223583728,
+      "zi": 0
+    },
+    {
+      "id": "hairplanet",
+      "kat": "berber",
+      "pm": 0.9415992689644918,
+      "zi": 4
+    },
+    {
+      "id": "otoyikama",
+      "kat": "yikama",
+      "pm": 1.1076408860227094,
+      "zi": 3
+    },
+    {
+      "id": "kovan",
+      "kat": "cowork",
+      "pm": 1.0748326078802348,
+      "zi": 4
+    }
+  ],
+  "bolgeler": [
+    {
+      "id": "rek",
+      "tur": "m"
+    },
+    {
+      "id": "med",
+      "tur": "f"
+    },
+    {
+      "id": "fen",
+      "tur": "f"
+    },
+    {
+      "id": "ins",
+      "tur": "f"
+    },
+    {
+      "id": "kut",
+      "tur": "f"
+    },
+    {
+      "id": "eef",
+      "tur": "f"
+    },
+    {
+      "id": "mad",
+      "tur": "f"
+    },
+    {
+      "id": "kiz",
+      "tur": "d"
+    },
+    {
+      "id": "ucak",
+      "tur": "f"
+    },
+    {
+      "id": "golet",
+      "tur": "d"
+    },
+    {
+      "id": "ari",
+      "tur": "t"
+    },
+    {
+      "id": "vadi",
+      "tur": "d"
+    },
+    {
+      "id": "kyk",
+      "tur": "d"
+    }
+  ]
+};
+export default yapilandirma;
