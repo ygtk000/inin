@@ -1,4 +1,4 @@
-# İNİN Online — Tasarım (2026-11-30, onay bekliyor)
+# İNİN Online — Tasarım (2026-11-30, onaylandı)
 
 ## Amaç ve neden
 İNİN'i İTÜ'lü bir arkadaş grubunun birlikte oynadığı, dönemlik sıfırlanan canlı bir kampüse çevirmek. Oyuncular
@@ -151,15 +151,15 @@ Onaylanan iki parçalı sistem; büyüme vergisi oranı sabit (%9), diğer değe
    Arayüzde açıkça yazılır: "Sahip olduğun 12 işletme yeni alımları %108 pahalılaştırıyor".
 2. **Yetişme primi:** dönemin net değer sıralamasında ortanca oyuncunun gerisinde olan oyuncuların teslimat ücreti
    artar: `1 + min(0,5, (ortanca − sen) / ortanca × 0,5)` (en fazla +%50). Dönemin ortasında katılan da bundan yararlanır.
-   Tek başına oynayan için ortanca kendisidir, prim yoktur — "10 saat" hedefi bu durumda ölçülür.
+   Tek başına oynayan için ortanca kendisidir, prim yoktur. "10 saat" hedefi primsiz ve vergisiz ölçülür.
 Hedef: dönem sonunda en çok işletmesi olanla ortanca oyuncu arasındaki fark, sistemsiz duruma göre belirgin biçimde
 küçük olsun (simülasyonla gösterilir: 5 ve 10 oyunculu, farklı oynama süreli senaryolar).
 
 ## Ekonomi hedefi: 10 saat
 - **Tanım:** dönem başından itibaren rakipsiz bir kampüste tek başına oynayan, yavaşlatmaları kapalı ("hızlı")
   bir oyuncu, satın alınabilen her şeyi (44 işletme Sv 5 + müdür, 13 bölgede tam filo + istasyonlar + 3 personel,
-  mağaza, kendi scooter + yükseltmeler, hız çipi, garaj modelleri) **≈ 10 saatlik aktif oyunda** alabilir; büyüme
-  vergisi buna dahildir. "Normal" ve "gerçekçi" arketipler 10 saat ± %15.
+  mağaza, kendi scooter + yükseltmeler, hız çipi, garaj modelleri) **≈ 10 saatlik aktif oyunda** alabilir. **Bu hesap
+  %9'luk büyüme vergisi olmadan yapılır** (kullanıcı kararı); vergi gerçek oyunda süreyi uzatır ve kartopunu frenler. "Normal" ve "gerçekçi" arketipler 10 saat ± %15.
 - **Seviye:** Rektör (Sv 34) ≈ 9 saatte.
 - Oturumlar arası çevrimdışı süre (işletme ve filo geliri çevrimdışıyken de işler) simülasyonda gerçek zamanla
   hesaplanır: örnek takvim 3 günde 10 saat (günde ~3,3 saat) ve 4 günde 10 saat.
