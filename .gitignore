@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+sunucu/node_modules/
+sunucu/.wrangler/
