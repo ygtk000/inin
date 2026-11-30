@@ -1,0 +1,47 @@
+{
+  "_not": "İNİN ekonomisi: oyun (kaynak/patch_v21_econ.py ile app.js'e yazılır) ve simülasyon (kaynak/denge/sim2.py) bu dosyayı okur. Para ₺, süreler oyun saati (1 gerçek saat = 9 oyun saati).",
+  "is": {
+    "kuryeTaban": 45, "kuryeMetre": 0.16, "notTaban": 40, "notMetre": 0.14, "sarjTaban": 60, "sarjMetre": 0.11,
+    "dengeTaban": 50, "dengeMetre": 0.1, "vipTaban": 160, "vipMetre": 0.26,
+    "hizliBonus": 1.2, "seriAdim": 0.1, "seriTavan": 1.0, "kask": 1.1
+  },
+  "kira": { "acilis": 3, "dakika": 0.5, "passDakika": 0.2, "pass": 260 },
+  "xp": { "a": 60, "b": 28, "e": 1.25, "yatirimBolen": 40 },
+  "isletme": {
+    "kat": {
+      "otomat":    [450, 58, 2],
+      "kucuk":     [1050, 163, 3],
+      "kafe":      [1600, 240, 4],
+      "berber":    [1200, 170, 4],
+      "kirtasiye": [1400, 195, 5],
+      "kafeterya": [1900, 286, 5],
+      "restoran":  [2450, 364, 6],
+      "zincir":    [3150, 468, 7],
+      "cowork":    [1750, 221, 8],
+      "magaza":    [2800, 338, 8],
+      "yikama":    [2300, 299, 8],
+      "market":    [5250, 676, 10]
+    },
+    "seviyeCarpan": [1, 1.5, 2.1, 2.8, 3.6],
+    "yukseltme": [0.9, 1.8, 3.2, 5.5],
+    "mudur": 0.4,
+    "kasaSaat": 5
+  },
+  "filo": {
+    "lisans": 1500, "seviye": 9,
+    "izin": { "m": 1400, "f": 800, "d": 1000, "t": 1200 },
+    "scooterTaban": 600, "scooterArtis": 10, "bolgeMax": 8,
+    "istasyon": 1200, "gelirTaban": 50,
+    "personel": { "sarj": [600, 60], "deng": [1000, 90], "tekn": [800, 75] }
+  },
+  "garaj": {
+    "model": { "retro": [2000, 8], "sprint": [3500, 9], "dagci": [3000, 9], "kargo": [4500, 10] },
+    "kozmetikCarpan": 1
+  },
+  "magaza": {
+    "kask": 220, "tutacak": 180, "eldiven": 120, "canta": 300,
+    "kendi": 3000, "cip": 900,
+    "yukseltme": { "motor": [350, 4], "batt": [300, 4], "fren": [200, 3], "lastik": [250, 3], "susp": [400, 3] },
+    "yukseltmeArtis": 1.7
+  }
+}

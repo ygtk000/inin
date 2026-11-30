@@ -25029,7 +25029,7 @@ void main() {
   }
   function V18DIFF(i, t) {
     i(
-      `🎚️ Zorluk · ödül çarpanı ×${V18DM().toFixed(2)}<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Rahat: hiçbir şey yavaşlatmaz, ceza yok (×1.0). Normal: arazi ve yavaşlatmalar açık, ceza yok (×1.5). Gerçekçi: her şey açık (×2.0). Çarpan iş ücretine, iş XP'sine, işletme ve filo gelirine uygulanır. Aşağıdaki ayarları tek tek de değiştirebilirsin.</div>`,
+      `🎚️ Zorluk · ödül çarpanı ×${V18DM().toFixed(2)}<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Rahat: hiçbir şey yavaşlatmaz, ceza yok (×1.0). Normal: arazi ve yavaşlatmalar açık, ceza yok (×1.5). Gerçekçi: her şey açık (×2.0). Çarpan teslimat ücretine ve XP'sine uygulanır: yavaş sürüşün telafisidir. İşletme ve filo geliri her ayarda aynıdır. Aşağıdaki ayarları tek tek de değiştirebilirsin.</div>`,
       [
         ["rahat", "Rahat"],
         ["normal", "Normal"],
@@ -25167,6 +25167,8 @@ void main() {
   var V18TL = (n) => Math.round(n).toLocaleString("tr-TR") + "₺";
   // ---- işletmeler (OSM 27.11.2026 + İTÜ/yemek.com kaynakları) ----
   // [ad, simge, fiyat, saatlik gelir, açılış, kapanış, seviye]
+  var ECON = {"is":{"kuryeTaban":45,"kuryeMetre":0.16,"notTaban":40,"notMetre":0.14,"sarjTaban":60,"sarjMetre":0.11,"dengeTaban":50,"dengeMetre":0.1,"vipTaban":160,"vipMetre":0.26,"hizliBonus":1.2,"seriAdim":0.1,"seriTavan":1.0,"kask":1.1},"kira":{"acilis":3,"dakika":0.5,"passDakika":0.2,"pass":260},"xp":{"a":156,"b":72.8,"e":1.25,"yatirimBolen":32},"isletme":{"kat":{"otomat":[350,7.6,2],"kucuk":[850,21.4,3],"kafe":[1300,31.5,4],"berber":[1000,22.3,4],"kirtasiye":[1150,25.6,5],"kafeterya":[1550,37.5,5],"restoran":[2000,47.8,6],"zincir":[2550,61.4,7],"cowork":[1400,29.0,8],"magaza":[2300,44.4,8],"yikama":[1850,39.2,8],"market":[4250,88.7,10]},"seviyeCarpan":[1,1.5,2.1,2.8,3.6],"yukseltme":[1.3,2.8,5.5,10],"mudur":0.5,"kasaSaat":5},"filo":{"lisans":2450,"seviye":9,"izin":{"m":2300,"f":1300,"d":1600,"t":1950},"scooterTaban":1000,"scooterArtis":16,"bolgeMax":8,"istasyon":1950,"gelirTaban":15.62,"personel":{"sarj":[1000,100],"deng":[1600,150],"tekn":[1300,100]}},"garaj":{"model":{"retro":[1900,8],"sprint":[3300,9],"dagci":[2800,9],"kargo":[4200,10]},"kozmetikCarpan":0.94},"magaza":{"kask":200,"tutacak":150,"eldiven":100,"canta":300,"kendi":2800,"cip":850,"yukseltme":{"motor":[350,4],"batt":[300,4],"fren":[200,3],"lastik":[250,3],"susp":[400,3]},"yukseltmeArtis":1.7},"zorlukPasif":0};
+  Object.assign(rn, { unlock: ECON.kira.acilis, perMin: ECON.kira.dakika, passPerMin: ECON.kira.passDakika, ownPrice: ECON.magaza.kendi });
   var V18BC = {
     otomat: ["Otomat", "🥤", 450, 58, 0, 24, 2],
     kucuk: ["Simit · Börek · Lokanta", "🥯", 1050, 163, 7, 22, 3],
@@ -25181,6 +25183,10 @@ void main() {
     yikama: ["Oto yıkama", "🚗", 2300, 299, 8, 19, 8],
     market: ["Market", "🛒", 5250, 676, 8, 21.5, 10],
   };
+  for (let k in ECON.isletme.kat) {
+    let q = ECON.isletme.kat[k];
+    V18BC[k] && ((V18BC[k][2] = q[0]), (V18BC[k][3] = q[1]), (V18BC[k][6] = q[2]));
+  }
   var V18FOOD = { otomat: 1, kucuk: 1, kafe: 1, kafeterya: 1, restoran: 1, zincir: 1, cowork: 1 };
   var V18B = [
     ["robean", "Robean Cafe Otomatı", "otomat", -215, 131],
@@ -25267,15 +25273,15 @@ void main() {
     let c = V18BC[b.cat];
     return Math.round((c[2] * b.pm * (1 - 0.04 * V18RLV(b.zi))) / 50) * 50;
   }
-  var V18LVM = [1, 1.5, 2.1, 2.8, 3.6],
-    V18UPC = [0.9, 1.8, 3.2, 5.5];
+  var V18LVM = ECON.isletme.seviyeCarpan,
+    V18UPC = ECON.isletme.yukseltme;
   function V18BOPEN(b, h) {
     let c = V18BC[b.cat];
     h = ((h % 24) + 24) % 24;
     return c[4] <= 0 && c[5] >= 24 ? !0 : h >= c[4] && h < c[5];
   }
   function V18BCAP(b, st) {
-    return Math.round(V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * 5);
+    return Math.round(V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * ECON.isletme.kasaSaat);
   }
   function V18BINC(b, st, h) {
     if (!V18BOPEN(b, h)) return 0;
@@ -25293,7 +25299,7 @@ void main() {
     ev === "mac" && /restoran|kucuk/.test(b.cat) && (m *= 1.4);
     ev === "kariyer" && b.cat === "zincir" && (m *= 1.4);
     ev === "mezun" && (b.id === "satis1773" || b.id === "gratis") && (m *= 2);
-    m *= [0.85, 1, 1.25][st.pr] * (0.55 + 0.1 * st.rt) * (1 + 0.05 * V18RLV(b.zi)) * (st.fresh === S.save.day ? 1.25 : 1) * V18DM();
+    m *= [0.85, 1, 1.25][st.pr] * (0.55 + 0.1 * st.rt) * (1 + 0.05 * V18RLV(b.zi)) * (st.fresh === S.save.day ? 1.25 : 1);
     return m;
   }
   function V18BOWN() {
@@ -25312,7 +25318,7 @@ void main() {
     (xn(-p, b.name + " satın alındı"),
       (v.biz[id] = { lv: 1, cash: 0, mgr: 0, pr: 1, rt: 4, fresh: 0, inv: p, full: 0 }),
       (v.st.bizN = Object.keys(v.biz).length),
-      S3(Math.round(15 + p / 40)),
+      S3(Math.round(15 + p / ECON.xp.yatirimBolen)),
       V18SIGN(id),
       S.audio && S.audio.level(),
       Ot() && Ot().big("🏪 " + b.name, "Artık senin! Kasası dolunca yanına gidip topla ya da müdür tut.", "good"),
@@ -25324,16 +25330,16 @@ void main() {
     if (!st || st.lv >= 5) return;
     let p = Math.round((V18BC[b.cat][2] * b.pm * V18UPC[st.lv - 1]) / 50) * 50;
     if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-    (xn(-p, b.name + " yükseltme"), st.lv++, (st.inv += p), S3(Math.round(15 + p / 40)), mt("⬆️ " + b.name + " Sv " + st.lv, "good"), V18SIGN(id), Ln());
+    (xn(-p, b.name + " yükseltme"), st.lv++, (st.inv += p), S3(Math.round(15 + p / ECON.xp.yatirimBolen)), mt("⬆️ " + b.name + " Sv " + st.lv, "good"), V18SIGN(id), Ln());
   }
   function V18BMGR(id) {
     let b = V18BI[id],
       st = V18S().biz[id];
     if (!st) return;
     if (st.mgr) return ((st.mgr = 0), mt("Müdür ayrıldı. Kasayı artık sen toplayacaksın.", "info"), Ln());
-    let p = Math.round((V18BC[b.cat][2] * b.pm * 0.4) / 50) * 50;
+    let p = Math.round((V18BC[b.cat][2] * b.pm * ECON.isletme.mudur) / 50) * 50;
     if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-    (xn(-p, "Müdür: " + b.name), (st.mgr = 1), (st.inv += p), S3(Math.round(p / 40)), st.cash > 0 && (xn(st.cash, "Kasa"), (st.cash = 0)), mt("👔 Müdür işe başladı: gelir otomatik hesabına geçer (%12 pay alır)", "good"), Ln());
+    (xn(-p, "Müdür: " + b.name), (st.mgr = 1), (st.inv += p), S3(Math.round(p / ECON.xp.yatirimBolen)), st.cash > 0 && (xn(st.cash, "Kasa"), (st.cash = 0)), mt("👔 Müdür işe başladı: gelir otomatik hesabına geçer (%12 pay alır)", "good"), Ln());
   }
   function V18BSELL(id) {
     let v = V18S(),
@@ -25390,17 +25396,18 @@ void main() {
     v.lastH !== hi && (v.lastH >= 0 && (v.ema = v.ema * 0.85 + v.hourIn * 0.15), (v.hourIn = 0), (v.lastH = hi));
   }
   // ---- filo patronluğu ----
-  var V18FLV = 9,
-    V18FLIC = 1500,
+  var V18FLV = ECON.filo.seviye,
+    V18FLIC = ECON.filo.lisans,
     V18FST = {
       sarj: ["🔌 Şarjcı", "Bataryaları %60'ın altına düşürmez", 600, 60],
       deng: ["🔁 Dengeleyici", "Scooter'ları yoğun noktalara taşır: filo geliri +%25", 1000, 90],
       tekn: ["🔧 Teknisyen", "Arıza ve yıpranmayı önler, bakımları yapar", 800, 75],
     },
-    V18FMAX = 8,
+    V18FMAX = ECON.filo.bolgeMax,
     V18FHUB = [];
+  for (let k in ECON.filo.personel) V18FST[k] && ((V18FST[k][2] = ECON.filo.personel[k][0]), (V18FST[k][3] = ECON.filo.personel[k][1]));
   function V18FZP(zi) {
-    return { m: 1400, f: 800, d: 1000, t: 1200 }[V18Z[zi][4]];
+    return ECON.filo.izin[V18Z[zi][4]];
   }
   function V18FCNT() {
     let n = 0,
@@ -25409,13 +25416,13 @@ void main() {
     return n;
   }
   function V18FSP() {
-    return 600 + 10 * V18FCNT();
+    return ECON.filo.scooterTaban + ECON.filo.scooterArtis * V18FCNT();
   }
   function V18FRATE(zi, h) {
     let v = V18S(),
       z = v.fl.z[V18Z[zi][0]];
     if (!z || !z.n || z.b <= 0.03) return 0;
-    return 50 * Math.pow(z.n, 0.9) * V18DEM(zi, h) * z.c * (v.fl.staff.deng ? 1.25 : 1) * (V18EV() === "filo" ? 1.6 : 1) * (1 + 0.05 * V18RLV(zi)) * V18DM();
+    return ECON.filo.gelirTaban * Math.pow(z.n, 0.9) * V18DEM(zi, h) * z.c * (v.fl.staff.deng ? 1.25 : 1) * (V18EV() === "filo" ? 1.6 : 1) * (1 + 0.05 * V18RLV(zi));
   }
   function V18FSTEP(dh, h) {
     let v = V18S(),
@@ -25451,7 +25458,7 @@ void main() {
       p = V18FZP(zi);
     if (v.fl.z[k] && v.fl.z[k].on) return;
     if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-    (xn(-p, "Bölge izni: " + V18Z[zi][1]), (v.fl.z[k] = { on: 1, n: 0, b: 1, c: 1, st: 0 }), S3(Math.round(15 + p / 40)), mt("✅ " + V18Z[zi][1] + " izni alındı", "good"), Ln());
+    (xn(-p, "Bölge izni: " + V18Z[zi][1]), (v.fl.z[k] = { on: 1, n: 0, b: 1, c: 1, st: 0 }), S3(Math.round(15 + p / ECON.xp.yatirimBolen)), mt("✅ " + V18Z[zi][1] + " izni alındı", "good"), Ln());
   }
   function V18FADD(zi, d) {
     let v = V18S(),
@@ -25461,7 +25468,7 @@ void main() {
       if (z.n >= V18FMAX) return mt("Bu bölgede en fazla " + V18FMAX + " scooter olabilir", "bad");
       let p = V18FSP();
       if (S.save.money < p) return mt("Para yetmiyor (" + V18TL(p) + ")", "bad");
-      (xn(-p, "Filoya scooter"), (z.b = (z.b * z.n + 1) / (z.n + 1)), (z.c = (z.c * z.n + 1) / (z.n + 1)), z.n++, S3(Math.round(15 + p / 40)));
+      (xn(-p, "Filoya scooter"), (z.b = (z.b * z.n + 1) / (z.n + 1)), (z.c = (z.c * z.n + 1) / (z.n + 1)), z.n++, S3(Math.round(15 + p / ECON.xp.yatirimBolen)));
     } else {
       if (!z.n) return;
       (z.n--, xn(Math.round((V18FSP() - 10) * 0.5), "Scooter satıldı"));
@@ -25471,8 +25478,8 @@ void main() {
   function V18FSTN(zi) {
     let z = V18S().fl.z[V18Z[zi][0]];
     if (!z || z.st) return;
-    if (S.save.money < 1200) return mt("Para yetmiyor (1.200₺)", "bad");
-    (xn(-1200, "Şarj istasyonu"), (z.st = 1), S3(45), mt("⚡ Şarj istasyonu kuruldu", "good"), Ln());
+    if (S.save.money < ECON.filo.istasyon) return mt("Para yetmiyor (" + V18TL(ECON.filo.istasyon) + ")", "bad");
+    (xn(-ECON.filo.istasyon, "Şarj istasyonu"), (z.st = 1), S3(45), mt("⚡ Şarj istasyonu kuruldu", "good"), Ln());
   }
   function V18FREP(zi) {
     let z = V18S().fl.z[V18Z[zi][0]];
@@ -25487,7 +25494,7 @@ void main() {
       d = V18FST[k];
     if (f.staff[k]) return ((f.staff[k] = 0), mt(d[0] + " işten ayrıldı", "info"), Ln());
     if (S.save.money < d[2]) return mt("Para yetmiyor (" + V18TL(d[2]) + ")", "bad");
-    (xn(-d[2], d[0] + " işe alındı"), (f.staff[k] = 1), S3(Math.round(d[2] / 40)), mt(d[0] + " işe başladı · günlük maaş " + d[3] + "₺", "good"), Ln());
+    (xn(-d[2], d[0] + " işe alındı"), (f.staff[k] = 1), S3(Math.round(d[2] / ECON.xp.yatirimBolen)), mt(d[0] + " işe başladı · günlük maaş " + d[3] + "₺", "good"), Ln());
   }
   // gün sonu: maaşlar ve özet
   function V18FDAY() {
@@ -25754,7 +25761,7 @@ void main() {
       to,
       item,
       frag,
-      pay: Math.round((45 + l * 0.16 * w + frag * 10) * (pm || 1)),
+      pay: Math.round((ECON.is.kuryeTaban + l * ECON.is.kuryeMetre * w + frag * 10) * (pm || 1)),
       mins: Math.round(((l / 4.3 + 70) * Lr) / 60),
       dist: l,
       who: Ai(_4),
@@ -25940,6 +25947,8 @@ void main() {
       ],
     ],
   };
+  for (let k in ECON.garaj.model) V18M[k] && ((V18M[k][2] = ECON.garaj.model[k][0]), (V18M[k][3] = ECON.garaj.model[k][1]));
+  for (let g in V18CS) for (let it of V18CS[g][1]) it[1] > 0 && (it[1] = Math.max(10, Math.round((it[1] * ECON.garaj.kozmetikCarpan) / 10) * 10));
   // arı ödülleriyle açılanlar: [arı sayısı, grup, sıra]
   var V18BEEU = [
     [10, "bell", 4],
@@ -26960,7 +26969,7 @@ void main() {
           { t: `+1<br><small>${V18TL(V18FSP())}</small>`, cls: z.n >= V18FMAX || e.money < V18FSP() ? "dis" : "", fn: () => (V18FADD(i, 1), V18RR(n)) },
           { t: "−1", cls: "gray", fn: () => (V18FADD(i, -1), V18RR(n)) },
         ];
-      (z.st || B.push({ t: "⚡<br><small>1.200₺</small>", cls: e.money < 1200 ? "dis" : "", fn: () => (V18FSTN(i), V18RR(n)) }),
+      (z.st || B.push({ t: "⚡<br><small>" + V18TL(ECON.filo.istasyon) + "</small>", cls: e.money < ECON.filo.istasyon ? "dis" : "", fn: () => (V18FSTN(i), V18RR(n)) }),
         !f.staff.tekn && rp > 20 && B.push({ t: `🔧<br><small>${V18TL(rp)}</small>`, fn: () => (V18FREP(i), V18RR(n)) }));
       n.appendChild(
         Gn(
@@ -27116,7 +27125,7 @@ void main() {
       let b = V18BI[id],
         st = v.biz[id];
       if (!b) continue;
-      let avg = V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * 0.6 * [0.85, 1, 1.25][st.pr] * V18DM();
+      let avg = V18BC[b.cat][3] * b.pm * V18LVM[st.lv - 1] * 0.6 * [0.85, 1, 1.25][st.pr];
       if (st.mgr) inc += avg * gh * 0.5 * 0.88;
       else {
         let add = Math.min(V18BCAP(b, st) - st.cash, avg * gh * 0.5);
@@ -27498,7 +27507,7 @@ void main() {
     for (n > 0 && FLOAT("+" + Math.round(n) + " XP", "#ffd36a"), e.xp += n; e.xp >= Ur(e.lvl);)
       ((e.xp -= Ur(e.lvl)), e.lvl++, Ot() && Ot().big("SEVİYE " + e.lvl, V18LV(e.lvl), "lvl"), S.audio && S.audio.level(), CONFETTI(90));
   }
-  var Ur = (n) => Math.round(60 + 28 * Math.pow(n - 1, 1.25));
+  var Ur = (n) => Math.round(ECON.xp.a + ECON.xp.b * Math.pow(n - 1, ECON.xp.e));
   function T3(n) {
     return (
       {
@@ -27814,7 +27823,7 @@ void main() {
       while (Math.hypot(r.x - a.x, r.z - a.z) < 150 && ++o < 30);
       let c = n === "vip" ? ["Profes\xF6r\xFCn maketi", 3.5] : Ai(m7),
         l = C1(a, r),
-        u = Math.round((n === "vip" ? 160 : 45) + l * (n === "vip" ? 0.26 : 0.16) * e + c[1] * 10),
+        u = Math.round((n === "vip" ? ECON.is.vipTaban : ECON.is.kuryeTaban) + l * (n === "vip" ? ECON.is.vipMetre : ECON.is.kuryeMetre) * e + c[1] * 10),
         h = Math.round(((l / 4.3 + 70) * Lr) / 60);
       return {
         id: R1++,
@@ -27847,7 +27856,7 @@ void main() {
         to: { ...a },
         item: "Ders notu",
         frag: 0,
-        pay: Math.round((40 + o * 0.14 * e) * c),
+        pay: Math.round((ECON.is.notTaban + o * ECON.is.notMetre * e) * c),
         mins: Math.round(((o / 5.2 + 45) * Lr) / 60),
         dist: o,
         who: Ai(_4),
@@ -27876,7 +27885,7 @@ void main() {
         to: { x: o[0], z: o[1], name: o[2] },
         item: null,
         frag: 0,
-        pay: Math.round((60 + l * 0.11) * e),
+        pay: Math.round((ECON.is.sarjTaban + l * ECON.is.sarjMetre) * e),
         mins: Math.round(((l / 3 + 120) * Lr) / 60),
         dist: l,
         who: "\u0130N\u0130N Operasyon",
@@ -27900,7 +27909,7 @@ void main() {
         to: { x: o[1], z: o[2], name: (an.D.pois[o[0]] || { name: o[0] }).name + " istasyonu" },
         item: null,
         frag: 0,
-        pay: Math.round((50 + c * 0.1) * e),
+        pay: Math.round((ECON.is.dengeTaban + c * ECON.is.dengeMetre) * e),
         mins: Math.round(((c / 4 + 90) * Lr) / 60),
         dist: c,
         who: "\u0130N\u0130N Operasyon",
@@ -27960,14 +27969,14 @@ void main() {
     }
     t
       ? (OPTX.pen && ((s *= 0.7), a.push("Ge\xE7 kald\u0131n (%70 \xFCcret)")), ts(-2, "Ge\xE7 teslimat"), (e.streak = 0))
-      : (i < 0.5 && ((s *= 1.2), a.push("H\u0131zl\u0131 teslim bonusu %20"), Or("fast")),
+      : (i < 0.5 && ((s *= ECON.is.hizliBonus), a.push("H\u0131zl\u0131 teslim bonusu %" + Math.round((ECON.is.hizliBonus - 1) * 100)), Or("fast")),
         (e.streak = (e.streak || 0) + 1),
         (e.bestStreak = Math.max(e.bestStreak || 0, e.streak)),
         e.streak > 1 && ((s *= 1 + Math.min(1, (e.streak - 1) * 0.1)), a.push("\u{1F525} Seri x" + e.streak + " +%" + Math.round(Math.min(1, (e.streak - 1) * 0.1) * 100))));
     js() && (S.flags.nightJob = !0);
     let r = 0;
     (!t && n.cond > 90 && n.type === "kurye" && Math.random() < 0.6 && (r = 5 + Math.round(Math.random() * 20)),
-      S.save.items.helmet && (s *= 1.1),
+      S.save.items.helmet && (s *= ECON.is.kask),
       (s = V18PAY(n, s, a)),
       (s = Math.round(s)),
       n.type === "vip" && n.cond < 60 && ((s = 0), (a = ["Maket par\xE7aland\u0131, \xF6deme yok!"]), ts(-5, "VIP hasar")),
@@ -29683,7 +29692,7 @@ html,body{font-stretch:100%}
           "\u26D1\uFE0F",
           "Kask",
           "G\xFCvenli s\xFCr\xFCc\xFC primi: t\xFCm i\u015F \xFCcretleri +%10.",
-          220,
+          ECON.magaza.kask,
           i.helmet,
           () => (i.helmet = !0),
         ),
@@ -29691,16 +29700,16 @@ html,body{font-stretch:100%}
           "\u{1F4F2}",
           "Telefon tutaca\u011F\u0131",
           "S\xFCrerken mini harita daha geni\u015F alan\u0131 g\xF6sterir.",
-          180,
+          ECON.magaza.tutacak,
           i.holder,
           () => (i.holder = !0),
         ),
-        s("\u{1F9E4}", "Eldiven", "Hata yap\u0131nca daha az yava\u015Flars\u0131n.", 120, i.gloves, () => (i.gloves = !0)),
+        s("\u{1F9E4}", "Eldiven", "Hata yap\u0131nca daha az yava\u015Flars\u0131n.", ECON.magaza.eldiven, i.gloves, () => (i.gloves = !0)),
         s(
           "\u{1F392}",
           "Termal kurye \xE7antas\u0131",
           "Paketler sars\u0131nt\u0131dan %50 daha az etkilenir.",
-          300,
+          ECON.magaza.canta,
           i.bag,
           () => (i.bag = !0),
           2,
@@ -29731,23 +29740,23 @@ html,body{font-stretch:100%}
         let a = e.upg,
           r = (o, c, l, u, h, f) => {
             let p = a[o],
-              y = Math.round(h * Math.pow(1.7, p));
+              y = Math.round((h * Math.pow(ECON.magaza.yukseltmeArtis, p)) / 10) * 10;
             p >= f
               ? s(c, l + " (MAX)", u, 0, !0)
               : s(c, `${l} Sv ${p} \u2192 ${p + 1}`, u, y, !1, () => {
                   a[o]++;
                 });
           };
-        (r("motor", "\u2699\uFE0F", "Motor", "Yoku\u015F \xE7\u0131k\u0131\u015F g\xFCc\xFC +90W", 350, 4),
-          r("batt", "\u{1F50B}", "Batarya", "Menzil +%50", 300, 4),
-          r("fren", "\u{1F6D1}", "Fren", "Daha k\u0131sa duru\u015F", 200, 3),
-          r("lastik", "\u{1F6DE}", "Lastik", "Islak/\xE7imde tutu\u015F", 250, 3),
-          r("susp", "\u{1FA80}", "S\xFCspansiyon", "Kasis/kald\u0131r\u0131m/arnavut tolerans\u0131", 400, 3),
+        (r("motor", "\u2699\uFE0F", "Motor", "Yoku\u015F \xE7\u0131k\u0131\u015F g\xFCc\xFC +90W", ECON.magaza.yukseltme.motor[0], ECON.magaza.yukseltme.motor[1]),
+          r("batt", "\u{1F50B}", "Batarya", "Menzil +%50", ECON.magaza.yukseltme.batt[0], ECON.magaza.yukseltme.batt[1]),
+          r("fren", "\u{1F6D1}", "Fren", "Daha k\u0131sa duru\u015F", ECON.magaza.yukseltme.fren[0], ECON.magaza.yukseltme.fren[1]),
+          r("lastik", "\u{1F6DE}", "Lastik", "Islak/\xE7imde tutu\u015F", ECON.magaza.yukseltme.lastik[0], ECON.magaza.yukseltme.lastik[1]),
+          r("susp", "\u{1FA80}", "S\xFCspansiyon", "Kasis/kald\u0131r\u0131m/arnavut tolerans\u0131", ECON.magaza.yukseltme.susp[0], ECON.magaza.yukseltme.susp[1]),
           s(
             "\u{1F480}",
             "H\u0131z \xE7ipi",
             "120 km/s! (Kamp\xFCs s\u0131n\u0131r\u0131 50, g\xFCvenlik yakalarsa ceza)",
-            900,
+            ECON.magaza.cip,
             a.chip,
             () => (a.chip = !0),
             10,
