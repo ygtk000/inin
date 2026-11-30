@@ -105,22 +105,44 @@ export async function donemKapat(sql, donemId, simdi) {
  *  - kozmetikler: durum.v18.gar.own[grup][sıra]=1, grup "model" HARİÇ (modeller sıfırlanır)
  *  - rozetler: durum.ach
  */
+const KOZ_GRUPLARI = new Set(["col", "hood", "pants", "hel", "hair", "light", "trail", "bell"]);
+const SIRA_DESENI = /^\d{1,3}$/;
+const ROZET_DESENI = /^[a-z0-9_]{1,40}$/i;
+const YASAK = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"]);
+
 export function kalicilariBirlestir(sql, oyuncuId, durum) {
   const o = sql.exec("SELECT kozmetikler, rozetler FROM oyuncu WHERE id = ?", oyuncuId).toArray()[0];
   if (!o) return;
-  const oku = (s) => { try { const v = JSON.parse(s); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+  // Boş prototipli kopyalar: istemci anahtarları Object.prototype'a ulaşamaz.
+  const oku = (s) => {
+    const r = Object.create(null);
+    try {
+      const v = JSON.parse(s);
+      if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (!YASAK.has(k)) r[k] = x;
+    } catch { /* bozuk */ }
+    return r;
+  };
   const koz = oku(o.kozmetikler);
   const roz = oku(o.rozetler);
+  for (const g of Object.keys(koz)) {
+    const t = Object.create(null);
+    if (koz[g] && typeof koz[g] === "object") for (const [i, v] of Object.entries(koz[g])) if (v && SIRA_DESENI.test(i)) t[i] = 1;
+    koz[g] = t;
+  }
   const own = durum && durum.v18 && durum.v18.gar && durum.v18.gar.own;
   if (own && typeof own === "object") {
-    for (const [grup, sira] of Object.entries(own)) {
-      if (grup === "model" || !sira || typeof sira !== "object") continue;
-      const hedef = koz[grup] || (koz[grup] = {});
-      for (const [i, v] of Object.entries(sira)) if (v) hedef[i] = 1;
+    for (const grup of Object.keys(own)) {
+      if (!KOZ_GRUPLARI.has(grup)) continue;
+      const sira = own[grup];
+      if (!sira || typeof sira !== "object") continue;
+      const hedef = koz[grup] || (koz[grup] = Object.create(null));
+      for (const [i, v] of Object.entries(sira)) if (v && SIRA_DESENI.test(i)) hedef[i] = 1;
     }
   }
   const ach = durum && durum.ach;
-  if (ach && typeof ach === "object") for (const [k, v] of Object.entries(ach)) if (!(k in roz)) roz[k] = v;
+  if (ach && typeof ach === "object") {
+    for (const [k, v] of Object.entries(ach)) if (ROZET_DESENI.test(k) && !YASAK.has(k) && !(k in roz)) roz[k] = v;
+  }
   sql.exec("UPDATE oyuncu SET kozmetikler = ?, rozetler = ? WHERE id = ?", JSON.stringify(koz), JSON.stringify(roz), oyuncuId);
 }
 
@@ -134,7 +156,8 @@ export function profilKaydet(sql, donemId, oyuncuId, durum, simdi) {
 
 export function profilOku(sql, donemId, oyuncuId) {
   const r = sql.exec("SELECT durum FROM profil WHERE donem_id = ? AND oyuncu_id = ?", donemId, oyuncuId).toArray()[0];
-  return r ? JSON.parse(r.durum) : null;
+  if (!r) return null;
+  try { return JSON.parse(r.durum); } catch { return null; }
 }
 
 /** `teslim` mesajı eski bir dönem kimliğiyle gelirse true (Görev 6 genişletir). */

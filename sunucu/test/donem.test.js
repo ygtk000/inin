@@ -75,6 +75,25 @@ async function giris(ad) {
   return ws;
 }
 
+describe("prototip kirliliği", () => {
+  it("__proto__/constructor anahtarları Object.prototype'a ve depoya ulaşmaz", async () => {
+    await runInDurableObject(stub(), async (_i, state) => {
+      const sql = state.storage.sql;
+      const a = ekle(sql, "kirliA");
+      const durum = JSON.parse('{"ach":{"__proto__":{"x":1},"constructor":1,"toString":1,"iyi_1":1},"v18":{"gar":{"own":{"__proto__":{"0":1},"constructor":{"0":1},"prototype":{"0":1},"toString":{"0":1},"col":{"1":1,"__proto__":1,"abc":1}}}}}');
+      kalicilariBirlestir(sql, a, durum);
+      kalicilariBirlestir(sql, a, durum);
+      expect({}.x).toBeUndefined();
+      expect(Object.prototype[0]).toBeUndefined();
+      expect(Object.prototype.constructor).toBe(Object);
+      expect(Object[0]).toBeUndefined();
+      const o = sql.exec("SELECT kozmetikler, rozetler FROM oyuncu WHERE id = ?", a).toArray()[0];
+      expect(JSON.parse(o.kozmetikler)).toEqual({ col: { 1: 1 } });
+      expect(JSON.parse(o.rozetler)).toEqual({ iyi_1: 1 });
+    });
+  });
+});
+
 describe("bağlıyken", () => {
   it("eski dönem kimliğiyle teslim reddedilir", async () => {
     const ws = await giris("eskiteslim");
