@@ -25,7 +25,7 @@ iş kapan rakipler oyunun ürettiği sahte karakterler.
 10. **Genel sohbet, arkadaşlar, özel mesaj, engelleme.**
 
 ## Hedef olmayanlar
-- Oyuncuların birbirine çarpması/itmesi (diğerleri hayalet), oyuncular arası para transferi ve ticaret.
+- Oyuncular arası para transferi ve ticaret; yürüyen oyuncuların birbirine çarpması.
 - Tek sahipli filo bölgeleri: filo herkese açık, aynı bölgede birden çok kişinin filosu olabilir.
 - Sesli sohbet, dosya gönderme, grup sohbeti (genel sohbet dışında). Herkese açık kayıt, büyük ölçek.
 - Tek kişilik kaydın buluta taşınması.
@@ -90,8 +90,11 @@ kendi bilgisayar + tünel (bilgisayar açık kalmalı) elendi.
 - Ana menüye **"Online oyna"** tuşu eklenir. Tek kişilik ("Başla") bugünkü gibi yerel kayıtla açılır.
 - Online modda oyun yerel kaydı **okumaz ve yazmaz**; profil sunucudan gelir. Dünya (harita, fizik, işler, yarış
   rotaları, işletme konumları) aynı.
-- Online modda sunucuya bağlantı koparsa oyun duraklar ve "Yeniden bağlanıyor…" gösterir; online ilerleme çevrimdışı
-  sürdürülmez (aksi halde sunucu ile çakışır). 60 sn içinde bağlanamazsa ana menüye döner.
+- **Bağlantı koparsa:** işletmeler ve filo sunucuda **kazanmaya devam eder** (sahibi çevrimdışıyken, oyunu kapatmışken
+  bile). Yalnızca oyuncunun kendi eylemleri (iş teslimi, satın alma, kasa toplama) sunucu onayı gerektirdiği için askıya
+  alınır: oyuncu sürmeye devam edebilir, ekranda "Yeniden bağlanıyor…" şeridi görünür; bu sırada tamamlanan teslimat
+  sıraya alınır ve bağlantı gelince gönderilir (en fazla 5 dk geriye). 5 dk içinde bağlanamazsa ana menüye döner ve
+  sıradaki teslimatlar düşer.
 
 ## Hesaplar ve oturum
 - Kayıt: kullanıcı adı (3–16, harf/rakam/_), şifre (≥ 8), **davet kodu** (Worker gizli değişkeni `DAVET_KODU`).
@@ -142,10 +145,10 @@ kendi bilgisayar + tünel (bilgisayar açık kalmalı) elendi.
 - Tedarik işleri yalnızca sahibine çıkar.
 
 ## Dengeleyici (kartopu freni)
-Önerilen iki parçalı sistem; değerler simülasyonla ayarlanır ve `ekonomi.json`'da durur:
+Onaylanan iki parçalı sistem; büyüme vergisi oranı sabit (%9), diğer değerler simülasyonla ayarlanır ve `ekonomi.json`'da durur:
 1. **Büyüme vergisi (artan fiyat):** sahip olduğun her işletme, yeni alacağın işletmelerin ve yükseltmelerin fiyatını
-   artırır: `fiyat × (1 + k × sahip_olunan_işletme)` (başlangıç önerisi k = 0,06; 10 işletmede +%60, 20'de +%120).
-   Arayüzde açıkça yazılır: "Sahip olduğun 12 işletme yeni alımları %72 pahalılaştırıyor".
+   artırır: `fiyat × (1 + 0,09 × sahip_olunan_işletme)` (**k = 0,09**, kullanıcı kararı; 10 işletmede +%90, 20'de +%180).
+   Arayüzde açıkça yazılır: "Sahip olduğun 12 işletme yeni alımları %108 pahalılaştırıyor".
 2. **Yetişme primi:** dönemin net değer sıralamasında ortanca oyuncunun gerisinde olan oyuncuların teslimat ücreti
    artar: `1 + min(0,5, (ortanca − sen) / ortanca × 0,5)` (en fazla +%50). Dönemin ortasında katılan da bundan yararlanır.
    Tek başına oynayan için ortanca kendisidir, prim yoktur — "10 saat" hedefi bu durumda ölçülür.
@@ -173,6 +176,16 @@ küçük olsun (simülasyonla gösterilir: 5 ve 10 oyunculu, farklı oynama sür
 - < 150 m tam model (en fazla 14; Ultra akıcı modda 6), ötesi yalnızca harita noktası. İsim etiketi 60 m'ye kadar.
 - Haritada arkadaşlar mavi, diğerleri beyaz nokta.
 - Bağlantı kopması: 1, 2, 4 … 30 sn arayla yeniden deneme; kota hatasında o gün denemez, "Online bugün kapalı".
+
+## Oyuncular arası çarpışma
+- İki gerçek oyuncu **ikisi de scooter üstündeyken** çarpışırsa ve **yaklaşma hızı ≥ 20 km/s** ise (`ekonomi.json` →
+  `online.carpismaEsik`), **ikisi de düşer**. Bu, oyuncunun yavaşlatma/arazi/ceza ayarlarından bağımsızdır
+  ("Hiçbir şey yavaşlatmasın" açık olsa bile). Eşiğin altında birbirlerinin içinden geçerler. Yürüyen oyuncular hayalet.
+- **Algılama:** her istemci kendi scooter'ı ile yakındaki uzak oyuncuların ara değerlenmiş konumlarını karşılaştırır
+  (mesafe < 0,9 m). Çarpışmayı gören istemci `{t:"carpisma", kim, hiz}` yollar. Sunucu kendi son bildiği konumlara bakar
+  (ağ gecikmesi için mesafe < 4 m ve son 300 ms içinde) ve yaklaşma hızını hesaplar; eşik geçiliyorsa **iki oyuncuya da**
+  `{t:"dus", yon}` yollar. Aynı ikili için 3 sn içinde ikinci çarpışma sayılmaz.
+- Düşüş mevcut düşme akışını (`fallen` modu, yönü çarpışma yönüne göre) kullanır. Yeni rozet: "Kafa kafaya".
 
 ## Sıralama tabloları
 - Dönem tabloları (sunucu verisinden, hile yüzeyi yok): net değer, işletme sayısı, teslimat sayısı, dönem kazancı,
@@ -232,7 +245,7 @@ Konumlar ve iş havuzu bellekte. Profil, değiştiğinde (en sık dakikada bir t
 ## Sıra (her aşama ayrı yayınlanır ve tek başına işe yarar)
 1. **Sunucu iskeleti + hesaplar + online mod + sunucu otoritesinde ekonomi + dönemler/sıfırlama + tek sahipli
    işletmeler + dengeleyici + online ekonomi ayarı** (online'ın çekirdeği; bu olmadan diğerleri anlamsız).
-2. **Canlı harita + canlı oyuncular.**
+2. **Canlı harita + canlı oyuncular + oyuncular arası çarpışma.**
 3. **Sıralama tabloları + şampiyonlar + ortak iş havuzu.**
 4. **Sohbet, arkadaşlar, özel mesaj, engelleme.**
 5. **Planlı yarış etkinlikleri.**
@@ -248,7 +261,7 @@ Konumlar ve iş havuzu bellekte. Profil, değiştiğinde (en sık dakikada bir t
 ## Test
 - Sunucu: yerel çalıştırıcı (`wrangler dev` / Miniflare) üzerinde testler: kayıt/giriş, tek oturum, eylem kuralları
   (bakiye, seviye, tek sahiplik — iki istemci aynı işletmeye aynı anda), büyüme vergisi, yetişme primi, tembel gelir
-  hesabı, dönem sıfırlaması (saat ileri alınarak), kalıcı kozmetiklerin sıfırlanmaması, iş kapma yarışı, sohbet hız
+  hesabı, çarpışma (eşik altı/üstü, iki taraf düşer), dönem sıfırlaması (saat ileri alınarak), kalıcı kozmetiklerin sıfırlanmaması, iş kapma yarışı, sohbet hız
   sınırı, engelleme, yarış akışı, kota hatası.
 - İstemci: Playwright ile iki tarayıcı aynı yerel sunucuda: hareket, işletme alma (biri alınca diğerinde "Sahibi"),
   iş kapma, sohbet, sıfırlama ekranı.
@@ -262,11 +275,11 @@ Konumlar ve iş havuzu bellekte. Profil, değiştiğinde (en sık dakikada bir t
 
 ## Kararlarım (kullanıcı onayı beklemeden verdiğim, değiştirilebilir)
 - Oyun saati/hava eşitlenmez; işletme geliri için herkese ortak "kampüs saati" (gerçek zaman × 9).
-- Online modda bağlantı kopunca oyun duraklar; çevrimdışı online ilerleme yok.
+- Online'da bağlantı kopunca 5 dk'ya kadar sürmeye devam edilir, teslimatlar sıraya alınır; işletme/filo geliri hep işler.
 - Davet kodlu kayıt; e-posta yok.
 - Ortak havuzda yalnızca kurye/not/VIP; şarj/dengele kişisel.
-- Diğer oyuncular hayalet; engellenen kişi haritada görünür.
+- Scooter'lar arası çarpışma eşiği 20 km/s yaklaşma hızı; yürüyenler hayalet; engellenen kişi haritada görünür ve çarpışabilir.
 - Yarış programı: her gün 21:30, hafta sonu ayrıca 15:00 TSİ.
 - Küfür filtresi yok.
-- Dengeleyici: büyüme vergisi (k = 0,06) + yetişme primi (en fazla +%50); kesin değerler simülasyonla.
+- Dengeleyici: büyüme vergisi %9 (kullanıcı kararı) + yetişme primi (en fazla +%50).
 - Kozmetik ve rozetler kalıcı; net değer = para + işletme/filo alış değerinin %50'si.
