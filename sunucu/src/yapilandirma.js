@@ -20,6 +20,7 @@ const yapilandirma = {
   "yetismeTavan": 0.5,
   "kampusSaatHizi": 9,
   "kampusBaslangicSaati": 8,
+  "cevrimdisiTavanSaat": 8,
   "teslimat": {
     "rotaOrani": 2.2,
     "minHiz": 40,
@@ -81,71 +82,71 @@ const yapilandirma = {
     "pass": 260
   },
   "xp": {
-    "a": 78,
-    "b": 36.4,
+    "a": 86,
+    "b": 40.0,
     "e": 1.25,
-    "yatirimBolen": 173
+    "yatirimBolen": 16
   },
   "isletme": {
     "kat": {
       "otomat": [
-        200,
-        45.6,
+        70,
+        3.3,
         2
       ],
       "kucuk": [
-        500,
-        128.4,
+        150,
+        9.2,
         3
       ],
       "kafe": [
-        800,
-        189.0,
+        250,
+        13.5,
         4
       ],
       "berber": [
-        600,
-        133.8,
+        200,
+        9.6,
         4
       ],
       "kirtasiye": [
-        700,
-        153.6,
+        250,
+        11.0,
         5
       ],
       "kafeterya": [
-        950,
-        225.0,
+        300,
+        16.1,
         5
       ],
       "restoran": [
-        1200,
-        286.8,
+        400,
+        20.6,
         6
       ],
       "zincir": [
-        1550,
-        368.4,
+        500,
+        26.4,
         7
       ],
       "cowork": [
-        850,
-        174.0,
+        300,
+        12.5,
         8
       ],
       "magaza": [
-        1400,
-        266.4,
+        450,
+        19.1,
         8
       ],
       "yikama": [
-        1100,
-        235.2,
+        350,
+        16.9,
         8
       ],
       "market": [
-        2550,
-        532.2,
+        850,
+        38.1,
         10
       ]
     },
@@ -157,10 +158,10 @@ const yapilandirma = {
       1.52
     ],
     "yukseltme": [
-      6.5,
-      14.0,
-      27.5,
-      50.0
+      1.95,
+      4.2,
+      8.25,
+      15.0
     ],
     "mudur": 0.5,
     "kasaSaat": 5,
@@ -272,30 +273,30 @@ const yapilandirma = {
     }
   },
   "filo": {
-    "lisans": 600,
+    "lisans": 500,
     "seviye": 9,
     "izin": {
-      "m": 600,
-      "f": 300,
-      "d": 400,
-      "t": 500
+      "m": 450,
+      "f": 250,
+      "d": 300,
+      "t": 400
     },
-    "scooterTaban": 250,
-    "scooterArtis": 4,
+    "scooterTaban": 200,
+    "scooterArtis": 3,
     "bolgeMax": 8,
-    "istasyon": 500,
-    "gelirTaban": 43.74,
+    "istasyon": 400,
+    "gelirTaban": 9.37,
     "personel": {
       "sarj": [
-        250,
+        200,
         20
       ],
       "deng": [
-        400,
-        40
+        300,
+        30
       ],
       "tekn": [
-        300,
+        250,
         20
       ]
     },

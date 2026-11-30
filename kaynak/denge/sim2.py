@@ -812,6 +812,17 @@ def run_online(arch='hizli', takvim=((0, 3.33), (1, 3.33), (2, 3.34)), oyuncu_sa
         a, b = P[0].oturum[-1]
         P[0].oturum[-1] = (a, donem_dk)
         P[0].son_plan = b
+    # çevrimdışı gelir tavanı (online.cevrimdisiTavanSaat): oturumda ve her oturum bitiminden sonra en fazla bu kadar
+    # gerçek saat gelir işler (işletme, kasa, filo, batarya ve maaşlar); sonra yeniden bağlanana kadar her şey durur.
+    tavan = c.get('cevrimdisiTavanSaat')
+    for p in P:
+        if tavan is None:
+            p.gelir_acik = bytearray(b'\x01') * donem_dk
+        else:
+            p.gelir_acik = bytearray(donem_dk)
+            for a, b in p.oturum:
+                for t in range(max(0, a), min(donem_dk, b + int(round(tavan * 60)))):
+                    p.gelir_acik[t] = 1
     sahip = {}
     rnd = random.Random(seed)
     gece = int(round((24 - T['bas']) % 24 * 60 / c['kampusSaatHizi']))   # kampüs 00:00'ın gün içi dakikası
@@ -822,9 +833,10 @@ def run_online(arch='hizli', takvim=((0, 3.33), (1, 3.33), (2, 3.34)), oyuncu_sa
         sira = P[:]
         rnd.shuffle(sira)
         for p in sira:
-            p.pasif(t)
-            if t % T['gun_dk'] == gece and t > 0:
-                p.maas()
+            if p.gelir_acik[t]:
+                p.pasif(t)
+                if t % T['gun_dk'] == gece and t > 0:
+                    p.maas()
             if p.aktif_mi(t):
                 if p.uzat and 'BITTI' in p.ev:
                     continue
@@ -874,23 +886,27 @@ def rapor_online(c=None):
     pr = out.append
     pr('İNİN online ekonomi simülasyonu (sim2.py --online)')
     pr('Aktif oyun saati cinsinden. Vergisiz, primsiz, tek başına (rakipsiz). Hedefler 20 tohumun ORTANCASI için (karar R7):')
-    pr('hızlı BITTI 9,5–10,5; normal/gerçekçi 8,5–11,5; hızlı Rektör (Sv 34) 8,5–9,5. Takvim bitince bitmediyse son oturum uzar.')
+    pr('hızlı BITTI 9,5–10,5; normal/gerçekçi 8,5–11,5; hızlı Rektör (Sv 34) 8,5–9,5; hızlının teslimat payı %30–40 (R8).')
+    pr(f"Çevrimdışı gelir tavanı: oturum bitiminden sonra {c.get('cevrimdisiTavanSaat')} gerçek saat. Takvim bitince bitmediyse son oturum uzar.")
     pr('')
     for ad, tk in (('3 gün × 3,33 sa', ONLINE_TAKVIM), ('4 gün × 2,5 sa', ONLINE_TAKVIM4)):
         pr(f'## Takvim: {ad}  {tk} — 20 tohum (1337..1356), p5 / p50 / p95')
         for a in ARCH:
-            bs, rk, ev, pay = [], [], {}, None
+            bs, rk, ev, pay, js = [], [], {}, None, []
             for s in range(1337, 1357):
                 r = run_online(a, tk, c=c, seed=s)
                 bs.append(r['BITTI'] if r['BITTI'] is not None else 99)
                 rk.append(r['ev'].get('sv34_rektor', 99))
                 for k, v in r['ev'].items():
                     ev.setdefault(k, []).append(v)
+                js.append(r['pay']['job'])
                 if s == 1337:
                     pay = r['pay']
+            js.sort()
             bs.sort()
             rk.sort()
-            pr(f"{a:9s} BITTI {bs[1]:5.2f} / {_ortanca(bs):5.2f} / {bs[18]:5.2f}   Rektör {rk[1]:5.2f} / {_ortanca(rk):5.2f} / {rk[18]:5.2f}")
+            pr(f"{a:9s} BITTI {bs[1]:5.2f} / {_ortanca(bs):5.2f} / {bs[18]:5.2f}   Rektör {rk[1]:5.2f} / {_ortanca(rk):5.2f} / {rk[18]:5.2f}"
+               f"   teslimat payı % {js[1]:.0f} / {_ortanca(js):.0f} / {js[18]:.0f}")
             pr('          ortanca kilometre taşları: ' + ' '.join(f'{k}={_ortanca(v):.2f}' for k, v in ev.items())
                + f'  | gelir payı % (tohum 1337) {pay}')
         pr('')

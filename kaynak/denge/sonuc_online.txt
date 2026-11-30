@@ -1,56 +1,57 @@
 İNİN online ekonomi simülasyonu (sim2.py --online)
 Aktif oyun saati cinsinden. Vergisiz, primsiz, tek başına (rakipsiz). Hedefler 20 tohumun ORTANCASI için (karar R7):
-hızlı BITTI 9,5–10,5; normal/gerçekçi 8,5–11,5; hızlı Rektör (Sv 34) 8,5–9,5. Takvim bitince bitmediyse son oturum uzar.
+hızlı BITTI 9,5–10,5; normal/gerçekçi 8,5–11,5; hızlı Rektör (Sv 34) 8,5–9,5; hızlının teslimat payı %30–40 (R8).
+Çevrimdışı gelir tavanı: oturum bitiminden sonra 8 gerçek saat. Takvim bitince bitmediyse son oturum uzar.
 
 ## Takvim: 3 gün × 3,33 sa  [(0, 3.33), (1, 3.33), (2, 3.34)] — 20 tohum (1337..1356), p5 / p50 / p95
-hizli     BITTI  9.67 /  9.82 / 10.02   Rektör  8.15 /  8.75 /  9.38
-          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.72 filo_lisansi=1.02 tum_isletmeler=1.35 tum_filo=2.71 sv34_rektor=8.75 tum_isletmeler_max=9.82  | gelir payı % (tohum 1337) {'job': 3, 'biz': 66, 'fleet': 31, 'side': 0}
-normal    BITTI  9.98 / 10.24 / 10.55   Rektör  8.67 /  9.34 / 10.08
-          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.87 filo_lisansi=1.10 tum_isletmeler=1.60 tum_filo=2.94 sv34_rektor=9.34 tum_isletmeler_max=10.24  | gelir payı % (tohum 1337) {'job': 3, 'biz': 66, 'fleet': 31, 'side': 0}
-gercekci  BITTI  9.80 / 10.01 / 10.53   Rektör  7.90 /  8.35 /  9.35
-          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.80 filo_lisansi=1.06 tum_isletmeler=1.47 tum_filo=2.83 sv34_rektor=8.35 tum_isletmeler_max=10.01  | gelir payı % (tohum 1337) {'job': 3, 'biz': 65, 'fleet': 31, 'side': 0}
+hizli     BITTI  9.32 /  9.75 / 10.25   Rektör  8.53 /  9.16 /  9.65   teslimat payı % 31 / 31 / 32
+          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.52 filo_lisansi=0.66 tum_isletmeler=1.17 tum_filo=2.76 sv34_rektor=9.16 tum_isletmeler_max=9.75  | gelir payı % (tohum 1337) {'job': 31, 'biz': 29, 'fleet': 39, 'side': 1}
+normal    BITTI 10.57 / 11.16 / 12.27   Rektör  9.63 / 10.09 / 10.90   teslimat payı % 30 / 30 / 31
+          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.66 filo_lisansi=0.85 tum_isletmeler=1.46 tum_filo=3.20 sv34_rektor=10.09 tum_isletmeler_max=11.16  | gelir payı % (tohum 1337) {'job': 31, 'biz': 29, 'fleet': 38, 'side': 1}
+gercekci  BITTI  9.68 / 10.44 / 11.58   Rektör  8.73 /  9.38 / 10.23   teslimat payı % 30 / 31 / 32
+          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.61 filo_lisansi=0.79 tum_isletmeler=1.33 tum_filo=3.01 sv34_rektor=9.38 tum_isletmeler_max=10.44  | gelir payı % (tohum 1337) {'job': 31, 'biz': 29, 'fleet': 39, 'side': 1}
 
 ## Takvim: 4 gün × 2,5 sa  [(0, 2.5), (1, 2.5), (2, 2.5), (3, 2.5)] — 20 tohum (1337..1356), p5 / p50 / p95
-hizli     BITTI  7.52 /  8.03 /  8.42   Rektör  7.52 /  8.03 /  8.42
-          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.72 filo_lisansi=1.02 tum_isletmeler=1.35 tum_filo=2.52 tum_isletmeler_max=7.52 sv34_rektor=8.03  | gelir payı % (tohum 1337) {'job': 2, 'biz': 69, 'fleet': 29, 'side': 0}
-normal    BITTI  7.72 /  8.26 /  8.85   Rektör  7.72 /  8.26 /  8.85
-          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.87 filo_lisansi=1.10 tum_isletmeler=1.60 tum_filo=2.55 tum_isletmeler_max=7.52 sv34_rektor=8.26  | gelir payı % (tohum 1337) {'job': 2, 'biz': 72, 'fleet': 26, 'side': 0}
-gercekci  BITTI  7.52 /  7.52 /  8.07   Rektör  7.52 /  7.52 /  8.07
-          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.80 filo_lisansi=1.06 tum_isletmeler=1.47 tum_filo=2.54 sv34_rektor=7.52 tum_isletmeler_max=7.52  | gelir payı % (tohum 1337) {'job': 2, 'biz': 71, 'fleet': 27, 'side': 0}
+hizli     BITTI  7.52 /  7.91 /  8.48   Rektör  7.52 /  7.91 /  8.45   teslimat payı % 23 / 24 / 24
+          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.52 filo_lisansi=0.66 tum_isletmeler=1.17 tum_filo=2.52 sv34_rektor=7.91 tum_isletmeler_max=7.91  | gelir payı % (tohum 1337) {'job': 24, 'biz': 33, 'fleet': 42, 'side': 1}
+normal    BITTI  8.57 /  9.32 / 10.32   Rektör  8.33 /  8.81 /  9.68   teslimat payı % 22 / 24 / 25
+          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.66 filo_lisansi=0.85 tum_isletmeler=1.46 tum_filo=2.53 sv34_rektor=8.81 tum_isletmeler_max=9.32  | gelir payı % (tohum 1337) {'job': 25, 'biz': 33, 'fleet': 41, 'side': 1}
+gercekci  BITTI  7.97 /  8.56 /  9.83   Rektör  7.63 /  8.15 /  9.03   teslimat payı % 23 / 24 / 26
+          ortanca kilometre taşları: ilk_isletme=0.02 kendi_scooter=0.61 filo_lisansi=0.79 tum_isletmeler=1.33 tum_filo=2.53 sv34_rektor=8.15 tum_isletmeler_max=8.56  | gelir payı % (tohum 1337) {'job': 24, 'biz': 33, 'fleet': 42, 'side': 1}
 
 ## Vergi açıkken tek başına (bilgi: rakipsiz oyuncu da vergiyi öder)
-hizli     BITTI: >dönem  | ilk_isletme=0.02 kendi_scooter=0.9 filo_lisansi=1.2 tum_isletmeler=3.37 tum_filo=3.37 sv34_rektor=12.58
-normal    BITTI: >dönem  | ilk_isletme=0.02 kendi_scooter=1.08 filo_lisansi=1.57 tum_isletmeler=3.38 tum_filo=3.38 sv34_rektor=13.38
-gercekci  BITTI: >dönem  | ilk_isletme=0.02 kendi_scooter=1.08 filo_lisansi=1.43 tum_filo=3.37 tum_isletmeler=3.38 sv34_rektor=12.57
+hizli     BITTI: >dönem  | ilk_isletme=0.02 kendi_scooter=0.58 filo_lisansi=0.9 tum_filo=3.35 tum_isletmeler=3.37 sv34_rektor=10.62
+normal    BITTI: >dönem  | ilk_isletme=0.02 kendi_scooter=0.9 filo_lisansi=1.15 tum_filo=3.37 tum_isletmeler=3.38 sv34_rektor=11.88
+gercekci  BITTI: >dönem  | ilk_isletme=0.02 kendi_scooter=0.9 filo_lisansi=1.08 tum_filo=3.35 tum_isletmeler=3.37 sv34_rektor=10.28
 
 ## Dengeleyici etkisi (karışık arketipler, her gün rastgele 1–3,5 sa, 3 günlük dönem, 10 tohum ortalaması)
 en çok/ortanca: en çok işletmesi olanın işletme sayısı / ortanca (ortanca 0 ise 1); pay: en çoğun tüm sahipli işletmelerdeki payı
 oyuncu  vergi+prim  en çok işletme/ortanca  en çoğun payı  işletme Gini  net değer Gini  net max/ortanca
-     5  kapalı                       37.40           89%         0.752           0.206             2.14
-     5  açık                         10.73           55%         0.565           0.123             1.49
-    10  kapalı                       31.30           71%         0.834           0.152             1.88
-    10  açık                         19.20           44%         0.733           0.097             1.36
+     5  kapalı                       41.90           95%         0.781           0.082             1.21
+     5  açık                         12.46           56%         0.582           0.096             1.32
+    10  kapalı                       38.50           88%         0.875           0.086             1.27
+    10  açık                         21.60           49%         0.768           0.098             1.30
 
 ## Örnek dönem (10 oyuncu, tohum 1): vergi+prim kapalı / açık
 kapalı:
-  hizli      6.17 sa  işletme 21  Sv 28  net  3092233  vergi       0
-  hizli      7.07 sa  işletme 20  Sv 25  net  2379772  vergi       0
-  gercekci   6.45 sa  işletme  0  Sv 18  net  1731705  vergi       0
-  gercekci   5.52 sa  işletme  0  Sv 18  net  1721882  vergi       0
-  hizli      5.05 sa  işletme  3  Sv 18  net  1676488  vergi       0
-  hizli      5.57 sa  işletme  0  Sv 18  net  1670878  vergi       0
-  normal     7.90 sa  işletme  0  Sv 20  net  1655266  vergi       0
-  hizli      7.62 sa  işletme  0  Sv 19  net  1162216  vergi       0
-  hizli      5.52 sa  işletme  0  Sv 18  net  1131704  vergi       0
-  gercekci   6.97 sa  işletme  0  Sv 20  net  1082025  vergi       0
+  normal     7.90 sa  işletme  0  Sv 20  net   300282  vergi       0
+  hizli      6.17 sa  işletme  9  Sv 23  net   278373  vergi       0
+  hizli      5.57 sa  işletme  0  Sv 19  net   261113  vergi       0
+  hizli      7.62 sa  işletme  0  Sv 20  net   260902  vergi       0
+  gercekci   6.97 sa  işletme  0  Sv 21  net   251722  vergi       0
+  hizli      5.05 sa  işletme  0  Sv 18  net   245237  vergi       0
+  hizli      7.07 sa  işletme 35  Sv 29  net   243999  vergi       0
+  gercekci   6.45 sa  işletme  0  Sv 19  net   239889  vergi       0
+  gercekci   5.52 sa  işletme  0  Sv 19  net   229648  vergi       0
+  hizli      5.52 sa  işletme  0  Sv 19  net   197507  vergi       0
 açık:
-  hizli      6.17 sa  işletme 16  Sv 27  net  2616013  vergi 1385450
-  hizli      5.05 sa  işletme 12  Sv 24  net  1848260  vergi  906900
-  normal     7.90 sa  işletme  0  Sv 20  net  1756943  vergi       0
-  gercekci   6.45 sa  işletme  0  Sv 18  net  1731705  vergi       0
-  hizli      5.57 sa  işletme  0  Sv 18  net  1695793  vergi       0
-  hizli      7.07 sa  işletme 14  Sv 25  net  1664437  vergi  838800
-  gercekci   5.52 sa  işletme  2  Sv 19  net  1516955  vergi   50500
-  hizli      7.62 sa  işletme  0  Sv 19  net  1206353  vergi       0
-  hizli      5.52 sa  işletme  0  Sv 18  net  1167566  vergi       0
-  gercekci   6.97 sa  işletme  0  Sv 20  net  1137810  vergi       0
+  normal     7.90 sa  işletme  0  Sv 20  net   309563  vergi       0
+  hizli      7.62 sa  işletme  0  Sv 20  net   281947  vergi       0
+  gercekci   6.97 sa  işletme  0  Sv 21  net   280730  vergi       0
+  hizli      5.57 sa  işletme  0  Sv 19  net   274810  vergi       0
+  gercekci   6.45 sa  işletme  0  Sv 19  net   244219  vergi       0
+  gercekci   5.52 sa  işletme  0  Sv 19  net   231648  vergi       0
+  hizli      5.52 sa  işletme  0  Sv 19  net   225953  vergi       0
+  hizli      5.05 sa  işletme  5  Sv 21  net   222394  vergi   20350
+  hizli      6.17 sa  işletme 18  Sv 28  net   221222  vergi  150300
+  hizli      7.07 sa  işletme 21  Sv 28  net   215340  vergi  154700

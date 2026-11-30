@@ -113,8 +113,8 @@ ONLINE_TOHUMLAR = [1337 + i for i in range(int(os.environ.get("AYAR_TOHUM", 20))
 
 def score_online(on, tohumlar=ONLINE_TOHUMLAR):
     """Hata: tohumların ORTANCASI hedefe göre (karar R7: hedef tipik oyuncu için) — hızlı BITTI 10, Rektör 9,
-    normal/gerçekçi 10 ± 1 cezasız."""
-    b, rek = {}, []
+    normal/gerçekçi 10 ± 1 cezasız; hızlının teslimat geliri payı %30–40 (karar R8)."""
+    b, rek, js = {}, [], []
     for a in sim2.ARCH:
         xs = []
         for s in tohumlar:
@@ -122,9 +122,11 @@ def score_online(on, tohumlar=ONLINE_TOHUMLAR):
             xs.append(r['BITTI'] if r['BITTI'] is not None else 30)
             if a == 'hizli':
                 rek.append(r['ev'].get('sv34_rektor', 30))
+                js.append(r['pay']['job'])
         b[a] = sim2._ortanca(xs)
     rk = sim2._ortanca(rek)
-    err = (b['hizli'] - 10) ** 2 * 4 + (rk - 9) ** 2 * 4
+    b['hizli_teslimat_%'] = jh = sim2._ortanca(js)
+    err = (b['hizli'] - 10) ** 2 * 4 + (rk - 9) ** 2 * 4 + 0.05 * max(0, abs(jh - 35) - 4) ** 2
     for a in ('normal', 'gercekci'):
         err += max(0, abs(b[a] - 10) - 1.0) ** 2 * 4 + (b[a] - 10) ** 2 * 0.2
     return err, b, rk, None
@@ -147,7 +149,7 @@ if __name__ == '__main__' and ONLINE:
         print('yazıldı', vals, 'BITTI ortanca', b, 'rektör ortanca', rek)
         sys.exit()
     G = [[float(x) for x in a.split(',')] for a in sys.argv[2:] if a != '--online']
-    izgara = G if G else [[0.5, 0.6], [6], [0.25], [2.65, 2.8, 2.9], [0.4], [0.5], [9, 10], [0.2], [5]]
+    izgara = G if G else [[0.2], [0.42, 0.43, 0.45], [0.2], [0.55, 0.6], [0.4], [0.55], [2.5], [0.2], [1.5]]
     best = []
     for vals in itertools.product(*izgara):
         err, b, rek, _ = score_online(make_online(*vals))

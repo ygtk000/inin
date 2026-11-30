@@ -55,53 +55,54 @@ tüm işletmeler açık 3,2. gün · tam filo 10,6. gün · Rektör 17,5. gün �
 Sunucu (`sunucu/src/ekonomi.js`) aynı bölümü `kaynak/online_yapilandirma.py` ile okur. Tek kişilik değerler değişmedi.
 Hedef: her şey (44 işletme Sv 5 + müdür, tam filo + istasyon + 3 personel, mağaza, kendi scooter + yükseltmeler,
 hız çipi, garaj modelleri; kozmetikler kalıcı olduğu için hariç) **tek başına, vergisiz, primsiz "hızlı" oyuncu için
-10 aktif saatte** (3 gün × 3,33 sa), normal/gerçekçi 10 sa ± %15, Rektör ≈ 9 sa. Hedefler tipik oyuncu için:
-**20 tohumun (1337..1356) ortancası** ölçülür (karar R7).
+10 aktif saatte** (3 gün × 3,33 sa), normal/gerçekçi 10 sa ± %15, Rektör ≈ 9 sa. Hızlı oyuncunun gelirinin
+**%30–40'ı teslimattan** gelmeli (karar R8). Hedefler tipik oyuncu için: **20 tohumun (1337..1356) ortancası** (karar R7).
+
+**Çevrimdışı gelir tavanı (R8):** `online.cevrimdisiTavanSaat = 8`. Oturumda ve oturum bittikten sonra en fazla 8 gerçek
+saat gelir işler; sonra oyuncu yeniden bağlanana kadar her şey durur. Bu tavan işletmeleri (müdürlü ×0,88, müdürsüz kasa
+sınırına kadar), filoyu (batarya ve durum dahil) ve simülasyonda maaşları kapsar. Sunucu tavanı Görev 6'da uygulayacak.
 
 Simülasyon: `python3 kaynak/denge/sim2.py --online` → `sonuc_online.txt`; `sim2.run_online(arch, takvim, ...)`.
-Gerçek dakika adımı, bütün dönem boyunca: çevrimdışıyken müdürlü işletme tam (×0,88), müdürsüz kasa sınırına kadar,
-filo batarya/durum dinamiğiyle tam; kampüs saati ×9, dönem başı 08:00; zorluk çarpanı yalnızca teslimatta.
+Gerçek dakika adımı, bütün dönem boyunca; kampüs saati ×9, dönem başı 08:00; zorluk çarpanı yalnızca teslimatta.
 Ayar: `python3 kaynak/denge/ayarla.py --online [ızgara]` (20 tohum ortancası; `AYAR_TOHUM=n` ile azaltılır),
 yazmak için `--online --yaz bp bi fp fi gp xb yx sv yk`.
 
 | Çarpan (tek kişilik değere göre) | Değer | Sonuç |
 |---|---|---|
-| İşletme alış fiyatı (bp) | ×0,60 | otomat 200 … market 2550 |
-| İşletme geliri (bi) | ×6 | otomat 45,6 … market 532 ₺/kampüs saati (Sv 1) |
+| İşletme alış fiyatı / geliri (bp / bi) | ×0,20 / ×0,43 | otomat 70 ₺, 3,3 ₺/sa … market 850 ₺, 38,1 ₺/sa (kampüs saati) |
 | Seviye gelir çarpanları (sv) | düzlük 0,2 | 1 / 1,1 / 1,22 / 1,36 / 1,52 |
-| Yükseltme fiyat çarpanları (yk) | ×5 | taban × 6,5 / 14 / 27,5 / 50 |
-| Filo fiyatları / geliri (fp / fi) | ×0,25 / ×2,8 | lisans 600, scooter 250 + 4/adet, gelirTaban 43,7 |
+| Yükseltme fiyat çarpanları (yk) | ×1,5 | taban × 1,95 / 4,2 / 8,25 / 15 |
+| Filo fiyatları / geliri (fp / fi) | ×0,20 / ×0,60 | lisans 500, scooter 200 + 3/adet, istasyon 400, gelirTaban 9,37 |
 | Garaj, mağaza, scooter yükseltmeleri (gp) | ×0,40 | |
-| XP eğrisi a, b (xb; e = 1,25 aynı) | ×0,50 | a = 78, b = 36,4 |
-| Yatırım XP bölücüsü | 32 × 0,6 × 9 | 173 |
+| XP eğrisi a, b (xb; e = 1,25 aynı) | ×0,55 | a = 86, b = 40 |
+| Yatırım XP bölücüsü | 32 × 0,2 × 2,5 | 16 |
 | Müdür (×0,5), teslimat ücretleri (`is`), kira | aynı | |
 
-**Neden bu biçim:** Online'da gelir gerçek zamanda, çevrimdışıyken de akar. Bir gecelik ara, 3,3 saatlik oturumun
-~6 katı pasif gelir getirir. Yükseltmeler geliri çok artırsaydı (tek kişilik 3,6×), oturum bitmeden bir seviye
-kilidini geçmek ya da birkaç teslimat fazlası gece boyunca katlanırdı. İlk ayarda tohumlar arasında ±1,5 sa oynama,
-normal arketipte de +%25 gecikme görüldü. Şimdi alım ucuz, gelir yüksek ve hızla doyuyor (tüm işletmeler ~1,4 sa,
-tam filo ~2,7 sa). Yükseltmeler ise az gelir getiren büyük hedefler (sink). Son oturum pasif gelirle ödendiği için
-arketipler ve tohumlar birbirine yaklaşır. Teslimatın gelir payı ~%3 (pasif baskın; online'ın doğası).
+Bir işletme ~2,3 gerçek saatte kendini amorti eder. Yükseltmeler az gelir getiren hedeflerdir: bir oturum sonundaki
+küçük farkların gece boyunca katlanmasını önlüyor ve tohumlar arası sapmayı düşük tutuyor (bkz. Görev 5 raporu).
 
-Sonuçlar (20 tohum, aktif saat, p5 / p50 / p95):
+Sonuçlar (3 × 3,33 sa, 20 tohum, aktif saat, p5 / p50 / p95):
 
-| Arketip | BITTI | Rektör (Sv 34) |
-|---|---|---|
-| Hızlı | 9,67 / **9,82** / 10,02 | 8,15 / **8,75** / 9,38 |
-| Normal | 9,98 / **10,24** / 10,55 | 8,67 / 9,34 / 10,08 |
-| Gerçekçi | 9,80 / **10,01** / 10,53 | 7,90 / 8,35 / 9,35 |
+| Arketip | BITTI | Rektör (Sv 34) | Teslimat payı % |
+|---|---|---|---|
+| Hızlı | 9,32 / **9,75** / 10,25 | 8,53 / **9,16** / 9,65 | 31 / **31** / 32 |
+| Normal | 10,57 / **11,16** / 12,27 | 9,63 / 10,09 / 10,90 | 30 / 30 / 31 |
+| Gerçekçi | 9,68 / **10,44** / 11,58 | 8,73 / 9,38 / 10,23 | 30 / 31 / 32 |
 
-4 gün × 2,5 sa takviminde ortanca 7,5–8,3 sa: 4. oturumun başında çevrimdışı birikimle bitiyor.
+Gelirin kalanı ~%29 işletme, ~%39 filo. 4 gün × 2,5 sa takviminde ortanca 7,9–9,3 sa (teslimat payı ~%24).
+Normal arketip hızlıdan ~%15 geç biter, çünkü teslimattan ~%25 az kazanır. Teslimat payı yükseldikçe bu fark büyür:
+%30–40 bandının alt kenarı ile normalin 11,5 sınırı birbirini sınırlıyor.
 
-**Dengeleyici ölçümü** (karışık arketip, her gün rastgele 1–3,5 sa, 3 günlük dönem, 10 tohum ortalaması):
+**Dengeleyici ölçümü** (karışık arketip, her gün rastgele 1–3,5 sa, 3 günlük dönem, 10 tohum ortalaması, tavan açık):
 
 | Oyuncu | Vergi + prim | En çok işletme / ortanca | En çoğun payı | İşletme Gini | Net değer Gini | Net max / ortanca |
 |---|---|---|---|---|---|---|
-| 5 | kapalı | 37,4 | %89 | 0,75 | 0,21 | 2,14 |
-| 5 | açık | 10,7 | %55 | 0,57 | 0,12 | 1,49 |
-| 10 | kapalı | 31,3 | %71 | 0,83 | 0,15 | 1,88 |
-| 10 | açık | 19,2 | %44 | 0,73 | 0,10 | 1,36 |
+| 5 | kapalı | 41,9 | %95 | 0,78 | 0,08 | 1,21 |
+| 5 | açık | 12,5 | %56 | 0,58 | 0,10 | 1,32 |
+| 10 | kapalı | 38,5 | %88 | 0,88 | 0,09 | 1,27 |
+| 10 | açık | 21,6 | %49 | 0,77 | 0,10 | 1,30 |
 
-Ortanca 0 ise oranda 1 alınır. Ortanca oyuncunun çoğu zaman hiç işletmesi yok: dönemin ilk saatlerinde giren
-hızlı oyuncular kapıyor, bu yüzden oran yüksek. Vergi en çoğun payını yaklaşık yarıya, net değer Gini'sini ~%40 indiriyor.
-Vergi açıkken tek başına oynayan dönem içinde bitiremez (yükseltmeler de vergili; 10 sa hedefi vergisiz tanımlı).
+Ortanca 0 ise oranda 1 alınır. Vergi en çoğun işletme payını yaklaşık yarıya indiriyor. Net değer farkı tavanla zaten
+küçük (Gini ~0,08–0,10), çünkü teslimat herkese benzer para getiriyor. Vergi ve prim açıkken net Gini biraz artıyor:
+vergi para yakıyor, net değer de yatırımın yalnızca %50'sini sayıyor. Vergi açıkken tek başına oynayan dönem içinde
+bitiremez (10 sa hedefi vergisiz tanımlı).
