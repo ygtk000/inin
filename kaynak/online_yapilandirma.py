@@ -96,6 +96,7 @@ def uret():
         raise SystemExit('ekonomi.json içinde "online" bölümü yok')
     on = json.loads(json.dumps(E['online']))
     on.pop('_not', None)
+    on.pop('_ayar', None)
     if isinstance(on.get('defter'), dict):
         on['defter'].pop('_not', None)
 

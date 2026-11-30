@@ -31,13 +31,13 @@ describe("sıfırlama", () => {
       const simdi = eski.bitis;
       profilKaydet(sql, eski.id, a, { money: 1000, ach: { ilk: 1 }, v18: { gar: { own: { col: { 2: 1 }, model: { retro: 1 } } } } }, 5);
       profilKaydet(sql, eski.id, b, { money: 500, v18: { fl: { lic: 1, z: {} } } }, 5);
-      sql.exec("INSERT INTO isletme (donem_id, isletme_id, sahip_id, yatirim) VALUES (?, 'i1', ?, 100)", eski.id, b);
+      sql.exec("INSERT INTO isletme (donem_id, isletme_id, sahip_id, yatirim) VALUES (?, 'i1', ?, 2000)", eski.id, b);
       sql.exec("INSERT INTO teslimat (donem_id, oyuncu_id, is_id, tur, ucret, sure, zaman) VALUES (?,?,?,?,?,?,?)", eski.id, a, "j1", "x", 10, 5, 1);
       const r = await donemKapat(sql, eski.id, simdi);
       const yeni = await donemAc(sql, simdi);
       const kat = sql.exec("SELECT kategori, oyuncu_id FROM sampiyon WHERE donem_id = ? ORDER BY kategori", eski.id).toArray();
       expect(kat.map((k) => k.kategori)).toEqual(["isletme", "net", "teslimat"]); // yaris yazılmaz
-      expect(kat.find((k) => k.kategori === "net").oyuncu_id).toBe(b); // 500+0.5*(100+lisans 2450)=1775 > 1000
+      expect(kat.find((k) => k.kategori === "net").oyuncu_id).toBe(b); // 500+0.5*(2000+lisans) > 1000 (lisans fiyatından bağımsız)
       expect(kat.find((k) => k.kategori === "teslimat").oyuncu_id).toBe(a);
       expect(r.sampiyonlar.net.ad).toBe("sampB");
       expect(yeni.id).not.toBe(eski.id);

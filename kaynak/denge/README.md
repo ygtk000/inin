@@ -12,6 +12,7 @@ ve Rektör (Sv 34), **günde 1,5 saat oynayan biri için ~21 günde**, 1–2 saa
 | `ayarla.py` | Çarpan taraması; `--yaz` ile `ekonomi.json` üretir. |
 | `ekonomi_v19.json` | v1.9.1 değerleri (karşılaştırma tabanı). |
 | `sonuc_v21.txt` | Seçilen ayarın simülasyon çıktısı (tohum 1337). |
+| `sonuc_online.txt` | Online mod çıktısı (`sim2.py --online`), aşağıdaki online bölümüne bakın. |
 | `sim.py` | Eski (v1.9) model; artık kullanılmıyor. |
 
 Değer değiştirmek için: `ekonomi.json`'u düzenle → `python3 kaynak/denge/sim2.py` → `python3 kaynak/patch_v21_econ.py --json` → `python3 kaynak/build.py`.
@@ -49,3 +50,46 @@ tüm işletmeler açık 3,2. gün · tam filo 10,6. gün · Rektör 17,5. gün �
 - Simülasyon açgözlü yatırımcı varsayar; savurgan oyuncu biraz daha geç bitirir.
 - Etkinlikler, hava, yarış ödülleri ortalama çarpanlarla yaklaşıklandı.
 - v2.1 öncesi kayıtlarda alınmış işletmeler eski fiyattan alınmış kalır; yeni gelir oranları hemen uygulanır.
+
+## Online mod (v2.2, `ekonomi.json` → `online`)
+Sunucu (`sunucu/src/ekonomi.js`) aynı bölümü `kaynak/online_yapilandirma.py` ile okur. Tek kişilik değerler değişmedi.
+Hedef: her şey (44 işletme Sv 5 + müdür, tam filo + istasyon + 3 personel, mağaza, kendi scooter + yükseltmeler,
+hız çipi, garaj modelleri; kozmetikler kalıcı olduğu için hariç) **tek başına, vergisiz, primsiz "hızlı" oyuncu için
+10 aktif saatte** (3 gün × 3,33 sa), normal/gerçekçi 10 sa ± %15, Rektör ≈ 9 sa.
+
+Simülasyon: `python3 kaynak/denge/sim2.py --online` → `sonuc_online.txt`; `sim2.run_online(arch, takvim, ...)`.
+Gerçek dakika adımı, bütün dönem boyunca: çevrimdışıyken müdürlü işletme tam (×0,88), müdürsüz kasa sınırına kadar,
+filo batarya/durum dinamiğiyle tam; kampüs saati ×9, dönem başı 08:00; zorluk çarpanı yalnızca teslimatta.
+Ayar: `python3 kaynak/denge/ayarla.py --online [ızgara]`, yazmak için `--online --yaz bp bi fp fi gp xb yx sv`.
+
+| Çarpan (tek kişilik değere göre) | Değer |
+|---|---|
+| İşletme fiyatı / geliri (bp / bi) | ×0,60 / ×0,93 |
+| Filo fiyatları / geliri (fp / fi) | ×0,35 / ×0,75 |
+| Garaj modelleri, mağaza, scooter yükseltmeleri (gp) | ×0,40 |
+| XP eğrisi a, b (xb; e = 1,25 aynı) | ×0,80 → a = 125, b = 58,2 |
+| Yatırım XP bölücüsü | 32 × 0,60 = 19 |
+| Yükseltme fiyatları, seviye gelirleri, müdür | aynı (1,3/2,8/5,5/10 · 1/1,5/2,1/2,8/3,6 · ×0,5) |
+| Teslimat ücretleri (`is`), kira | aynı |
+
+Sonuçlar (tohum 1337, aktif saat): hızlı **9,70** (Rektör 9,00) · normal **11,08** · gerçekçi **9,95**.
+4 gün × 2,5 sa takviminde üç arketip de 4. oturum başında (7,5 sa) biter: çevrimdışı gelir belirleyici.
+Gelirin ~%65'i işletme, ~%22'si filo, ~%12'si teslimat (online'da gerçek zamanlı çevrimdışı gelir baskın).
+
+**Tohum duyarlılığı:** 20 tohumda hızlı BITTI 6,9 / 7,8 / 9,7 (en az / ortanca / en çok), normal 8,2 / 10,1 / 12,8,
+gerçekçi 7,5 / 9,4 / 11,4. Oturum bitmeden bir seviye kilidini (filo Sv 9, market Sv 10) aşmak bir gecelik çevrimdışı
+geliri katlar; tohum 1337 dağılımın üst ucunda. Normal arketip her ayarda hızlıdan ~%20–25 geç biter (erken teslimat
+açığı çevrimdışı gelirle katlanıyor); ±%15 bandının üst kenarı ancak tutuyor.
+
+**Dengeleyici ölçümü** (karışık arketip, her gün rastgele 1–3,5 sa, 3 günlük dönem, 10 tohum ortalaması):
+
+| Oyuncu | Vergi + prim | En çok işletme / ortanca | En çoğun payı | İşletme Gini | Net değer Gini | Net max / ortanca |
+|---|---|---|---|---|---|---|
+| 5 | kapalı | 23,3 | %70 | 0,66 | 0,23 | 2,13 |
+| 5 | açık | 1,8 | %41 | 0,39 | 0,11 | 1,36 |
+| 10 | kapalı | 25,7 | %58 | 0,80 | 0,20 | 2,05 |
+| 10 | açık | 14,1 | %37 | 0,66 | 0,12 | 1,38 |
+
+(Ortanca 0 ise 1 alınır; 10 oyuncuda vergi açıkken de ortanca oyuncunun işletmesi yok, oran bu yüzden yüksek kalır.)
+Vergisiz dönemde ilk giren bir-iki hızlı oyuncu 44 işletmenin hepsini alıyor; vergi bunu yarıya indiriyor.
+Vergi açıkken tek başına oynayan dönem içinde bitiremez (bilgi amaçlı; 10 sa hedefi vergisiz tanımlı).
