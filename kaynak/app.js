@@ -25776,7 +25776,7 @@ void main() {
       let q = n.v18;
       if (q.k === "sup" && v.biz[q.id]) {
         let st = v.biz[q.id];
-        ((st.fresh = e.day), (st.rt = Math.min(5, st.rt + 0.3)), v.st.supplies++, Or("tedarik"), V18W("tedarik"), mt("📦 " + V18BI[q.id].name + " taze stokla bugün +%25 kazanıyor", "good"));
+        ((st.fresh = V18GUN()), (st.rt = Math.min(5, st.rt + 0.3)), v.st.supplies++, Or("tedarik"), V18W("tedarik"), mt("📦 " + V18BI[q.id].name + " taze stokla bugün +%25 kazanıyor", "good"));
       }
       if (q.k === "flt") {
         let z = v.fl.z[q.id];
@@ -30426,6 +30426,7 @@ html,body{font-stretch:100%}
           t.vib,
           (s) => (t.vib = s),
         ),
+        ONLINE() ||
         n.appendChild(
           Gn('<div class="t">\u{1F4BE} Kay\u0131t aktar</div><div class="d">Uygulamay\u0131 silip yeniden kuracaksan \xF6nce kopyala, sonra yap\u0131\u015Ft\u0131r.</div>', [
             {

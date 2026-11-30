@@ -61,6 +61,9 @@ async function sayfaAc(tarayici, hatalar, etiket) {
 
 async function modallariKapat(p) {
   await p.evaluate(() => {
+    // telefon kendi kapatma düğmesiyle kapanır (oyun açık telefonu bir değişkende tutar)
+    const x = document.querySelector(".phone .x");
+    if (x) x.click();
     document.querySelectorAll(".modal").forEach((m) => m.remove());
     window.__G.G.paused = false;
   });
@@ -83,7 +86,8 @@ async function kayitOl(p, ad) {
 
 async function isletmeSekmesi(p, filtre) {
   await modallariKapat(p);
-  await p.keyboard.press("KeyM");
+  await p.bringToFront(); // klavye olayları yalnız öndeki sayfaya gider
+  if (!(await p.locator(".phone .tab").count())) await p.keyboard.press("KeyM");
   await p.locator(".phone .tab", { hasText: "İşletme" }).click();
   if (filtre) await p.locator(".ph-body .seg .btn", { hasText: filtre }).click();
 }
@@ -91,7 +95,7 @@ async function isletmeSekmesi(p, filtre) {
 const kartlar = (p) => p.locator(".ph-body .card");
 
 (async () => {
-  let wr = null, st = null, tarayici = null;
+  let wr = null, st = null, tarayici = null, pA = null, pB = null;
   const hatalar = [];
   try {
     st = await surecBaslat("python3", ["-m", "http.server", "8765"], KOK, STATIK + "/index.html", "statik sunucu");
@@ -100,32 +104,41 @@ const kartlar = (p) => p.locator(".ph-body .card");
     const ek = Date.now().toString(36).slice(-5);
     const adA = "ali_" + ek, adB = "bea_" + ek;
 
-    const pA = await sayfaAc(tarayici, hatalar, "A");
-    const pB = await sayfaAc(tarayici, hatalar, "B");
+    pA = await sayfaAc(tarayici, hatalar, "A");
+    pB = await sayfaAc(tarayici, hatalar, "B");
     assert.strictEqual(await pA.evaluate(() => localStorage.getItem("inin_save_v3")), SEED);
 
     // 1) kayıt → dönem karşılama → oyuna giriş
     await kayitOl(pA, adA);
     await kayitOl(pB, adB);
     log("kayıt + karşılama + giriş tamam");
-    for (const p of [pA, pB]) {
+    // ekrandaki para = sunucunun bakiyesi (yanıt bekleyen istek kalmayınca)
+    const esit = (p) => p.waitForFunction(() => !NET.bekleyen.length && !NET.kuyruk.length && __G.G.save.money === NET.sunucu.para, null, { timeout: 10000 });
+    const ilkPara = {}, baslangic = {};
+    for (const [ad, p] of [["A", pA], ["B", pB]]) {
       assert.strictEqual(await p.evaluate(() => localStorage.getItem("inin_online") !== null), true, "oturum anahtarı saklanmadı");
-      // para sunucudan gelir (500 + varsa giriş ödülü), tek kişilik kayıttaki 777 değil
-      await p.waitForFunction(() => !NET.bekleyen.length && !NET.kuyruk.length && __G.G.save.money === NET.sunucu.para, null, { timeout: 10000 });
-      const para = await p.evaluate(() => __G.G.save.money);
-      assert.ok(para >= 500 && para !== 777, "online başlangıç parası sunucudan gelmeli: " + para);
+      // para sunucudan gelir (başlangıç + sunucunun kabul ettiği giriş ödülü), tek kişilik kayıttaki 777 değil
+      await esit(p);
+      ilkPara[ad] = await p.evaluate(() => NET.sunucu.para);
+      // sunucunun ilk profildeki başlangıç parası (giriş ödülünden önce)
+      baslangic[ad] = await p.evaluate(() => NET.profilMsg.profil.money);
+      assert.ok(ilkPara[ad] > 0 && ilkPara[ad] !== 777, "online başlangıç parası sunucudan gelmeli: " + ilkPara[ad]);
     }
+    log("başlangıç parası (sunucu profili):", baslangic, "· giriş ödülü sonrası bakiye (sunucu):", ilkPara);
 
     // 2) A Sv 2 olur (sunucu XP'si) ve bir işletme alır
     await pA.evaluate(() => NET.gonder({ t: "xp", d: 120, sebep: "test" }));
     await pA.waitForFunction(() => __G.G.save.lvl >= 2, null, { timeout: 10000 });
+    await esit(pA);
+    const oncePara = await pA.evaluate(() => NET.sunucu.para);
     await isletmeSekmesi(pA, "Satılık");
     const al = kartlar(pA).filter({ has: pA.locator(".btn:not(.dis)", { hasText: "Satın al" }) }).first();
     const baslik = (await al.locator(".t").innerText()).trim();
     await al.locator(".btn", { hasText: "Satın al" }).click();
     await pA.waitForFunction(() => Object.keys(__G.G.save.v18.biz).length === 1, null, { timeout: 10000 });
-    const paraA = await pA.evaluate(() => __G.G.save.money);
-    assert.ok(paraA < 500, "satın alma parası düşmedi: " + paraA);
+    await esit(pA);
+    const paraA = await pA.evaluate(() => NET.sunucu.para);
+    assert.ok(paraA < oncePara, "satın alma parası düşmedi: " + oncePara + " → " + paraA);
     log("A aldı:", baslik, "kalan", paraA);
 
     // 3) A'nın İşletme sekmesinde büyüme vergisi satırı
@@ -166,9 +179,14 @@ const kartlar = (p) => p.locator(".ph-body .card");
     // 6) dönem sıfırlama → iki bağlamda da "Dönem bitti", para başlangıçtan
     const r = await fetch(API + "/test/sifirla", { method: "POST" });
     assert.strictEqual(r.status, 200);
-    for (const p of [pA, pB]) {
+    for (const [ad, p] of [["A", pA], ["B", pB]]) {
       await p.getByText("Dönem bitti").waitFor({ timeout: 10000 });
-      await p.waitForFunction(() => __G.G.save.money === 500 && Object.keys(__G.G.save.v18.biz).length === 0, null, { timeout: 10000 });
+      await p.waitForFunction(() => Object.keys(__G.G.save.v18.biz).length === 0, null, { timeout: 10000 });
+      await esit(p);
+      // yeni dönemde ekrandaki bakiye = sunucu bakiyesi = sunucunun başlangıç parası (önceki dönemden bir şey taşınmaz)
+      const para = await p.evaluate(() => NET.sunucu.para);
+      assert.strictEqual(para, baslangic[ad], ad + ": yeni dönem parası başlangıçtan değil");
+      log(ad, "yeni dönem bakiyesi (sunucu):", para);
     }
     assert.strictEqual(await pA.evaluate(() => Object.keys(NET.isletmeler).length), 0);
     log("dönem bitti ekranı + sıfır profil");
@@ -182,6 +200,7 @@ const kartlar = (p) => p.locator(".ph-body .card");
   } catch (e) {
     console.error("FAIL online.spec.js:", e && e.stack ? e.stack : e);
     if (hatalar.length) console.error("sayfa hataları:", hatalar);
+    if (process.env.EKRAN) for (const [ad, p] of [["A", pA], ["B", pB]]) if (p) await p.screenshot({ path: path.join(process.env.EKRAN, "online_hata_" + ad + ".png") }).catch(() => {});
     process.exitCode = 1;
   } finally {
     if (tarayici) await tarayici.close();

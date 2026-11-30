@@ -663,5 +663,13 @@ rep('''            () => (a.chip = !0),
             "upg.chip",
           ));''')
 
+# N12: tedarik tazeliği kampüs günüyle (tek kişilikte V18GUN() = S.save.day, davranış aynı);
+#      ayarlardaki "Kayıt aktar" online modda gizli (inin_save_v3'e dokunmasın)
+rep('''((st.fresh = e.day), (st.rt = Math.min(5, st.rt + 0.3)),''', '''((st.fresh = V18GUN()), (st.rt = Math.min(5, st.rt + 0.3)),''')
+rep('''        n.appendChild(
+          Gn('<div class="t">\\u{1F4BE} Kay\\u0131t aktar</div>''', '''        ONLINE() ||
+        n.appendChild(
+          Gn('<div class="t">\\u{1F4BE} Kay\\u0131t aktar</div>''')
+
 open(F, 'w', encoding='utf8').write(s)
 print('online yaması uygulandı')
