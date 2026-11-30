@@ -22069,9 +22069,9 @@ void main() {
     let n = hn(256, 64),
       e = n.getContext("2d");
     return (
-      (e.fillStyle = "#19c3d6"),
+      (e.fillStyle = "#3dbcc8"),
       e.fillRect(0, 0, 256, 64),
-      (e.fillStyle = "#032227"),
+      (e.fillStyle = "#04252a"),
       (e.font = "bold italic 44px sans-serif"),
       (e.textAlign = "center"),
       (e.textBaseline = "middle"),
@@ -23664,7 +23664,11 @@ void main() {
     return (
       Zn.ok ||
         ((Zn.ok = !0),
-        (Zn.green = yn(1688534)),
+        (Zn.green = yn(4045768)),
+        (Zn.deck = yn(1384756)),
+        (Zn.rim = yn(13751520)),
+        (Zn.led = new qt({ color: 8255475 })),
+        (Zn.qr = new lt({ map: QRTX() })),
         (Zn.dark = yn(1974822)),
         (Zn.gray = yn(7041400)),
         (Zn.tire = yn(1381653)),
@@ -23675,41 +23679,90 @@ void main() {
       Zn
     );
   }
+  function QRTX() {
+    let n = hn(64, 64),
+      e = n.getContext("2d"),
+      r = Wn(77);
+    ((e.fillStyle = "#fff"), e.fillRect(0, 0, 64, 64), (e.fillStyle = "#0b1326"));
+    for (let y = 0; y < 8; y++) for (let x2 = 0; x2 < 8; x2++) r() < 0.5 && e.fillRect(8 + x2 * 6, 8 + y * 6, 6, 6);
+    for (let [a, b] of [[6, 6], [40, 6], [6, 40]]) (e.fillRect(a, b, 18, 18), (e.fillStyle = "#fff"), e.fillRect(a + 3, b + 3, 12, 12), (e.fillStyle = "#0b1326"), e.fillRect(a + 6, b + 6, 6, 6));
+    return pi(n, !1);
+  }
   function b1(n = !1) {
     let e = Y6(),
       t = new Tn(),
-      i = new Tn();
+      i = new Tn(),
+      C = n ? e.own : e.green;
     t.add(i);
-    let s = new Ie(new ot(0.2, 0.08, 0.78), n ? e.own : e.green);
+    // gövde: renkli kabuk, altta koyu batarya kutusu, üstte kaymaz bant, yanlarda LED şerit
+    let s = new Ie(new ot(0.2, 0.06, 0.8), C);
     (s.position.set(0, 0.17, 0), i.add(s));
-    let a = new Ie(new ot(0.17, 0.01, 0.66), e.dark);
-    (a.position.set(0, 0.215, -0.02), i.add(a));
-    let r = new Ie(new ln(0.03, 0.035, 1.05, 6), n ? e.own : e.green);
-    (r.position.set(0, 0.68, 0.43), (r.rotation.x = -0.18), i.add(r));
-    let o = new Ie(new ot(0.075, 0.25, 0.04), e.brand);
-    (o.position.set(0, 0.6, 0.39), (o.rotation.x = -0.18), i.add(o));
-    let c = new Ie(new ln(0.018, 0.018, 0.55, 5), e.dark);
+    let bx = new Ie(new ot(0.16, 0.05, 0.62), e.deck);
+    (bx.position.set(0, 0.125, -0.02), i.add(bx));
+    let a = new Ie(new ot(0.17, 0.012, 0.68), e.dark);
+    (a.position.set(0, 0.205, -0.02), i.add(a));
+    for (let E of [-1, 1]) {
+      let lz = new Ie(new ot(0.008, 0.012, 0.6), e.led);
+      (lz.position.set(E * 0.101, 0.165, -0.02), i.add(lz));
+    }
+    // ön boyun ve katlanma mafsalı
+    let nk = new Ie(new ot(0.12, 0.1, 0.12), C);
+    (nk.position.set(0, 0.22, 0.4), (nk.rotation.x = -0.5), i.add(nk));
+    let jt = new Ie(new ln(0.05, 0.05, 0.08, 10), e.gray);
+    ((jt.rotation.z = Math.PI / 2), jt.position.set(0, 0.3, 0.43), i.add(jt));
+    // direksiyon borusu (kalın) + İNİN plakası + kiralık scooterda QR
+    let r = new Ie(new ln(0.032, 0.038, 0.92, 10), C);
+    (r.position.set(0, 0.74, 0.44), (r.rotation.x = -0.18), i.add(r));
+    let o = new Ie(new ot(0.08, 0.24, 0.035), e.brand);
+    (o.position.set(0, 0.62, 0.405), (o.rotation.x = -0.18), i.add(o));
+    if (!n) {
+      let q = new Ie(new ot(0.07, 0.07, 0.006), e.qr);
+      (q.position.set(0, 0.86, 0.505), (q.rotation.x = -0.18), (q.rotation.y = Math.PI), i.add(q));
+    }
+    // gidon, elcikler, fren kolları
+    let c = new Ie(new ln(0.018, 0.018, 0.56, 8), e.dark);
     ((c.rotation.z = Math.PI / 2), c.position.set(0, 1.18, 0.52), i.add(c));
     for (let E of [-1, 1]) {
-      let w = new Ie(new ln(0.024, 0.024, 0.12, 5), e.tire);
+      let w = new Ie(new ln(0.026, 0.026, 0.13, 8), e.tire);
       ((w.rotation.z = Math.PI / 2), w.position.set(E * 0.24, 1.18, 0.52), i.add(w));
+      let lv = new Ie(new ot(0.11, 0.01, 0.02), e.gray);
+      (lv.position.set(E * 0.2, 1.17, 0.565), (lv.rotation.y = E * 0.2), i.add(lv));
     }
-    let l = new Ie(new ot(0.1, 0.02, 0.07), new qt({ color: 5627391 }));
-    (l.position.set(0, 1.2, 0.5), i.add(l));
-    let u = new Ie(new ot(0.08, 0.05, 0.03), e.light);
-    (u.position.set(0, 1, 0.5), i.add(u));
-    let h = new Ie(new ot(0.1, 0.03, 0.02), e.red);
-    (h.position.set(0, 0.26, -0.43), i.add(h));
-    let f = new Ie(new ot(0.1, 0.02, 0.3), n ? e.own : e.green);
+    // ekran (batarya/hız), far yuvası, far
+    let dh = new Ie(new ot(0.12, 0.035, 0.09), e.dark);
+    (dh.position.set(0, 1.19, 0.5), i.add(dh));
+    let l = new Ie(new ot(0.095, 0.01, 0.065), new qt({ color: 5627391 }));
+    (l.position.set(0, 1.21, 0.5), i.add(l));
+    let hs = new Ie(new ln(0.045, 0.04, 0.05, 12), C);
+    ((hs.rotation.x = Math.PI / 2), hs.position.set(0, 1.0, 0.505), i.add(hs));
+    let u = new Ie(new ln(0.034, 0.034, 0.012, 12), e.light);
+    ((u.rotation.x = Math.PI / 2), u.position.set(0, 1.0, 0.532), i.add(u));
+    // arka çamurluk + stop lambası, ön çamurluk
+    let f = new Ie(new ot(0.12, 0.02, 0.32), C);
     (f.position.set(0, 0.25, -0.38), (f.rotation.x = 0.25), i.add(f));
-    let p = new ln(0.12, 0.12, 0.06, 12);
+    let h = new Ie(new ot(0.11, 0.03, 0.02), e.red);
+    (h.position.set(0, 0.26, -0.545), i.add(h));
+    let ff = new Ie(new ot(0.1, 0.018, 0.26), C);
+    (ff.position.set(0, 0.255, 0.53), (ff.rotation.x = -0.2), i.add(ff));
+    // tekerlekler: lastik + renkli jant + göbek
+    let p = new ln(0.12, 0.12, 0.06, 16);
     p.rotateZ(Math.PI / 2);
     let y = new Ie(p, e.tire);
     (y.position.set(0, 0.12, 0.5), i.add(y));
     let g = new Ie(p, e.tire);
     (g.position.set(0, 0.12, -0.38), i.add(g));
-    let m = new ln(0.06, 0.06, 0.07, 8);
-    (m.rotateZ(Math.PI / 2), y.add(new Ie(m, e.gray)), g.add(new Ie(m, e.gray)));
+    let m = new ln(0.085, 0.085, 0.066, 12);
+    m.rotateZ(Math.PI / 2);
+    let hb = new ln(0.03, 0.03, 0.075, 8);
+    hb.rotateZ(Math.PI / 2);
+    for (let W of [y, g]) {
+      W.add(new Ie(m, e.rim));
+      W.add(new Ie(hb, C));
+      let sp = new Ie(new ot(0.07, 0.15, 0.025), e.rim);
+      W.add(sp);
+      let sp2 = new Ie(new ot(0.07, 0.025, 0.15), e.rim);
+      W.add(sp2);
+    }
     let d = new Ie(new ot(0.02, 0.02, 0.2), e.dark);
     return (
       d.position.set(-0.11, 0.08, -0.05),
@@ -23868,7 +23921,7 @@ void main() {
   function s4(n, e, t, i, v) {
     let s = n.userData,
       k = Math.max(-0.6, Math.min(0.6, e)),
-      tk = FEEL.on() ? Math.max(0, Math.min(1, ((v || 0) - 5) / 15)) : 0,
+      tk = FEEL.on() ? Math.max(0, Math.min(1, ((v || 0) - 5) / 22)) : 0,
       bl = FEEL.on() ? 0.32 : 0;
     ((s.ll.rotation.x = 0.12),
       (s.rl.rotation.x = -0.12),
@@ -27133,14 +27186,14 @@ void main() {
         a = dt > 0 ? (v - this.last) / dt : 0;
       this.last = v;
       this.acc += (Math.max(-12, Math.min(12, a)) - this.acc) * Math.min(1, dt * 4);
-      let target = this.on() ? Math.min(1, v / 16) : 0;
+      let target = this.on() ? Math.min(1, v / 30) : 0;
       this.sf += (target - this.sf) * Math.min(1, dt * 3);
       this.t += dt * (6 + v * 1.4);
     },
     fov(base, maxAdd) {
       if (!this.on()) return null;
       let k = Math.pow(this.sf, 1.3);
-      return base + maxAdd * k + Math.max(-3, Math.min(5, this.acc * 0.9)) * (0.3 + this.sf);
+      return base + maxAdd * k + Math.max(-3, Math.min(5, this.acc * 0.9)) * (0.3 + this.sf) + Math.max(0, this.last - 25) * 0.6;
     },
     // kamera: viraja doğru hafif eğilme + hız titreşimi
     cam(cam, dt, lean, jolt, fp) {
@@ -27155,7 +27208,7 @@ void main() {
     },
     // hız çizgileri ve kenar kararması (2B tuval, düşük çözünürlük)
     draw(dt, host) {
-      let show = this.on() && V18PF() < 2 && this.sf > 0.35;
+      let show = this.on() && V18PF() < 2 && this.sf > 0.28;
       if (!this.cv) {
         if (!show) return;
         let c = document.createElement("canvas");
@@ -27175,7 +27228,7 @@ void main() {
       let W = Math.round(innerWidth * 0.5),
         H = Math.round(innerHeight * 0.5);
       (c.width !== W || c.height !== H) && ((c.width = W), (c.height = H));
-      let k = Math.min(1, (this.sf - 0.35) / 0.55),
+      let k = Math.min(1, (this.sf - 0.28) / 0.62),
         cx = W / 2,
         cy = H * 0.46,
         R = Math.hypot(W, H) * 0.55;
@@ -27204,6 +27257,25 @@ void main() {
       }
     },
   };
+  function SCLBL(b, ye) {
+    let B = Math.max(0, Math.min(1, ye.batt)),
+      col = ye.job ? "#ff9a2a" : B < 0.15 ? "#ff5e4d" : B < 0.4 ? "#ffc233" : "#4fd68f",
+      km = Math.max(0, Math.round(B * 24));
+    b.clearRect(0, 0, 200, 64);
+    ((b.fillStyle = "rgba(11,19,38,.88)"), b.beginPath(), b.roundRect(3, 3, 194, 58, 16), b.fill());
+    ((b.strokeStyle = ye.job ? "#ff9a2a" : "rgba(61,188,200,.85)"), (b.lineWidth = 3), b.stroke());
+    // batarya gövdesi ve ucu
+    ((b.strokeStyle = "#e8eef8"), (b.lineWidth = 3), b.beginPath(), b.roundRect(14, 17, 46, 30, 6), b.stroke());
+    ((b.fillStyle = "#e8eef8"), b.fillRect(60, 26, 5, 12));
+    ((b.fillStyle = col), b.beginPath(), b.roundRect(19, 22, Math.max(3, 36 * B), 20, 3), b.fill());
+    if (ye.job) {
+      ((b.fillStyle = "#0b1326"), b.beginPath(), b.moveTo(40, 20), b.lineTo(29, 34), b.lineTo(37, 34), b.lineTo(33, 45), b.lineTo(46, 30), b.lineTo(38, 30), b.closePath(), b.fill());
+    }
+    ((b.textAlign = "left"), (b.textBaseline = "middle"), (b.fillStyle = "#ffffff"), (b.font = "italic 800 30px Saira, sans-serif"));
+    b.fillText("%" + Math.round(B * 100), 76, 27);
+    ((b.fillStyle = "#9aa8c7"), (b.font = "600 15px Saira, sans-serif"));
+    b.fillText(ye.job ? "Şarj işi" : "≈ " + km + " km", 78, 49);
+  }
   var WIND = {
     n: 170,
     m: null,
@@ -28800,17 +28872,17 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stat .money{transition:color .3s}#stat .money.up{color:#7ff0a0}
 
 /* ---- İNİN v2.0: Arı teması ---- */
-:root{--bg:#0B1326;--panel:rgba(16,26,51,.86);--panel2:rgba(27,42,78,.92);--line:rgba(160,185,235,.17);--fg:#F2F5FA;--muted:#9AA8C7;--acc:#FFC233;--acc2:#E39A0E;--accg:rgba(255,194,51,.3);--ink:#231700;--gold:#FFC233;--red:#FF5E4D;--win:#3FD68B;--hd:'Saira',system-ui,sans-serif;--sk:-9deg}
+:root{--bg:#0B1326;--panel:rgba(16,26,51,.86);--panel2:rgba(27,42,78,.92);--line:rgba(160,185,235,.17);--fg:#F2F5FA;--muted:#9AA8C7;--acc:#3DBCC8;--acc2:#2A97A2;--accg:rgba(61,188,200,.32);--ink:#04252A;--gold:#E8B04B;--red:#FF5E4D;--win:#3FD68B;--hd:'Saira',system-ui,sans-serif;--sk:-9deg}
 html,body{font-stretch:100%}
 #stat .money,.lv,#job b,#big h2,#speed .v,#limit,.pedal,.act,.ph-top,.tab,.card .t,.btn,#menu .logo,#menu h3,#menu .mbtn,.loading,.ttl,#rot,.fl,.achpop .tt,.achpop .nm,.achc .n{font-stretch:78%}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05)}
 #stat .money{font-style:italic;font-weight:800;letter-spacing:0}
 .lv{background:var(--acc);color:var(--ink);border-radius:4px;padding:0 8px;font-weight:800;transform:skewX(var(--sk));display:inline-block}
 .bar{background:rgba(255,255,255,.09)}.bar>i{background:var(--acc)}
-#mini{border:2px solid rgba(255,194,51,.75);box-shadow:0 0 0 4px rgba(11,19,38,.6),0 4px 16px rgba(0,0,0,.45)}
+#mini{border:2px solid rgba(61,188,200,.75);box-shadow:0 0 0 4px rgba(11,19,38,.6),0 4px 16px rgba(0,0,0,.45)}
 #topbtn{padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);gap:5px}
 .rbtn{background:rgba(27,42,78,.95);border:1px solid var(--line);box-shadow:none;border-radius:8px}
-.rbtn:active{border-color:var(--acc);background:rgba(255,194,51,.18)}
+.rbtn:active{border-color:var(--acc);background:rgba(61,188,200,.18)}
 #small{padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);gap:5px}
 #small.walk{display:none!important}
 #job{border-left:3px solid var(--acc)}#job b{color:var(--acc)}
@@ -28826,34 +28898,34 @@ html,body{font-stretch:100%}
 #speed .sub{color:#d5dcec}
 #limit{left:calc(50% + 112px)}
 .pedal{transform:skewX(var(--sk));border-radius:9px;font-style:italic;font-weight:800;letter-spacing:1.5px;border:0;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 -5px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
-#gas{background:linear-gradient(175deg,#FFD25E,#F2A516);color:var(--ink)}
+#gas{background:linear-gradient(175deg,#6FD6DF,#2FA4B0);color:var(--ink)}
 #brk{background:linear-gradient(175deg,#FF7A67,#C8382A);color:#fff}
 .pedal.on{filter:brightness(1.12);transform:skewX(var(--sk)) translateY(3px) scale(.97);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.18)}
-.act{background:linear-gradient(170deg,#FFD25E,#F2A516);color:var(--ink);border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.38),inset 0 -4px 0 rgba(0,0,0,.14);font-weight:800}
-.btn{background:linear-gradient(170deg,#FFD25E,#F2A516);color:var(--ink);border-radius:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.act{background:linear-gradient(170deg,#6FD6DF,#2FA4B0);color:var(--ink);border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.38),inset 0 -4px 0 rgba(0,0,0,.14);font-weight:800}
+.btn{background:linear-gradient(170deg,#6FD6DF,#2FA4B0);color:var(--ink);border-radius:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
 .btn.gray{background:rgba(27,42,78,.95);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 .btn.red{background:linear-gradient(170deg,#FF7A67,#C8382A)}
 .price{color:var(--acc)}
-#steerVis i{background:radial-gradient(circle at 35% 30%,#fff,#ffe7a6);box-shadow:0 2px 10px rgba(0,0,0,.45)}
-#joyVis{border-color:rgba(255,194,51,.55);background:rgba(11,19,38,.3)}#joyVis i{background:radial-gradient(circle at 35% 30%,#fff,#ffe7a6)}
+#steerVis i{background:radial-gradient(circle at 35% 30%,#fff,#c9f1f5);box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#joyVis{border-color:rgba(61,188,200,.55);background:rgba(11,19,38,.3)}#joyVis i{background:radial-gradient(circle at 35% 30%,#fff,#c9f1f5)}
 .modal{background:rgba(5,9,20,.62)}
 .phone{background:#0E1730;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
 .ph-top{background:#13204A;color:var(--acc);font-style:italic;border-bottom:1px solid var(--line)}
 .tabs{background:rgba(5,9,20,.35)}
-.tab.on{color:var(--fg);border-color:var(--acc);text-shadow:none}.tab:active{background:rgba(255,194,51,.12)}
-.card{background:rgba(27,42,78,.55);border-radius:10px}.card:active{border-color:rgba(255,194,51,.5)}
+.tab.on{color:var(--fg);border-color:var(--acc);text-shadow:none}.tab:active{background:rgba(61,188,200,.12)}
+.card{background:rgba(27,42,78,.55);border-radius:10px}.card:active{border-color:rgba(61,188,200,.5)}
 .achc{background:rgba(27,42,78,.55);border-radius:10px}
 #menu{background:linear-gradient(90deg,rgba(11,19,38,.95) 0%,rgba(11,19,38,.84) 38%,rgba(11,19,38,.15) 70%,rgba(11,19,38,0) 100%)}
 #menu .logo{font-style:italic;font-size:92px;letter-spacing:-1px;text-shadow:none}
 #menu .logo span{color:var(--acc)}
 #menu h3{text-transform:none;letter-spacing:.3px;font-size:21px;color:#c9d2e6}
-#menu .tag{border-color:rgba(255,194,51,.5);color:var(--acc);border-radius:4px}
+#menu .tag{border-color:rgba(61,188,200,.5);color:var(--acc);border-radius:4px}
 #menu .mbtn{border-radius:9px;background:rgba(27,42,78,.92);font-style:italic;transform:skewX(var(--sk))}
 #menu .mbtn > *{transform:skewX(calc(var(--sk) * -1))}
-#menu .mbtn.pri{background:linear-gradient(170deg,#FFD25E,#F2A516);color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 -4px 0 rgba(0,0,0,.14)}
+#menu .mbtn.pri{background:linear-gradient(170deg,#6FD6DF,#2FA4B0);color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 -4px 0 rgba(0,0,0,.14)}
 #menu .mbtn:active{transform:skewX(var(--sk)) translateX(6px) scale(.98)}
 .loading{background:radial-gradient(ellipse at center,#1B2A4E,#0B1326 70%);font-style:italic}
-.loading .b i{background:repeating-linear-gradient(-45deg,#FFC233 0 8px,#231700 8px 14px);box-shadow:none}
+.loading .b i{background:repeating-linear-gradient(-45deg,#3DBCC8 0 8px,#0B1326 8px 14px);box-shadow:none}
 .qr{border-color:var(--acc);box-shadow:0 0 24px var(--accg)}.qr i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
 @media (prefers-reduced-motion:reduce){.card,.toast,.act,#menu .box,#menu .mbtn,.phone{animation:none!important}}
 `;
@@ -29162,7 +29234,7 @@ html,body{font-stretch:100%}
         r = Math.round(s.batt * 100),
         o = Math.round((x.grad || 0) * 100),
         c = S.ride;
-      let sg = Math.round(Math.min(1, a / 60) * 14),
+      let sg = Math.round(Math.min(1, a / 120) * 14),
         lm = Rr(x.x, x.z);
       Xe.speed.innerHTML = `<div class="in"><div class="v">${a.toFixed(0)}<span class="u">km/s</span></div><div class="seg${lm && a > 12 ? " over" : ""}">${"<i class=on></i>".repeat(sg)}${"<i></i>".repeat(14 - sg)}</div><div class="sub"><span style="color:${r < 15 ? "#ff5e4d" : r < 35 ? "#ffc233" : "#7ee2a8"}">\u{1F50B} %${r}</span><span>${o > 0 ? "\u2B08" : o < 0 ? "\u2B0A" : "\u27A1"} %${Math.abs(o)}</span>${c && !c.own && !c.work ? `<span>\u23F1 ${Math.round(c.mins)} dk \xB7 ${Qn(c.cost)}</span>` : c && c.work ? "<span>\u0130\u015F scooter\u0131</span>" : "<span>Kendi scooter\u0131n</span>"}</div></div>`;
       let l = Rr(x.x, x.z);
@@ -29173,7 +29245,7 @@ html,body{font-stretch:100%}
       let s = Dn[t.weather];
       Xe.stat.innerHTML = `<div class="row"><span class="money">${Qn(t.money)}</span><span class="lv">${V18TS(t.lvl)}</span><div class="bar"><i style="width:${((t.xp / Ur(t.lvl)) * 100).toFixed(0)}%"></i></div></div>
       <div class="row">\u2B50 ${Math.round(t.score)} <span style="opacity:.6">puan</span> \xB7 \u26A1 <div class="bar"><i style="width:${t.energy}%;background:${t.energy < 20 ? "#ff5e4d" : "#3fd68b"}"></i></div></div>
-      <div class="row">\u{1F4F1} %${Math.round(t.phone)} \xB7 ${s.i} ${A3()} \xB7 G\xFCn ${t.day}${Ci() ? ' \xB7 <b style="color:#ffc233">PASS</b>' : ""}</div>${V18HUD(t)}`;
+      <div class="row">\u{1F4F1} %${Math.round(t.phone)} \xB7 ${s.i} ${A3()} \xB7 G\xFCn ${t.day}${Ci() ? ' \xB7 <b style="color:#3dbcc8">PASS</b>' : ""}</div>${V18HUD(t)}`;
       let a = S.job,
         r = S.race;
       if (((a || r) && (Xe.job.dataset.t = ""), a)) {
@@ -30362,10 +30434,10 @@ html,body{font-stretch:100%}
     let R = [];
     for (let se = 0; se < 6; se++) {
       let de = document.createElement("canvas");
-      ((de.width = 128), (de.height = 48));
+      ((de.width = 200), (de.height = 64));
       let G = new Fn(de),
         Q = new bi(new hi({ map: G, depthWrite: !1, fog: !1 }));
-      (Q.scale.set(1.1, 0.41, 1), (Q.visible = !1), r.add(Q), R.push({ sp: Q, c: de, t: G, key: "" }));
+      (Q.scale.set(1.35, 0.432, 1), (Q.visible = !1), r.add(Q), R.push({ sp: Q, c: de, t: G, key: "" }));
     }
     ((x.on.fall = (se, de, G) => B4(se, de, G)),
       (x.on.cargoHit = (se, de) => Nr(se, de)),
@@ -30627,15 +30699,7 @@ html,body{font-stretch:100%}
           A = ye.id + ":" + Math.round(ye.batt * 100) + (ye.job ? "j" : "");
         if (ie.key !== A) {
           ie.key = A;
-          let b = ie.c.getContext("2d");
-          (b.clearRect(0, 0, 128, 48), (b.fillStyle = "rgba(12,16,20,.82)"), b.beginPath(), b.roundRect(4, 4, 120, 40, 12), b.fill());
-          let B = ye.batt;
-          ((b.fillStyle = ye.job ? "#ff9a2a" : B < 0.15 ? "#ff5a4a" : B < 0.4 ? "#ffd23a" : "#19c3d6"),
-            (b.font = "bold 24px sans-serif"),
-            (b.textAlign = "center"),
-            (b.textBaseline = "middle"),
-            b.fillText((ye.job ? "\u26A1" : "\u{1F50B}") + Math.round(B * 100) + "%", 64, 25),
-            (ie.t.needsUpdate = !0));
+          ((SCLBL(ie.c.getContext("2d"), ye), ie.t.needsUpdate = !0));
         }
         ((ie.sp.visible = !0), ie.sp.position.set(ye.x, ta.heightAt(ye.x, ye.z) + 1.7, ye.z));
       });
