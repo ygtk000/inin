@@ -27,6 +27,13 @@ export default {
     const yol = new URL(req.url).pathname;
     if (yol === "/ws") return kampus(env).fetch(req); // 101 yanıtına başlık eklenmez
 
+    if (yol === "/api/kayit" || yol === "/api/giris") {
+      const res = await kampus(env).fetch(req);
+      const son = new Response(res.body, res);
+      for (const [k, v] of Object.entries(cors)) son.headers.set(k, v);
+      return son;
+    }
+
     if (yol === "/saglik") {
       const res = await kampus(env).fetch(req);
       const son = new Response(res.body, res);
