@@ -24976,7 +24976,7 @@ void main() {
   }
   function V18DIFF(i, t) {
     i(
-      `🎚️ Zorluk · ödül çarpanı ×${V18DM().toFixed(2)}<div class="d" style="font-weight:400;font-family:Barlow;font-size:12px">Rahat: hiçbir şey yavaşlatmaz, ceza yok (×1.0). Normal: arazi ve yavaşlatmalar açık, ceza yok (×1.5). Gerçekçi: her şey açık (×2.0). Çarpan iş ücretine, iş XP'sine, işletme ve filo gelirine uygulanır. Aşağıdaki ayarları tek tek de değiştirebilirsin.</div>`,
+      `🎚️ Zorluk · ödül çarpanı ×${V18DM().toFixed(2)}<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Rahat: hiçbir şey yavaşlatmaz, ceza yok (×1.0). Normal: arazi ve yavaşlatmalar açık, ceza yok (×1.5). Gerçekçi: her şey açık (×2.0). Çarpan iş ücretine, iş XP'sine, işletme ve filo gelirine uygulanır. Aşağıdaki ayarları tek tek de değiştirebilirsin.</div>`,
       [
         ["rahat", "Rahat"],
         ["normal", "Normal"],
@@ -26355,7 +26355,7 @@ void main() {
   }
   function V18PERFUI(i, t) {
     (i(
-      `⚡ Performans<div class="d" style="font-weight:400;font-family:Barlow;font-size:12px">Akıcı: gölgeler kapanır, görüş mesafesi ve çözünürlük düşer. Ultra akıcı: ek olarak çizgiler kapanır, 30 FPS sabitlenir, kalabalık azalır. En iyi sonuç için Grafik'i de Düşük yapıp oyunu yeniden aç.</div>`,
+      `⚡ Performans<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Akıcı: gölgeler kapanır, görüş mesafesi ve çözünürlük düşer. Ultra akıcı: ek olarak çizgiler kapanır, 30 FPS sabitlenir, kalabalık azalır. En iyi sonuç için Grafik'i de Düşük yapıp oyunu yeniden aç.</div>`,
       [
         [0, "Görsel"],
         [1, "Akıcı"],
@@ -26367,7 +26367,7 @@ void main() {
       },
     ),
       i(
-        `💨 Hız efektleri<div class="d" style="font-weight:400;font-family:Barlow;font-size:12px">Hızlandıkça açılan görüş, viraja eğilen kamera, hız çizgileri ve sürücünün vücutla yatması.</div>`,
+        `💨 Hız efektleri<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Hızlandıkça açılan görüş, viraja eğilen kamera, hız çizgileri ve sürücünün vücutla yatması.</div>`,
         [
           [1, "Açık"],
           [0, "Kapalı"],
@@ -26378,7 +26378,7 @@ void main() {
         },
       ),
       i(
-        `🔔 Büyük bildirimler<div class="d" style="font-weight:400;font-family:Barlow;font-size:12px">Seviye, ödül ve olay bildirimleri: üstte küçük bir şerit ya da sadece kısa yazı.</div>`,
+        `🔔 Büyük bildirimler<div class="d" style="font-weight:400;font-family:Saira;font-size:12px">Seviye, ödül ve olay bildirimleri: üstte küçük bir şerit ya da sadece kısa yazı.</div>`,
         [
           [1, "Küçük şerit"],
           [0, "Sadece yazı"],
@@ -28606,9 +28606,9 @@ S\xFCre ${i.toFixed(1)} sn (Alt\u0131n \u2264 ${e.gold.toFixed(0)} sn)${
     q4,
     U3 = !1,
     M7 = `
-:root{--bg:#0F1113;--panel:rgba(30,33,37,.72);--panel2:rgba(48,52,58,.74);--line:rgba(205,215,220,.16);--fg:#EBE8E4;--muted:#A09A94;--acc:#19C3D6;--acc2:#0E93A6;--accg:rgba(25,195,214,.35);--ink:#032227;--gold:#E8B04B;--red:#E0766C;--win:#6CC58C;--hd:'Barlow Condensed','Barlow',system-ui,sans-serif}
+:root{--bg:#0F1113;--panel:rgba(30,33,37,.72);--panel2:rgba(48,52,58,.74);--line:rgba(205,215,220,.16);--fg:#EBE8E4;--muted:#A09A94;--acc:#19C3D6;--acc2:#0E93A6;--accg:rgba(25,195,214,.35);--ink:#032227;--gold:#E8B04B;--red:#E0766C;--win:#6CC58C;--hd:'Saira',system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:'Barlow',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:'Saira',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui .pe{pointer-events:auto}
@@ -28634,7 +28634,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #big h2{margin:0 0 6px;font-family:var(--hd);font-weight:800;font-size:34px;letter-spacing:1px;text-transform:uppercase}#big p{margin:0;white-space:pre-line;font-size:15px;color:#d8d4cf}
 #big.good h2{color:var(--win)}#big.bad h2{color:var(--red)}#big.lvl h2{color:var(--gold);text-shadow:0 0 18px rgba(232,176,75,.5)}#big.info h2{color:var(--acc);text-shadow:0 0 18px var(--accg)}
 #speed{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 16px;display:none;text-align:center;min-width:220px}
-#speed .v{font-family:var(--hd);font-size:42px;font-weight:800;line-height:1}#speed .u{font-size:12px;color:var(--muted);font-family:'Barlow'}
+#speed .v{font-family:var(--hd);font-size:42px;font-weight:800;line-height:1}#speed .u{font-size:12px;color:var(--muted);font-family:'Saira'}
 #speed .sub{display:flex;gap:10px;justify-content:center;font-size:13px;margin-top:3px;white-space:nowrap}
 #limit{position:absolute;left:calc(50% + 128px);bottom:22px;width:48px;height:48px;border-radius:50%;background:#fff;border:5px solid #d22;color:#111;font-family:var(--hd);font-weight:800;display:none;align-items:center;justify-content:center;font-size:20px}
 #ctrlL{position:absolute;left:0;bottom:0;width:42vw;height:62vh;pointer-events:auto}
@@ -28645,7 +28645,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #small{position:absolute;right:calc(196px + env(safe-area-inset-right));bottom:14px;display:flex;flex-direction:column;gap:8px}
 #acts{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:160px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .act{pointer-events:auto;padding:11px 18px;border-radius:14px;background:linear-gradient(165deg,#3dd9ea,#109aad);color:var(--ink);font-family:var(--hd);font-weight:800;font-size:18px;letter-spacing:.3px;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.25) inset,0 0 18px var(--accg);text-align:right;max-width:46vw;animation:tin .25s ease-out;transition:transform .1s}
-.act small{display:block;font-family:'Barlow';font-weight:600;font-size:12px;opacity:.85;letter-spacing:0}
+.act small{display:block;font-family:'Saira';font-weight:600;font-size:12px;opacity:.85;letter-spacing:0}
 .act:active{transform:scale(.95)}
 #steerVis{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:26px;width:230px;height:64px;border-radius:32px;display:none}
 #steerVis i{position:absolute;top:6px;left:calc(50% - 26px);width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfe9ef);box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 14px var(--accg)}
@@ -28747,6 +28747,64 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #job .tx{float:right;margin:-2px -3px 0 8px;padding:0 5px;font-size:13px;opacity:.75;border-radius:6px;background:rgba(255,255,255,.08)}
 #joyVis{width:104px;height:104px}#joyVis i{left:29px;top:29px;width:46px;height:46px}
 #stat .money{transition:color .3s}#stat .money.up{color:#7ff0a0}
+
+/* ---- İNİN v2.0: Arı teması ---- */
+:root{--bg:#0B1326;--panel:rgba(16,26,51,.86);--panel2:rgba(27,42,78,.92);--line:rgba(160,185,235,.17);--fg:#F2F5FA;--muted:#9AA8C7;--acc:#FFC233;--acc2:#E39A0E;--accg:rgba(255,194,51,.3);--ink:#231700;--gold:#FFC233;--red:#FF5E4D;--win:#3FD68B;--hd:'Saira',system-ui,sans-serif;--sk:-9deg}
+html,body{font-stretch:100%}
+#stat .money,.lv,#job b,#big h2,#speed .v,#limit,.pedal,.act,.ph-top,.tab,.card .t,.btn,#menu .logo,#menu h3,#menu .mbtn,.loading,.ttl,#rot,.fl,.achpop .tt,.achpop .nm,.achc .n{font-stretch:78%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05)}
+#stat .money{font-style:italic;font-weight:800;letter-spacing:0}
+.lv{background:var(--acc);color:var(--ink);border-radius:4px;padding:0 8px;font-weight:800;transform:skewX(var(--sk));display:inline-block}
+.bar{background:rgba(255,255,255,.09)}.bar>i{background:var(--acc)}
+#mini{border:2px solid rgba(255,194,51,.75);box-shadow:0 0 0 4px rgba(11,19,38,.6),0 4px 16px rgba(0,0,0,.45)}
+#topbtn{padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);gap:5px}
+.rbtn{background:rgba(27,42,78,.95);border:1px solid var(--line);box-shadow:none;border-radius:8px}
+.rbtn:active{border-color:var(--acc);background:rgba(255,194,51,.18)}
+#small{padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);gap:5px}
+#small.walk{display:none!important}
+#job{border-left:3px solid var(--acc)}#job b{color:var(--acc)}
+.toast{background:rgba(16,26,51,.94);border-left-color:var(--acc);border-radius:8px}
+#big.info h2,#big.lvl h2{color:var(--acc);text-shadow:none}
+#speed{transform:translateX(-50%) skewX(var(--sk));padding:5px 18px 6px;min-width:190px;border-radius:8px;border-bottom:3px solid var(--acc)}
+#speed .in{transform:skewX(calc(var(--sk) * -1))}
+#speed .v{font-style:italic;font-weight:800;font-size:calc(var(--rb) * 1.12);line-height:.95;letter-spacing:-.5px}
+#speed .u{font-family:var(--hd);font-style:italic;font-weight:600;font-size:12px;margin-left:4px;color:var(--muted);letter-spacing:.5px}
+#speed .seg{display:flex;gap:2px;justify-content:center;margin:4px 0 2px}
+#speed .seg i{width:9px;height:4px;border-radius:1px;background:rgba(255,255,255,.12);transform:skewX(var(--sk))}
+#speed .seg i.on{background:var(--acc)}#speed .seg.over i.on{background:var(--red)}
+#speed .sub{color:#d5dcec}
+#limit{left:calc(50% + 112px)}
+.pedal{transform:skewX(var(--sk));border-radius:9px;font-style:italic;font-weight:800;letter-spacing:1.5px;border:0;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 -5px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+#gas{background:linear-gradient(175deg,#FFD25E,#F2A516);color:var(--ink)}
+#brk{background:linear-gradient(175deg,#FF7A67,#C8382A);color:#fff}
+.pedal.on{filter:brightness(1.12);transform:skewX(var(--sk)) translateY(3px) scale(.97);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.18)}
+.act{background:linear-gradient(170deg,#FFD25E,#F2A516);color:var(--ink);border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.38),inset 0 -4px 0 rgba(0,0,0,.14);font-weight:800}
+.btn{background:linear-gradient(170deg,#FFD25E,#F2A516);color:var(--ink);border-radius:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.btn.gray{background:rgba(27,42,78,.95);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.red{background:linear-gradient(170deg,#FF7A67,#C8382A)}
+.price{color:var(--acc)}
+#steerVis i{background:radial-gradient(circle at 35% 30%,#fff,#ffe7a6);box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#joyVis{border-color:rgba(255,194,51,.55);background:rgba(11,19,38,.3)}#joyVis i{background:radial-gradient(circle at 35% 30%,#fff,#ffe7a6)}
+.modal{background:rgba(5,9,20,.62)}
+.phone{background:#0E1730;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.ph-top{background:#13204A;color:var(--acc);font-style:italic;border-bottom:1px solid var(--line)}
+.tabs{background:rgba(5,9,20,.35)}
+.tab.on{color:var(--fg);border-color:var(--acc);text-shadow:none}.tab:active{background:rgba(255,194,51,.12)}
+.card{background:rgba(27,42,78,.55);border-radius:10px}.card:active{border-color:rgba(255,194,51,.5)}
+.achc{background:rgba(27,42,78,.55);border-radius:10px}
+#menu{background:linear-gradient(90deg,rgba(11,19,38,.95) 0%,rgba(11,19,38,.84) 38%,rgba(11,19,38,.15) 70%,rgba(11,19,38,0) 100%)}
+#menu .logo{font-style:italic;font-size:92px;letter-spacing:-1px;text-shadow:none}
+#menu .logo span{color:var(--acc)}
+#menu h3{text-transform:none;letter-spacing:.3px;font-size:21px;color:#c9d2e6}
+#menu .tag{border-color:rgba(255,194,51,.5);color:var(--acc);border-radius:4px}
+#menu .mbtn{border-radius:9px;background:rgba(27,42,78,.92);font-style:italic;transform:skewX(var(--sk))}
+#menu .mbtn > *{transform:skewX(calc(var(--sk) * -1))}
+#menu .mbtn.pri{background:linear-gradient(170deg,#FFD25E,#F2A516);color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 -4px 0 rgba(0,0,0,.14)}
+#menu .mbtn:active{transform:skewX(var(--sk)) translateX(6px) scale(.98)}
+.loading{background:radial-gradient(ellipse at center,#1B2A4E,#0B1326 70%);font-style:italic}
+.loading .b i{background:repeating-linear-gradient(-45deg,#FFC233 0 8px,#231700 8px 14px);box-shadow:none}
+.qr{border-color:var(--acc);box-shadow:0 0 24px var(--accg)}.qr i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+@media (prefers-reduced-motion:reduce){.card,.toast,.act,#menu .box,#menu .mbtn,.phone{animation:none!important}}
 `;
   function K4() {
     let n = document.createElement("style");
@@ -28756,7 +28814,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
       (mi.innerHTML = `
   <div id="stat" class="panel"></div>
   <canvas id="mini" width="264" height="264"></canvas>
-  <div id="topbtn"><div class="rbtn pe" id="bPhone">\u{1F4F1}</div><div class="rbtn pe" id="bJobs">\u{1F4BC}</div><div class="rbtn pe" id="bSet">\u2699\uFE0F</div><div class="rbtn pe" id="bPause">\u23F8</div><div class="rbtn pe" id="bCam">\u{1F3A5}</div></div>
+  <div id="topbtn"><div class="rbtn pe" id="bPhone">\u{1F4F1}</div><div class="rbtn pe" id="bJobs">\u{1F4BC}</div><div class="rbtn pe" id="bSet">\u2699\uFE0F</div><div class="rbtn pe" id="bPause">\u23F8</div></div>
   <div id="job" class="panel"></div>
   <div id="toasts"></div>
   <div id="ctrlL"></div>
@@ -28765,7 +28823,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="hint"></div>
   <div id="speed" class="panel"></div>
   <div id="limit">10</div>
-  <div id="small"><div class="rbtn pe" id="bBell">\u{1F514}</div><div class="rbtn pe" id="bLight">\u{1F4A1}</div></div>
+  <div id="small"><div class="rbtn pe" id="bCam">\u{1F3A5}</div><div class="rbtn pe" id="bBell">\u{1F514}</div><div class="rbtn pe" id="bLight">\u{1F4A1}</div></div>
   <div id="acts"></div>
   <div id="ctrlR"><div class="pedal" id="brk">FREN</div><div class="pedal" id="gas">GAZ</div></div>
   <div id="big" class="panel"></div>
@@ -29040,7 +29098,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
       ((Xe.steerVis.style.display = i ? "block" : "none"),
       (Xe.speed.style.display = i ? "block" : "none"),
       (Xe.ctrlR.style.display = i ? "flex" : "none"),
-      (Xe.small.style.display = i ? "flex" : "none"),
+      (Xe.small.style.display = "flex"),
+      Xe.small.classList.toggle("walk", !i),
       (Xe.hint.textContent =
         x.mode === "walk" && Fe.joyTouch == null ? "Sol tarafa dokunup s\xFCr\xFCkle: y\xFCr\xFC (sona kadar = ko\u015F)" : ""),
       (z3 += n),
@@ -29052,16 +29111,18 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
         r = Math.round(s.batt * 100),
         o = Math.round((x.grad || 0) * 100),
         c = S.ride;
-      Xe.speed.innerHTML = `<div class="v">${a.toFixed(0)}<span class="u"> km/s</span></div><div class="sub"><span style="color:${r < 15 ? "#ff6a5a" : r < 35 ? "#ffc23a" : "#7fe6f2"}">\u{1F50B} %${r}</span><span>${o > 0 ? "\u2B08" : o < 0 ? "\u2B0A" : "\u27A1"} %${Math.abs(o)}</span>${c && !c.own && !c.work ? `<span>\u23F1 ${Math.round(c.mins)} dk \xB7 ${Qn(c.cost)}</span>` : c && c.work ? "<span>\u0130\u015F scooter\u0131</span>" : "<span>Kendi scooter\u0131n</span>"}</div>`;
+      let sg = Math.round(Math.min(1, a / 60) * 14),
+        lm = Rr(x.x, x.z);
+      Xe.speed.innerHTML = `<div class="in"><div class="v">${a.toFixed(0)}<span class="u">km/s</span></div><div class="seg${lm && a > 12 ? " over" : ""}">${"<i class=on></i>".repeat(sg)}${"<i></i>".repeat(14 - sg)}</div><div class="sub"><span style="color:${r < 15 ? "#ff5e4d" : r < 35 ? "#ffc233" : "#7ee2a8"}">\u{1F50B} %${r}</span><span>${o > 0 ? "\u2B08" : o < 0 ? "\u2B0A" : "\u27A1"} %${Math.abs(o)}</span>${c && !c.own && !c.work ? `<span>\u23F1 ${Math.round(c.mins)} dk \xB7 ${Qn(c.cost)}</span>` : c && c.work ? "<span>\u0130\u015F scooter\u0131</span>" : "<span>Kendi scooter\u0131n</span>"}</div></div>`;
       let l = Rr(x.x, x.z);
       Xe.limit.style.display = l ? "flex" : "none";
     } else i || (Xe.limit.style.display = "none");
     if (L3 > 0.2) {
       L3 = 0;
       let s = Dn[t.weather];
-      Xe.stat.innerHTML = `<div class="row"><span class="money">${Qn(t.money)}</span><span class="lv">${V18TS(t.lvl)}</span><div class="bar"><i style="width:${((t.xp / Ur(t.lvl)) * 100).toFixed(0)}%;background:#ffd36a"></i></div></div>
-      <div class="row">\u2B50 ${Math.round(t.score)} <span style="opacity:.6">puan</span> \xB7 \u26A1 <div class="bar"><i style="width:${t.energy}%;background:${t.energy < 20 ? "#ff5a4a" : "#19c3d6"}"></i></div></div>
-      <div class="row">\u{1F4F1} %${Math.round(t.phone)} \xB7 ${s.i} ${A3()} \xB7 G\xFCn ${t.day}${Ci() ? ' \xB7 <b style="color:#19c3d6">PASS</b>' : ""}</div>${V18HUD(t)}`;
+      Xe.stat.innerHTML = `<div class="row"><span class="money">${Qn(t.money)}</span><span class="lv">${V18TS(t.lvl)}</span><div class="bar"><i style="width:${((t.xp / Ur(t.lvl)) * 100).toFixed(0)}%"></i></div></div>
+      <div class="row">\u2B50 ${Math.round(t.score)} <span style="opacity:.6">puan</span> \xB7 \u26A1 <div class="bar"><i style="width:${t.energy}%;background:${t.energy < 20 ? "#ff5e4d" : "#3fd68b"}"></i></div></div>
+      <div class="row">\u{1F4F1} %${Math.round(t.phone)} \xB7 ${s.i} ${A3()} \xB7 G\xFCn ${t.day}${Ci() ? ' \xB7 <b style="color:#ffc233">PASS</b>' : ""}</div>${V18HUD(t)}`;
       let a = S.job,
         r = S.race;
       if (((a || r) && (Xe.job.dataset.t = ""), a)) {
@@ -29641,7 +29702,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           },
         ),
         i(
-          "\u26F0\uFE0F Arazi zorluklar\u0131<div class=\"d\" style=\"font-weight:400;font-family:Barlow;font-size:12px\">Kapal\u0131yken yoku\u015F, \xE7im, arnavut kald\u0131r\u0131m\u0131, kasis, kald\u0131r\u0131m ve ya\u011Fmur seni yava\u015Flatmaz.</div>",
+          "\u26F0\uFE0F Arazi zorluklar\u0131<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">Kapal\u0131yken yoku\u015F, \xE7im, arnavut kald\u0131r\u0131m\u0131, kasis, kald\u0131r\u0131m ve ya\u011Fmur seni yava\u015Flatmaz.</div>",
           [
             [!0, "A\xE7\u0131k"],
             [!1, "Kapal\u0131"],
@@ -29652,7 +29713,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           },
         ),
         i(
-          "\u{1F680} H\u0130\xC7B\u0130R \u015EEY YAVA\u015ELATMASIN<div class=\"d\" style=\"font-weight:400;font-family:Barlow;font-size:12px\">A\xE7\u0131kken \xE7arpma, kald\u0131r\u0131m, kasis, zemin, yoku\u015F, ya\u011Fmur, yaya/ara\xE7 temas\u0131 ve d\xFC\u015F\xFCk batarya \u0130N\u0130N'i yava\u015Flatmaz; batarya %25'in alt\u0131na d\xFC\u015Fmez.</div>",
+          "\u{1F680} H\u0130\xC7B\u0130R \u015EEY YAVA\u015ELATMASIN<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">A\xE7\u0131kken \xE7arpma, kald\u0131r\u0131m, kasis, zemin, yoku\u015F, ya\u011Fmur, yaya/ara\xE7 temas\u0131 ve d\xFC\u015F\xFCk batarya \u0130N\u0130N'i yava\u015Flatmaz; batarya %25'in alt\u0131na d\xFC\u015Fmez.</div>",
           [
             [!0, "A\xE7\u0131k"],
             [!1, "Kapal\u0131"],
@@ -29663,7 +29724,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
           },
         ),
         i(
-          "\u{1F46E} Cezalar<div class=\"d\" style=\"font-weight:400;font-family:Barlow;font-size:12px\">Kapal\u0131yken h\u0131z s\u0131n\u0131r\u0131, park, \xE7arpma, revir ve taksi \xFCcreti yok; puan\u0131n d\xFC\u015Fmez.</div>",
+          "\u{1F46E} Cezalar<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">Kapal\u0131yken h\u0131z s\u0131n\u0131r\u0131, park, \xE7arpma, revir ve taksi \xFCcreti yok; puan\u0131n d\xFC\u015Fmez.</div>",
           [
             [!0, "A\xE7\u0131k"],
             [!1, "Kapal\u0131"],
@@ -30029,9 +30090,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   }
   function th(n, e, t) {
     let i =
-      Bt(`<div id="menu"><div class="box"><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v1.9</div>
+      Bt(`<div id="menu"><div class="box"><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.0</div>
     ${n ? '<div class="mbtn pri" id="mc"><i>\u25B6</i>Devam et</div>' : ""}<div class="mbtn ${n ? "" : "pri"}" id="mn"><i>${n ? "\uFF0B" : "\u25B6"}</i>${n ? "Yeni oyun" : "Ba\u015Fla"}</div><div class="mbtn" id="mh"><i>?</i>Nas\u0131l oynan\u0131r</div>
-    <div class="foot">v1.9.1 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
+    <div class="foot">v2.0.0 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
     (mi.appendChild(i), mi.classList.add("inmenu"), (S.inMenu = !0));
     let s = i.querySelector(".box");
     i.addEventListener("pointermove", (r) => {
