@@ -132,6 +132,9 @@ kendi bilgisayar + tünel (bilgisayar açık kalmalı) elendi.
 - **İşletme ve filo geliri** sunucuda **gerçek zamana** göre, tembel hesapla: bir işletmenin geliri yalnızca biri ona
   dokunduğunda (sahibi bağlanınca, kasayı toplayınca, yükseltince, her 5 dakikada bir toplu güncelleme) son güncellemeden
   bu yana geçen süreye göre hesaplanır. Böylece sahibi çevrimdışıyken de işler ve sunucu boşta çalışmaz.
+  **Çevrimdışı tavanı (kullanıcı kararı, 2026-11-30):** oyuncu bağlantısı kesildikten sonra işletmeleri ve filosu en fazla
+  **8 gerçek saat** daha kazanır (`ekonomi.json` → `online.cevrimdisiTavanSaat`); sonrası oyuncu yeniden bağlanana kadar
+  birikmez. Amaç teslimatın (sürüşün) online gelirde belirgin pay (~%30–40) tutması.
   Açılış saatleri ve yoğunluk için "oyun saati" yerine dönem başından itibaren işleyen ortak bir **kampüs saati**
   kullanılır (1 gerçek saat = 9 kampüs saati; herkes için aynı). Oyuncunun ekranındaki gün/gece kendi cihazında akar.
 - Bu yapı sunucuyu az yükler: eylemler dakikada birkaç tane, hesaplar küçük (15 oyuncu × 44 işletme).
