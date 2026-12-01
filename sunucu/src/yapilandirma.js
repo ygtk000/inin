@@ -16,11 +16,16 @@
 //   kendi dükkanın: 1.25
 export const PBKDF2_YINELEME = 100000;
 const yapilandirma = {
+  "girisSinir": {
+    "hata": 5,
+    "saniye": 60
+  },
   "buyumeVergisi": 0.09,
   "yetismeTavan": 0.5,
   "kampusSaatHizi": 9,
   "kampusBaslangicSaati": 8,
   "cevrimdisiTavanSaat": 8,
+  "bostaDakika": 10,
   "baslangicPara": 500,
   "xpMesajTavan": 1000,
   "siklik": {
@@ -28,7 +33,6 @@ const yapilandirma = {
     "haftalikGorev": 3,
     "kuryeLigi": 2,
     "yaris": 30,
-    "rozet": 60,
     "ariOdulu": [
       10,
       20,
@@ -482,7 +486,7 @@ const yapilandirma = {
       "tavan": 5000
     },
     "Rozet: ": {
-      "tavan": 150,
+      "tavan": 20000,
       "onek": true
     },
     "İstasyon park indirimi": {
@@ -817,6 +821,183 @@ const yapilandirma = {
     "maxX": 1230,
     "minZ": -725,
     "maxZ": 755
+  },
+  "rozetler": {
+    "ilk_surus": {
+      "ad": "İlk sürüş",
+      "para": 20,
+      "xp": 10
+    },
+    "ilk_is": {
+      "ad": "İlk teslimat",
+      "para": 40,
+      "xp": 20
+    },
+    "is10": {
+      "ad": "Kurye çirağı",
+      "para": 120,
+      "xp": 40
+    },
+    "is50": {
+      "ad": "Kampüs kuryesi",
+      "para": 350,
+      "xp": 80
+    },
+    "is150": {
+      "ad": "Efsane kurye",
+      "para": 900,
+      "xp": 150
+    },
+    "km5": {
+      "ad": "Yolun başı",
+      "para": 50,
+      "xp": 20
+    },
+    "km25": {
+      "ad": "Yol kurdu",
+      "para": 150,
+      "xp": 50
+    },
+    "km100": {
+      "ad": "Maratoncu",
+      "para": 500,
+      "xp": 120
+    },
+    "sv5": {
+      "ad": "Yükselen yıldız",
+      "para": 120,
+      "xp": 0
+    },
+    "sv10": {
+      "ad": "Usta sürücü",
+      "para": 350,
+      "xp": 0
+    },
+    "para1k": {
+      "ad": "Cebin dolu",
+      "para": 60,
+      "xp": 20
+    },
+    "para10k": {
+      "ad": "İNİN zengini",
+      "para": 400,
+      "xp": 100
+    },
+    "sarj5": {
+      "ad": "Şarj ustası",
+      "para": 100,
+      "xp": 40
+    },
+    "hiz": {
+      "ad": "Rüzgar gibi",
+      "para": 40,
+      "xp": 20
+    },
+    "kask": {
+      "ad": "Önce güvenlik",
+      "para": 30,
+      "xp": 10
+    },
+    "kendi": {
+      "ad": "Kendi scooter'ım",
+      "para": 150,
+      "xp": 50
+    },
+    "kesif5": {
+      "ad": "Kâşif",
+      "para": 60,
+      "xp": 30
+    },
+    "kesif15": {
+      "ad": "Kampüs rehberi",
+      "para": 220,
+      "xp": 80
+    },
+    "kesifall": {
+      "ad": "Ayazağa'nın ta kendisi",
+      "para": 600,
+      "xp": 200
+    },
+    "seri5": {
+      "ad": "Seri teslimat",
+      "para": 120,
+      "xp": 40
+    },
+    "seri10": {
+      "ad": "Durdurulamaz",
+      "para": 300,
+      "xp": 80
+    },
+    "gece": {
+      "ad": "Gece kuşu",
+      "para": 50,
+      "xp": 20
+    },
+    "yaris": {
+      "ad": "Pist canavarı",
+      "para": 80,
+      "xp": 30
+    },
+    "v18biz1": {
+      "ad": "İlk dükkan",
+      "para": 200,
+      "xp": 50
+    },
+    "v18biz10": {
+      "ad": "Kampüs patronu",
+      "para": 2000,
+      "xp": 200
+    },
+    "v18biz44": {
+      "ad": "Kampüsün sahibi",
+      "para": 20000,
+      "xp": 1000
+    },
+    "v18filo10": {
+      "ad": "Filo patronu",
+      "para": 1500,
+      "xp": 150
+    },
+    "v18filo50": {
+      "ad": "Mobilite devi",
+      "para": 8000,
+      "xp": 500
+    },
+    "v18ari10": {
+      "ad": "Arı avcısı",
+      "para": 300,
+      "xp": 60
+    },
+    "v18ari40": {
+      "ad": "Kovan tamam",
+      "para": 3000,
+      "xp": 300
+    },
+    "v18doc": {
+      "ad": "Doçent",
+      "para": 1500,
+      "xp": 0
+    },
+    "v18prof": {
+      "ad": "Profesör",
+      "para": 3000,
+      "xp": 0
+    },
+    "v18rektor": {
+      "ad": "Rektör",
+      "para": 10000,
+      "xp": 0
+    },
+    "v18lig": {
+      "ad": "Lig şampiyonu",
+      "para": 1000,
+      "xp": 150
+    },
+    "v18hayalet": {
+      "ad": "Kendini geç",
+      "para": 300,
+      "xp": 60
+    }
   }
 };
 export default yapilandirma;

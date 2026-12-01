@@ -7,7 +7,7 @@ import {
   kampusGunu, kampusSaatFarki, kasaSiniri, isletmeSeviyeSarti, isletmeVarMi, bolgeTuru, puanKaydir, seviyeXp,
 } from "./ekonomi.js";
 import * as D from "./db.js";
-import { kalicilariBirlestir } from "./donem.js";
+import { kalicilariBirlestir, rozetGecerli } from "./donem.js";
 
 const SAAT_MS = 3600000;
 export const TIK_MS = 5 * 60000; // bağlı oyuncuların gelir yayını aralığı
@@ -110,7 +110,7 @@ export function profilGorunum(sql, donemId, oyuncuId, simdi) {
       own[g] = h;
     }
     const ach = nesne(d.ach);
-    for (const [k, v] of Object.entries(oku(o.rozetler))) if (/^[a-z0-9_]{1,40}$/i.test(k) && !Object.hasOwn(ach, k)) ach[k] = v;
+    for (const [k, v] of Object.entries(oku(o.rozetler))) if (rozetGecerli(k, v) && !Object.hasOwn(ach, k)) ach[k] = v;
     d.ach = ach;
   }
   return d;
@@ -150,13 +150,21 @@ export function kaydetIsle(sql, donemId, oyuncuId, profil, simdi) {
 
 // ---- tembel gelir ----
 
+/** Oyuncu bağlı ama son oyun eyleminden (`son_gorulme`) beri `bostaDakika` geçti mi (R12)? */
+export function bostaMi(sql, oyuncuId, simdi) {
+  return simdi - D.oyuncuSonGorulme(sql, oyuncuId) >= cfg.bostaDakika * 60000;
+}
+
 /**
- * Gelirin işleyebileceği son an: bağlıyken `simdi`, değilse son görülme + çevrimdışı tavanı (8 sa).
- * Her durumda dönem sonunu aşmaz.
+ * Gelirin işleyebileceği son an. `son_gorulme` = son oyun eylemi (para/teslim/eylem ya da merhaba; kaydet ve xp değil).
+ * Bağlı ve etkinken `simdi`; bağlı değilse ya da bağlı ama `bostaDakika`dır eylemsizse (R12) son eylem + çevrimdışı
+ * tavanı (8 sa). Her durumda dönem sonunu aşmaz.
  */
 export function tahakkukSonu(sql, donem, oyuncuId, simdi, cevrimici) {
   let son = Math.min(simdi, donem.bitis);
-  if (!cevrimici) son = Math.min(son, D.oyuncuSonGorulme(sql, oyuncuId) + cfg.cevrimdisiTavanSaat * SAAT_MS);
+  if (!cevrimici || bostaMi(sql, oyuncuId, simdi)) {
+    son = Math.min(son, D.oyuncuSonGorulme(sql, oyuncuId) + cfg.cevrimdisiTavanSaat * SAAT_MS);
+  }
   return son;
 }
 
@@ -259,7 +267,8 @@ export function ortancaNetHesapla(sql, donemId) {
 
 /**
  * `para{d, sebep, ref?}`. d ≤ 0 ve `ref` verilirse sunucu fiyatıyla satın alma (otorite alanı değişir; d yok sayılır):
- *   "items.helmet|holder|gloves|bag|powerbank", "own", "upg.motor|batt|fren|lastik|susp|chip", "gar.model.<model>".
+ *   "items.helmet|holder|gloves|bag|powerbank", "own", "upg.motor|batt|fren|lastik|susp|chip", "gar.model.<model>";
+ *   "items.powerbank.kullan" bir powerbank tüketir (yoksa `bos`).
  * Aksi hâlde defter denetimi (pozitifte sunucunun seviyesiyle). Dönüş: {bakiye, ref?, degisen?} ya da {red}.
  */
 export function paraIsle(sql, donem, oyuncuId, m, simdi) {
@@ -275,7 +284,7 @@ export function paraIsle(sql, donem, oyuncuId, m, simdi) {
     const k = defterDenetle(m.sebep, m.d, { para: d.money, sv: d.lvl });
     if (!k.ok) return { red: typeof m.d === "number" && m.d < 0 ? "para" : "defter" };
     if (k.d > 0) {
-      const s = siklik(d, m.sebep, m.ref, donem, simdi);
+      const s = siklik(d, m.sebep, m.ref, donem, simdi, k.d);
       if (typeof s === "string") return { red: s };
       s();
     }
@@ -292,7 +301,7 @@ const SERI_ODUL = [5, 10, 15, 20, 30]; // istemcide seri ödülü verilen seri d
  * Pozitif `para` sebeplerinin sıklık sınırı (yalnız sunucu sayaçları, `_s`; dönemle birlikte sıfırlanır).
  * Dönüş: hata sebebi (dize) ya da sayaçları işleyen işlev.
  */
-function siklik(d, sebep, ref, donem, simdi) {
+function siklik(d, sebep, ref, donem, simdi, tutar) {
   const s = d._s, S = cfg.siklik;
   const kimlik = (x) => ((typeof x === "string" && x.length > 0 && x.length <= 64) || Number.isInteger(x) ? String(x) : null);
   const tekSefer = (grup, id, max) => {
@@ -331,7 +340,18 @@ function siklik(d, sebep, ref, donem, simdi) {
     case "İstasyon park indirimi":
       return sayac("park", Math.floor(kampusSaatFarki(donem.baslangic, simdi)), S.istasyonParkSaat);
   }
-  if (sebep.startsWith("Rozet: ")) return tekSefer("rozet", sebep.slice(7, 71), S.rozet);
+  if (sebep.startsWith("Rozet: ")) {
+    // R11: yalnız app.js rozet tablosundaki rozet, tablodaki tam tutar, dönemde rozet başına bir kez; XP'si burada verilir
+    const R = cfg.rozetler;
+    let id = null;
+    if (ref !== undefined) id = typeof ref === "string" && Object.hasOwn(R, ref) ? ref : null;
+    else id = Object.keys(R).find((k) => "Rozet: " + R[k].ad === sebep) ?? null;
+    if (id === null || "Rozet: " + R[id].ad !== sebep) return "ref";
+    if (tutar !== R[id].para) return "defter";
+    const f = tekSefer("rozet", id, Object.keys(R).length);
+    if (typeof f === "string") return f;
+    return () => { f(); xpEkle(d, R[id].xp); };
+  }
   return "defter"; // beyaz listede olup burada sınırı tanımlanmamış sebep yok sayılır
 }
 
@@ -349,6 +369,12 @@ function satinAl(d, ref) {
     if (d.items[b]) return { hata: "zaten" };
     if ((h = ode(cfg.magaza[ESYA[b]], ESYA_SEVIYE[b] || 1))) return { hata: h };
     d.items[b] = true;
+    return { degisen: { items: d.items } };
+  }
+  if (ref === "items.powerbank.kullan") { // tüketim: d yok sayılır, para değişmez
+    const n = Number(d.items.powerbank) || 0;
+    if (n < 1) return { hata: "bos" };
+    d.items.powerbank = n - 1;
     return { degisen: { items: d.items } };
   }
   if (ref === "items.powerbank") {
@@ -416,6 +442,11 @@ export function xpIsle(sql, donem, oyuncuId, m, simdi) {
 export function teslimIsle(sql, donem, oyuncuId, m, simdi, ortanca) {
   if (!donem || m.donem === undefined || m.donem !== donem.id || simdi >= donem.bitis) return { red: "donem" };
   if (typeof m.isId !== "string" || !m.isId || m.isId.length > 64) return { red: "gecersiz" };
+  if (typeof m.tur !== "string" || m.tur.length > 16) return { red: "gecersiz" };
+  if (m.seri !== undefined && !(Number.isInteger(m.seri) && m.seri >= 0)) return { red: "gecersiz" };
+  if (m.ek !== undefined && (!m.ek || typeof m.ek !== "object" || Array.isArray(m.ek) || typeof m.ek.k !== "string" || typeof m.ek.id !== "string")) {
+    return { red: "gecersiz" };
+  }
   if (D.teslimatVarMi(sql, donem.id, oyuncuId, m.isId)) return { red: "tekrar" };
   const sayi = (x) => typeof x === "number" && Number.isFinite(x);
   if (![m.ucret, m.sure, m.ax, m.az, m.bx, m.bz].every(sayi) || m.ucret < 0 || m.sure < 0) return { red: "gecersiz" };
@@ -648,7 +679,7 @@ export const EYLEM_ADLARI = Object.keys(EYLEMLER);
  * Bir eylemi uygular (oyuncu bağlıyken çağrılır: gelir `simdi`ye kadar işlenir).
  * Dönüş: {ok, hata?, bakiye, degisen, yayin?, tutar?, fiyat?}. Hata durumunda hiçbir şey yazılmaz.
  */
-export async function eylemUygula(sql, oyuncuId, donemId, ad, arg, simdi) {
+export function eylemUygula(sql, oyuncuId, donemId, ad, arg, simdi) {
   const donem = donemOku(sql, donemId);
   if (!donem || simdi >= donem.bitis) return { ok: false, hata: "donem", bakiye: null, degisen: {} };
   hesapla(sql, donem, oyuncuId, Math.min(simdi, donem.bitis), simdi);

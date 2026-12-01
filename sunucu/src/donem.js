@@ -1,6 +1,7 @@
 // Dönem takvimi, sıfırlama, şampiyonlar.
 // Sınır: her Pazartesi ve Perşembe 19:00 TSİ (UTC+3, yaz saati yok) = 16:00 UTC.
 import { netDeger } from "./ekonomi.js";
+import cfg from "./yapilandirma.js";
 
 const GUN = 86400000;
 const SINIR_SAAT = 16 * 3600000;
@@ -93,11 +94,12 @@ export async function donemKapat(sql, donemId, simdi) {
 /**
  * Kalıcı varlıkları profilden `oyuncu` satırına birleştirir (yalnızca ekler):
  *  - kozmetikler: durum.v18.gar.own[grup][sıra]=1, grup "model" HARİÇ (modeller sıfırlanır)
- *  - rozetler: durum.ach
+ *  - rozetler: durum.ach (yalnız rozet tablosundaki kimlikler, sayı değerler; `rozetGecerli`)
  */
 const KOZ_GRUPLARI = new Set(["col", "hood", "pants", "hel", "hair", "light", "trail", "bell"]);
 const SIRA_DESENI = /^\d{1,3}$/;
-const ROZET_DESENI = /^[a-z0-9_]{1,40}$/i;
+/** Kalıcı rozet: yalnız app.js rozet tablosundaki kimlikler, değer sayı (istemcinin kazanıldığı gün). */
+export const rozetGecerli = (k, v) => Object.hasOwn(cfg.rozetler, k) && typeof v === "number" && Number.isFinite(v);
 const YASAK = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"]);
 
 export function kalicilariBirlestir(sql, oyuncuId, durum) {
@@ -114,6 +116,7 @@ export function kalicilariBirlestir(sql, oyuncuId, durum) {
   };
   const koz = oku(o.kozmetikler);
   const roz = oku(o.rozetler);
+  for (const [k, v] of Object.entries(roz)) if (!rozetGecerli(k, v)) delete roz[k]; // eski/bozuk veri de süzülür
   for (const g of Object.keys(koz)) {
     const t = Object.create(null);
     if (koz[g] && typeof koz[g] === "object") for (const [i, v] of Object.entries(koz[g])) if (v && SIRA_DESENI.test(i)) t[i] = 1;
@@ -131,7 +134,7 @@ export function kalicilariBirlestir(sql, oyuncuId, durum) {
   }
   const ach = durum && durum.ach;
   if (ach && typeof ach === "object") {
-    for (const [k, v] of Object.entries(ach)) if (ROZET_DESENI.test(k) && !YASAK.has(k) && !(k in roz)) roz[k] = v;
+    for (const [k, v] of Object.entries(ach)) if (rozetGecerli(k, v) && !YASAK.has(k) && !(k in roz)) roz[k] = v;
   }
   sql.exec("UPDATE oyuncu SET kozmetikler = ?, rozetler = ? WHERE id = ?", JSON.stringify(koz), JSON.stringify(roz), oyuncuId);
 }

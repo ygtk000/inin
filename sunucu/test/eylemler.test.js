@@ -34,7 +34,8 @@ async function baglan(anahtar) {
     bekleyen.push({ pred, coz });
     setTimeout(() => red(new Error("mesaj gelmedi")), 3000);
   });
-  ws.yolla = (o) => ws.send(JSON.stringify(o));
+  // para ve kaydet dönem kimliği ister (sunucu başka dönemin mesajını atar); testlerde verilmezse eklenir
+  ws.yolla = (o) => ws.send(JSON.stringify((o.t === "para" || o.t === "kaydet") && !("donem" in o) && ws.ilk ? { ...o, donem: ws.ilk.donem.id } : o));
   let no = 0;
   ws.eylem = (ad, arg) => { const n = ++no; ws.yolla({ t: "eylem", no: n, ad, arg }); return ws.bekle((m) => m.t === "sonuc" && m.no === n); };
   ws.yolla({ t: "merhaba", anahtar });
@@ -333,7 +334,8 @@ describe("tembel gelir", () => {
       expect(g.kaynak).toBe("cevrimdisi");
       expect(g.tutar).toBeCloseTo(beklenen, 1);
       expect(g.bakiye.para).toBeCloseTo(beklenen, 1);
-      await bariyer(ws);
+      ws.yolla({ t: "xp", d: 1, sebep: "bariyer" }); // dönem bitmiş olabilir: red de bariyer sayılır
+      await ws.bekle((m) => m.t === "bakiye" || m.t === "red");
       expect(ws.kutu.filter((m) => m.t === "gelir")).toHaveLength(0); // tek mesaj
       const r = await isletmeSatiri("otokuzey");
       expect(r.puan).toBeCloseTo(puanKaydir(4, 0, kampusSaatFarki(T0, son)), 6);
@@ -366,16 +368,19 @@ describe("tembel gelir", () => {
 describe("çevrimdışı tavanı ve maaşlar (birim)", () => {
   const filo = (staff, z = {}) => ({ lic: 1, staff, z, today: 0, total: 0, pend: 0 });
 
-  it("tahakkukSonu: bağlıyken şimdi, değilse son görülme + 8 sa, dönem sonunu aşmaz", async () => {
+  it("tahakkukSonu: bağlı ve etkinken şimdi, değilse (ya da 10 dk eylemsizse) son eylem + 8 sa, dönem sonunu aşmaz", async () => {
     await icinde((_i, sql, d) => {
       const id = sql.exec("SELECT id FROM oyuncu WHERE ad = 'donen'").toArray()[0].id;
       const T0 = d.baslangic + 1000;
       sql.exec("UPDATE oyuncu SET son_gorulme = ? WHERE id = ?", T0, id);
       const don = { ...d, bitis: T0 + 1000 * SAAT };
-      expect(tahakkukSonu(sql, don, id, T0 + 100 * SAAT, true)).toBe(T0 + 100 * SAAT);
+      const bosta = cfg.bostaDakika * 60000;
+      expect(tahakkukSonu(sql, don, id, T0 + bosta - 1, true)).toBe(T0 + bosta - 1); // bağlı, etkin
+      expect(tahakkukSonu(sql, don, id, T0 + 100 * SAAT, true)).toBe(T0 + 8 * SAAT); // bağlı ama boşta (R12)
       expect(tahakkukSonu(sql, don, id, T0 + 100 * SAAT, false)).toBe(T0 + 8 * SAAT);
       expect(tahakkukSonu(sql, don, id, T0 + 2 * SAAT, false)).toBe(T0 + 2 * SAAT);
       expect(tahakkukSonu(sql, { ...d, bitis: T0 + SAAT }, id, T0 + 100 * SAAT, true)).toBe(T0 + SAAT);
+      expect(tahakkukSonu(sql, { ...d, bitis: T0 + SAAT }, id, T0 + 5 * 60000, true)).toBe(T0 + 5 * 60000);
     });
   });
 
@@ -546,8 +551,9 @@ describe("defter sıklık sınırları", () => {
     expect(await para(ws, 100, "Yarış ödülü", "pist1:gold")).toEqual({ t: "red", sebep: "tekrar" });
     expect((await para(ws, 1000, "Kurye ligi ödülü", "h1")).t).toBe("bakiye");
     expect(await para(ws, 1000, "Kurye ligi ödülü", "h1")).toEqual({ t: "red", sebep: "tekrar" });
-    expect((await para(ws, 100, "Rozet: İlk teslimat")).t).toBe("bakiye");
-    expect(await para(ws, 100, "Rozet: İlk teslimat")).toEqual({ t: "red", sebep: "tekrar" });
+    const ilkIs = cfg.rozetler.ilk_is.para;
+    expect((await para(ws, ilkIs, "Rozet: İlk teslimat")).t).toBe("bakiye");
+    expect(await para(ws, ilkIs, "Rozet: İlk teslimat")).toEqual({ t: "red", sebep: "tekrar" });
     expect(await para(ws, 75, "Altın Arı", 99)).toEqual({ t: "red", sebep: "ref" });
     expect(await para(ws, 500, "Arı ödülü", 10)).toEqual({ t: "red", sebep: "siklik" });
     for (let i = 0; i < 10; i++) expect((await para(ws, 75, "Altın Arı", i)).t).toBe("bakiye");

@@ -1,14 +1,17 @@
 import { DurableObject } from "cloudflare:workers";
-import { PBKDF2_YINELEME } from "./yapilandirma.js";
-import { sifreOzet, yeniOturum, oturumOzeti, rastgeleBayt, hex, hexten, esit, AD_DESENI, SIFRE_EN_AZ } from "./kimlik.js";
+import cfg, { PBKDF2_YINELEME } from "./yapilandirma.js";
+import {
+  sifreOzet, yeniOturum, oturumOzeti, rastgeleBayt, hex, hexten, esit, davetEsit, DenemeSiniri, AD_DESENI, SIFRE_EN_AZ,
+} from "./kimlik.js";
 import { sonrakiSifirlama, donemKapat, donemAc, donemHazirla, suankiDonem } from "./donem.js";
 import { semaKur, oyuncuBul, oyuncuEkle, oturumEkle, oturumBul, oyuncuSonGorulmeYaz } from "./db.js";
 import {
   TIK_MS, eylemUygula, hesapla, tahakkukSonu, zamanIlerlet, profilGorunum, isletmeHaritasi, kaydetIsle, paraIsle, xpIsle,
-  teslimIsle, ortancaNetHesapla, bakiye, profilHazirla,
+  teslimIsle, ortancaNetHesapla, bakiye, profilHazirla, bostaMi,
 } from "./eylemler.js";
 
 const MESAJ_EN_BUYUK = 256 * 1024; // daha büyük mesajlar yok sayılır (kaydet boyut sınırı)
+export const API_GOVDE_EN_BUYUK = 2048; // /api/* gövdesi (bayt); fazlası 413
 
 const json = (o, init) =>
   new Response(JSON.stringify(o), { ...init, headers: { "Content-Type": "application/json", ...(init && init.headers) } });
@@ -18,6 +21,8 @@ export class Kampus extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     semaKur(this.sql);
+    // Giriş/kayıt deneme sınırı: PBKDF2'den ÖNCE denetlenir (CPU ve şifre tahmini).
+    this.sinir = new DenemeSiniri(cfg.girisSinir.hata, cfg.girisSinir.saniye * 1000);
     // İlk kurulumda dönem ve alarm hazır olsun.
     ctx.blockConcurrencyWhile(() => this.hazirla());
   }
@@ -78,7 +83,24 @@ export class Kampus extends DurableObject {
     return m;
   }
 
-  /** Bağlı oyuncunun gelirini şimdiye kadar işler ve varsa `gelir` yollar. */
+  /** Atomik yazım: işlev hata atarsa o mesajın bütün SQL yazımları geri alınır. */
+  atomik(f) { return this.ctx.storage.transactionSync(f); }
+
+  /**
+   * Oyun eylemi (para, teslim, eylem; kaydet ve xp DEĞİL) geldi: oyuncu etkin sayılır (R12).
+   * `bostaDakika`dır eylemsizse önce gelir tavanla (son eylem + 8 sa) işlenir, aradaki boşluk atlanır; sonra son eylem = şimdi.
+   */
+  etkinlik(ws, oyuncuId, d, simdi) {
+    if (bostaMi(this.sql, oyuncuId, simdi)) {
+      const g = hesapla(this.sql, d, oyuncuId, tahakkukSonu(this.sql, d, oyuncuId, simdi, true), simdi);
+      zamanIlerlet(this.sql, d, oyuncuId, simdi);
+      const m = this.gelirMesaji(g, "zaman", oyuncuId);
+      if (m) this.gonder(ws, m);
+    }
+    oyuncuSonGorulmeYaz(this.sql, oyuncuId, simdi);
+  }
+
+  /** Bağlı oyuncunun gelirini şimdiye kadar (boştaysa tavanla) işler ve varsa `gelir` yollar. */
   gelirIsle(ws, oyuncuId, kaynak) {
     const d = suankiDonem(this.sql);
     const simdi = this.simdi();
@@ -105,12 +127,23 @@ export class Kampus extends DurableObject {
     return anahtar;
   }
 
-  async kayit(g) {
+  /** Sınır aşıldıysa 429 yanıtı, değilse null. */
+  sinirli(anahtarlar, simdi) {
+    return anahtarlar.some((k) => this.sinir.asildi(k, simdi)) ? json({ hata: "cok" }, { status: 429 }) : null;
+  }
+
+  async kayit(g, ip) {
+    // IP başına her kayıt denemesi sayılır (başarılı kayıt da PBKDF2 çalıştırır); IP yoksa (yalnız yerel/test) sınır yok.
+    const simdi = this.simdi();
+    const ipK = ip ? "k:" + ip : null;
+    const dur = this.sinirli([ipK], simdi);
+    if (dur) return dur;
+    this.sinir.hata(ipK, simdi);
     const ad = typeof g.ad === "string" ? g.ad : "";
     if (!AD_DESENI.test(ad)) return json({ hata: "ad" }, { status: 400 });
     if (typeof g.sifre !== "string" || g.sifre.length < SIFRE_EN_AZ) return json({ hata: "sifre" }, { status: 400 });
     const davet = this.env.DAVET_KODU;
-    if (!davet || typeof g.davet !== "string" || !esit(g.davet, davet)) return json({ hata: "davet" }, { status: 400 });
+    if (!davet || typeof g.davet !== "string" || !(await davetEsit(g.davet, davet))) return json({ hata: "davet" }, { status: 400 });
     if (oyuncuBul(this.sql, ad.toLowerCase())) return json({ hata: "alinmis" }, { status: 400 });
     const tuz = rastgeleBayt(16);
     const ozet = await sifreOzet(g.sifre, tuz, PBKDF2_YINELEME);
@@ -119,13 +152,24 @@ export class Kampus extends DurableObject {
     return json({ anahtar: await this.oturumAc(id), ad });
   }
 
-  async giris(g) {
-    const hatali = () => json({ hata: "hatali" }, { status: 401 });
+  async giris(g, ip) {
+    const simdi = this.simdi();
+    // Kullanıcı adı ve IP başına başarısız deneme sınırı; aşıldıysa PBKDF2 hiç çalışmaz.
+    const adK = typeof g.ad === "string" ? "a:" + g.ad.toLowerCase().slice(0, 32) : null;
+    const ipK = ip ? "i:" + ip : null;
+    const dur = this.sinirli([adK, ipK], simdi);
+    if (dur) return dur;
+    const hatali = () => {
+      this.sinir.hata(adK, simdi);
+      this.sinir.hata(ipK, simdi);
+      return json({ hata: "hatali" }, { status: 401 });
+    };
     if (typeof g.ad !== "string" || typeof g.sifre !== "string") return hatali();
     const o = oyuncuBul(this.sql, g.ad.toLowerCase());
     if (!o || o.askida) return hatali();
     const ozet = await sifreOzet(g.sifre, hexten(o.tuz), o.yineleme);
     if (!esit(ozet, o.sifre_ozet)) return hatali();
+    this.sinir.temizle(adK);
     return json({ anahtar: await this.oturumAc(o.id), ad: o.ad });
   }
 
@@ -134,10 +178,13 @@ export class Kampus extends DurableObject {
 
     if (yol === "/api/kayit" || yol === "/api/giris") {
       if (req.method !== "POST") return json({ hata: "yontem" }, { status: 405 });
+      const metin = await req.text();
+      if (new TextEncoder().encode(metin).length > API_GOVDE_EN_BUYUK) return json({ hata: "buyuk" }, { status: 413 });
       let g;
-      try { g = await req.json(); } catch { g = null; }
-      if (!g || typeof g !== "object") g = {};
-      return yol === "/api/kayit" ? this.kayit(g) : this.giris(g);
+      try { g = JSON.parse(metin); } catch { g = null; }
+      if (!g || typeof g !== "object" || Array.isArray(g)) g = {};
+      const ip = req.headers.get("CF-Connecting-IP");
+      return yol === "/api/kayit" ? this.kayit(g, ip) : this.giris(g, ip);
     }
 
     if (yol === "/saglik") return json({ ok: true, donem: null });
@@ -167,22 +214,44 @@ export class Kampus extends DurableObject {
     if (m && m.t === "merhaba") return this.merhaba(ws, m);
     if (!kim) return ws.send(JSON.stringify({ t: "hata", kod: "giris" }));
     if (!m) return;
+    try {
+      this.mesajIsle(ws, kim.oyuncuId, m);
+    } catch (e) {
+      // Bir mesajın hatası öbürlerini bozmasın: istemci yanıtları sırayla eşlediği için her zaman yanıt verilir.
+      console.error("mesaj hatası", m.t, e && e.stack ? e.stack : e);
+      if (m.t === "eylem") this.gonder(ws, { t: "sonuc", no: m.no, ok: false, hata: "hata", degisen: {} });
+      else if (m.t === "teslim") this.gonder(ws, { t: "red", sebep: "hata", ...(typeof m.isId === "string" ? { isId: m.isId } : {}) });
+      else if (m.t === "para" || m.t === "xp") this.gonder(ws, { t: "red", sebep: "hata" });
+    }
+  }
+
+  /** Oturumlu oyuncunun mesajı (eşzamanlı; her yazan dal atomik). Hata atarsa çağıran yanıtlar. */
+  mesajIsle(ws, id, m) {
     const d = suankiDonem(this.sql);
     const simdi = this.simdi();
-    const id = kim.oyuncuId;
+    const bitti = simdi >= d.bitis; // dönem süresi doldu, kapanış alarmı bekliyor
     const yanit = (r) => this.gonder(ws, r.red ? { t: "red", sebep: r.red } : { t: "bakiye", ...r.bakiye, ...(r.ref !== undefined ? { ref: r.ref } : {}), ...(r.degisen ? { degisen: r.degisen } : {}) });
     switch (m.t) {
-      case "kaydet": return kaydetIsle(this.sql, d.id, id, m.profil, simdi);
-      case "para": return yanit(paraIsle(this.sql, d, id, m, simdi));
-      case "xp": return yanit(xpIsle(this.sql, d, id, m, simdi));
+      case "kaydet": // başka dönemin (ya da dönemsiz) kaydı yok sayılır
+        if (m.donem !== d.id || bitti) return;
+        return this.atomik(() => kaydetIsle(this.sql, d.id, id, m.profil, simdi));
+      case "para":
+        if (m.donem !== d.id || bitti) return yanit({ red: "donem" });
+        return yanit(this.atomik(() => { this.etkinlik(ws, id, d, simdi); return paraIsle(this.sql, d, id, m, simdi); }));
+      case "xp":
+        if (bitti) return yanit({ red: "donem" });
+        return yanit(this.atomik(() => xpIsle(this.sql, d, id, m, simdi)));
       case "teslim": {
-        const r = teslimIsle(this.sql, d, id, m, simdi, this.ortancaNet(simdi));
+        const r = this.atomik(() => { this.etkinlik(ws, id, d, simdi); return teslimIsle(this.sql, d, id, m, simdi, this.ortancaNet(simdi)); });
         if (r.red) return this.gonder(ws, { t: "red", sebep: r.red, ...(typeof m.isId === "string" ? { isId: m.isId } : {}) });
         return this.gonder(ws, { t: "bakiye", ...r.bakiye, degisen: r.degisen });
       }
       case "eylem": {
-        this.gelirIsle(ws, id, "zaman");
-        const r = await eylemUygula(this.sql, id, d.id, m.ad, m.arg, simdi);
+        const r = this.atomik(() => {
+          this.etkinlik(ws, id, d, simdi);
+          this.gelirIsle(ws, id, "zaman");
+          return eylemUygula(this.sql, id, d.id, m.ad, m.arg, simdi);
+        });
         const s = { t: "sonuc", no: m.no, ok: r.ok, bakiye: r.bakiye, degisen: r.degisen };
         if (r.hata) s.hata = r.hata;
         if (r.tutar !== undefined) s.tutar = r.tutar;
@@ -209,13 +278,21 @@ export class Kampus extends DurableObject {
     }
     const simdi = this.simdi();
     const d = await donemHazirla(this.sql, simdi);
-    // Çevrimdışı gelir: son görülmeden en fazla cevrimdisiTavanSaat; sonrası hiç işlemez.
-    const g = hesapla(this.sql, d, o.id, tahakkukSonu(this.sql, d, o.id, simdi, false), simdi);
-    zamanIlerlet(this.sql, d, o.id, simdi);
+    // Çevrimdışı gelir: son eylemden en fazla cevrimdisiTavanSaat; sonrası hiç işlemez. Bağlanmak etkinlik sayılır.
+    let g = null;
+    try {
+      g = this.atomik(() => {
+        const r = hesapla(this.sql, d, o.id, tahakkukSonu(this.sql, d, o.id, simdi, false), simdi);
+        zamanIlerlet(this.sql, d, o.id, simdi);
+        return r;
+      });
+    } catch (e) {
+      console.error("merhaba geliri", o.id, e && e.stack ? e.stack : e);
+    }
     oyuncuSonGorulmeYaz(this.sql, o.id, simdi);
     ws.serializeAttachment({ oyuncuId: o.id, ad: o.ad });
     ws.send(JSON.stringify(this.profilMesaji(o.id)));
-    const gm = this.gelirMesaji(g, "cevrimdisi", o.id);
+    const gm = g && this.gelirMesaji(g, "cevrimdisi", o.id);
     if (gm && gm.tutar) this.gonder(ws, gm);
     await this.alarmKur(simdi);
   }
@@ -227,7 +304,10 @@ export class Kampus extends DurableObject {
 
   async webSocketError(ws) { this.ayrildi(ws); }
 
-  /** Oyuncunun son bağlantısı kapanınca: gelir şimdiye kadar işlenir, son görülme yazılır (çevrimdışı tavanı buradan sayılır). */
+  /**
+   * Oyuncunun son bağlantısı kapanınca gelir şimdiye kadar (boştaysa tavanla) işlenir. Son görülme yazılmaz:
+   * çevrimdışı tavanı son oyun eyleminden sayılır (R12).
+   */
   ayrildi(ws) {
     let kim = null;
     try { kim = ws.deserializeAttachment(); ws.serializeAttachment(null); } catch { /* kapalı */ }
@@ -235,18 +315,25 @@ export class Kampus extends DurableObject {
     if (this.bagli().some(([w, k]) => w !== ws && k.oyuncuId === kim.oyuncuId)) return;
     const d = suankiDonem(this.sql);
     const simdi = this.simdi();
-    if (d) hesapla(this.sql, d, kim.oyuncuId, tahakkukSonu(this.sql, d, kim.oyuncuId, simdi, true), simdi);
-    oyuncuSonGorulmeYaz(this.sql, kim.oyuncuId, simdi);
+    if (!d) return;
+    try {
+      this.atomik(() => hesapla(this.sql, d, kim.oyuncuId, tahakkukSonu(this.sql, d, kim.oyuncuId, simdi, true), simdi));
+    } catch (e) {
+      console.error("ayrılma geliri", kim.oyuncuId, e && e.stack ? e.stack : e);
+    }
   }
 
-  /** Gelir tiki: bağlı her oyuncunun gelirini işler, `gelir` yollar. */
+  /** Gelir tiki: bağlı her oyuncunun gelirini işler, `gelir` yollar. Bir oyuncunun hatası öbürlerini durdurmaz. */
   tik(simdi) {
     const goruldu = new Set();
     for (const [ws, k] of this.bagli()) {
       if (goruldu.has(k.oyuncuId)) continue;
       goruldu.add(k.oyuncuId);
-      this.gelirIsle(ws, k.oyuncuId, "zaman");
-      oyuncuSonGorulmeYaz(this.sql, k.oyuncuId, simdi);
+      try {
+        this.atomik(() => this.gelirIsle(ws, k.oyuncuId, "zaman"));
+      } catch (e) {
+        console.error("gelir tiki", k.oyuncuId, simdi, e && e.stack ? e.stack : e);
+      }
     }
   }
 
@@ -268,7 +355,11 @@ export class Kampus extends DurableObject {
       // Kapanıştan önce herkesin geliri dönem sonuna kadar (çevrimdışılar tavanla) işlenir.
       const bagli = new Set(this.bagli().map(([, k]) => k.oyuncuId));
       for (const { oyuncu_id } of this.sql.exec("SELECT oyuncu_id FROM profil WHERE donem_id = ?", d.id).toArray()) {
-        hesapla(this.sql, d, oyuncu_id, tahakkukSonu(this.sql, d, oyuncu_id, Math.min(d.bitis, simdi), bagli.has(oyuncu_id)), simdi);
+        try {
+          this.atomik(() => hesapla(this.sql, d, oyuncu_id, tahakkukSonu(this.sql, d, oyuncu_id, Math.min(d.bitis, simdi), bagli.has(oyuncu_id)), simdi));
+        } catch (e) { // bir oyuncunun bozuk verisi dönem kapanışını durdurmasın
+          console.error("dönem sonu geliri", oyuncu_id, e && e.stack ? e.stack : e);
+        }
       }
       bitenSonuc = await donemKapat(this.sql, d.id, simdi);
     }

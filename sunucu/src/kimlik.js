@@ -38,5 +38,44 @@ export function esit(a, b) {
   return f === 0;
 }
 
+/** Davet kodu karşılaştırması: iki taraf da SHA-256 ile özetlenir, özetler sabit sürede karşılaştırılır (uzunluk sızmaz). */
+export async function davetEsit(a, b) {
+  const ozet = async (x) => hex(await crypto.subtle.digest("SHA-256", enc.encode(String(x))));
+  return esit(await ozet(a), await ozet(b));
+}
+
+/**
+ * Giriş/kayıt deneme sınırı (DO belleğinde; DO yeniden başlarsa sıfırlanır, bu kabul edilir).
+ * Anahtar başına son `pencere` ms içindeki deneme anları tutulur; `sayi` dolunca `asildi` true döner.
+ */
+export class DenemeSiniri {
+  constructor(sayi, pencere, enFazlaAnahtar = 10000) {
+    this.sayi = sayi;
+    this.pencere = pencere;
+    this.enFazla = enFazlaAnahtar;
+    this.m = new Map();
+  }
+  taze(anahtar, simdi) {
+    const l = (this.m.get(anahtar) || []).filter((t) => t > simdi - this.pencere);
+    if (l.length) this.m.set(anahtar, l);
+    else this.m.delete(anahtar);
+    return l;
+  }
+  asildi(anahtar, simdi) {
+    return anahtar !== null && this.taze(anahtar, simdi).length >= this.sayi;
+  }
+  hata(anahtar, simdi) {
+    if (anahtar === null) return;
+    const l = this.taze(anahtar, simdi);
+    l.push(simdi);
+    this.m.set(anahtar, l.slice(-this.sayi));
+    if (this.m.size > this.enFazla) { // bellek sınırı: süresi dolanlar, yetmezse en eskiler atılır
+      for (const k of [...this.m.keys()]) this.taze(k, simdi);
+      for (const k of this.m.keys()) { if (this.m.size <= this.enFazla) break; this.m.delete(k); }
+    }
+  }
+  temizle(anahtar) { this.m.delete(anahtar); }
+}
+
 export const AD_DESENI = /^[A-Za-z0-9_]{3,16}$/;
 export const SIFRE_EN_AZ = 8;

@@ -1,4 +1,4 @@
-import { Kampus } from "./kampus.js";
+import { Kampus, API_GOVDE_EN_BUYUK } from "./kampus.js";
 
 export { Kampus };
 
@@ -28,6 +28,9 @@ export default {
     if (yol === "/ws") return kampus(env).fetch(req); // 101 yanıtına başlık eklenmez
 
     if (yol === "/api/kayit" || yol === "/api/giris") {
+      // Büyük gövde DO'ya hiç gitmez (DO da gövdeyi ayrıca ölçer: Content-Length'siz akışlar için).
+      const uzunluk = Number(req.headers.get("Content-Length"));
+      if (uzunluk > API_GOVDE_EN_BUYUK) return new Response(JSON.stringify({ hata: "buyuk" }), { status: 413, headers: { "Content-Type": "application/json", ...cors } });
       const res = await kampus(env).fetch(req);
       const son = new Response(res.body, res);
       for (const [k, v] of Object.entries(cors)) son.headers.set(k, v);

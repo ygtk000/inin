@@ -13,6 +13,8 @@ function isletmeBul(id) {
   if (!b) throw new Error("bilinmeyen işletme: " + id);
   return b;
 }
+// Veritabanındaki satırlar için (gelir, kasa sınırı): bilinmeyen işletme (ör. app.js'ten kaldırılmış) atmaz, geliri 0 sayılır.
+const isletmeVeyaNull = (id) => ISLETME.get(id) || null;
 const r50 = (x) => Math.round(x / 50) * 50;
 const tabanFiyat = (b) => cfg.isletme.kat[b.kat][0] * b.pm;
 
@@ -63,9 +65,10 @@ export function kampusGunu(ms, donemBaslangic) {
   return Math.floor(gecenKampusSaati(ms, donemBaslangic) / 24);
 }
 
-/** Müdürsüz işletmenin kasa sınırı (V18BCAP). */
+/** Müdürsüz işletmenin kasa sınırı (V18BCAP); bilinmeyen işletme 0. */
 export function kasaSiniri(isletmeId, sv) {
-  const b = isletmeBul(isletmeId);
+  const b = isletmeVeyaNull(isletmeId);
+  if (!b) return 0;
   const s = Math.min(5, Math.max(1, sv | 0));
   return Math.round(cfg.isletme.kat[b.kat][1] * b.pm * cfg.isletme.seviyeCarpan[s - 1] * cfg.isletme.kasaSaat);
 }
@@ -137,12 +140,12 @@ function kirilmalar(kat) {
  * Kampüs günü = dönem başından beri geçen kampüs saati / 24 (aşağı yuvarlı); `taze` bu günle eşleşirse ×tazelik.
  * Müdürsüz: kasa = min(sınır, kasa + gelir), sınır = round(saatlik taban × kasaSaat) (V18BCAP); hesaba 0.
  * Müdürlü: hesaba = gelir × mudurPayi (0,88); kasa değişmez.
- * `itibar`: işletmenin bölgesindeki itibar seviyesi (0–4), isteğe bağlı.
+ * `itibar`: işletmenin bölgesindeki itibar seviyesi (0–4), isteğe bağlı. Bilinmeyen işletme kimliği: gelir 0, kasa aynı.
  */
 export function isletmeGeliri(isl, t0, t1, donemBaslangic, itibar = 0) {
-  const b = isletmeBul(isl.id);
+  const b = isletmeVeyaNull(isl.id);
   const kasa0 = Number(isl.kasa) || 0;
-  if (!(t1 > t0)) return { kasa: kasa0, hesaba: 0 };
+  if (!b || !(t1 > t0)) return { kasa: kasa0, hesaba: 0 }; // bilinmeyen işletme: gelir yok
   const E0 = gecenKampusSaati(t0, donemBaslangic), E1 = gecenKampusSaati(t1, donemBaslangic);
   const K = kirilmalar(b.kat);
   const bas = cfg.kampusBaslangicSaati;

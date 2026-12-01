@@ -192,20 +192,25 @@
   "online": {
     "_not": "Online mod (sunucu) ekonomisi, Görev 5'te 10 saat hedefine ayarlandı (kaynak/denge/ayarla.py --online; _ayar). kaynak/online_yapilandirma.py bunu app.js'teki işletme/bölge tablolarıyla birleştirip sunucu/src/yapilandirma.js'i üretir. Tek kişilik oyun bu bölümü okumaz.",
     "pbkdf2Yineleme": 100000,
+    "girisSinir": {
+      "_not": "Giriş/kayıt denemesi sınırı (DO belleğinde): kullanıcı adı ve IP başına `hata` başarısız deneme `saniye` içinde olunca 429 {hata:\"cok\"}; PBKDF2 hiç çalışmaz. Kayıtta IP başına her deneme sayılır.",
+      "hata": 5,
+      "saniye": 60
+    },
     "buyumeVergisi": 0.09,
     "yetismeTavan": 0.5,
     "kampusSaatHizi": 9,
     "kampusBaslangicSaati": 8,
     "cevrimdisiTavanSaat": 8,
+    "bostaDakika": 10,
     "baslangicPara": 500,
     "xpMesajTavan": 1000,
     "siklik": {
-      "_not": "Sunucu defter sıklık sınırları (Görev 6). gunlukGorev: istemcide günlük görev listesi 4 öğe (V18DAILY: i[0] + 3), kampüs günü başına; haftalikGorev: haftalık liste 3 öğe, dönem başına; kuryeLigi: dönem (≤4 gün) başına en fazla 2 hafta sonu; yaris: dönem başına farklı yarış:madalya kimliği; rozet: dönem başına farklı rozet; ariOdulu: 10/20/30/40. arıda ödülleri; istasyonParkSaat: kampüs saati başına; xpKampusSaat: xp mesajlarıyla kampüs saati (6,7 gerçek dk) başına en fazla XP (teslimat XP'si ≈ 15+rota/40 × en fazla ~2,4; dakikada ~1 teslimatla ~7 teslimat × ~150 + görev/ödül XP'si); teslimSureBosluk: sn; teslimSureBirikim: kullanılmamış teslimat süresi en fazla bu kadar sn birikir (5 dk bağlantı kuyruğu + pay).",
+      "_not": "Sunucu defter sıklık sınırları (Görev 6). gunlukGorev: istemcide günlük görev listesi 4 öğe (V18DAILY: i[0] + 3), kampüs günü başına; haftalikGorev: haftalık liste 3 öğe, dönem başına; kuryeLigi: dönem (≤4 gün) başına en fazla 2 hafta sonu; yaris: dönem başına farklı yarış:madalya kimliği; rozet ödülü (R11): app.js rozet tablosundaki kimlik ve tam tutar, dönem başına rozet başına bir kez (sınır rozet sayısı; tablo üretilir); ariOdulu: 10/20/30/40. arıda ödülleri; istasyonParkSaat: kampüs saati başına; xpKampusSaat: xp mesajlarıyla kampüs saati (6,7 gerçek dk) başına en fazla XP (teslimat XP'si ≈ 15+rota/40 × en fazla ~2,4; dakikada ~1 teslimatla ~7 teslimat × ~150 + görev/ödül XP'si); teslimSureBosluk: sn; teslimSureBirikim: kullanılmamış teslimat süresi en fazla bu kadar sn birikir (5 dk bağlantı kuyruğu + pay).",
       "gunlukGorev": 4,
       "haftalikGorev": 3,
       "kuryeLigi": 2,
       "yaris": 30,
-      "rozet": 60,
       "ariOdulu": [10, 20, 30, 40],
       "istasyonParkSaat": 10,
       "xpKampusSaat": 1500,

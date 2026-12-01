@@ -30,7 +30,7 @@ describe("sıfırlama", () => {
       const a = ekle(sql, "sampA"), b = ekle(sql, "sampB");
       const eski = suankiDonem(sql);
       const simdi = eski.bitis;
-      profilKaydet(sql, eski.id, a, { money: 1000, ach: { ilk: 1 }, v18: { gar: { own: { col: { 2: 1 }, model: { retro: 1 } } } } }, 5);
+      profilKaydet(sql, eski.id, a, { money: 1000, ach: { ilk_is: 1 }, v18: { gar: { own: { col: { 2: 1 }, model: { retro: 1 } } } } }, 5);
       profilKaydet(sql, eski.id, b, { money: 500, v18: { fl: { lic: 1, z: {} } } }, 5);
       sql.exec("INSERT INTO isletme (donem_id, isletme_id, sahip_id, yatirim) VALUES (?, 'i1', ?, 2000)", eski.id, b);
       sql.exec("INSERT INTO teslimat (donem_id, oyuncu_id, is_id, tur, ucret, sure, zaman) VALUES (?,?,?,?,?,?,?)", eski.id, a, "j1", "x", 10, 5, 1);
@@ -46,7 +46,7 @@ describe("sıfırlama", () => {
       expect(sql.exec("SELECT COUNT(*) n FROM isletme WHERE donem_id = ?", yeni.id).toArray()[0].n).toBe(0);
       const o = sql.exec("SELECT kozmetikler, rozetler FROM oyuncu WHERE id = ?", a).toArray()[0];
       expect(JSON.parse(o.kozmetikler)).toEqual({ col: { 2: 1 } }); // model yok
-      expect(JSON.parse(o.rozetler)).toEqual({ ilk: 1 });
+      expect(JSON.parse(o.rozetler)).toEqual({ ilk_is: 1 });
     });
   });
 
@@ -54,11 +54,11 @@ describe("sıfırlama", () => {
     await runInDurableObject(stub(), async (_i, state) => {
       const sql = state.storage.sql;
       const a = ekle(sql, "birlesA");
-      kalicilariBirlestir(sql, a, { ach: { x: 1 }, v18: { gar: { own: { hood: { 1: 1 } } } } });
-      kalicilariBirlestir(sql, a, { ach: { y: 1 }, v18: { gar: { own: { hood: { 3: 1 } } } } });
+      kalicilariBirlestir(sql, a, { ach: { kask: 1 }, v18: { gar: { own: { hood: { 1: 1 } } } } });
+      kalicilariBirlestir(sql, a, { ach: { hiz: 1 }, v18: { gar: { own: { hood: { 3: 1 } } } } });
       const o = sql.exec("SELECT kozmetikler, rozetler FROM oyuncu WHERE id = ?", a).toArray()[0];
       expect(JSON.parse(o.kozmetikler)).toEqual({ hood: { 1: 1, 3: 1 } });
-      expect(Object.keys(JSON.parse(o.rozetler)).sort()).toEqual(["x", "y"]);
+      expect(Object.keys(JSON.parse(o.rozetler)).sort()).toEqual(["hiz", "kask"]);
     });
   });
 });
@@ -81,7 +81,7 @@ describe("prototip kirliliği", () => {
     await runInDurableObject(stub(), async (_i, state) => {
       const sql = state.storage.sql;
       const a = ekle(sql, "kirliA");
-      const durum = JSON.parse('{"ach":{"__proto__":{"x":1},"constructor":1,"toString":1,"iyi_1":1},"v18":{"gar":{"own":{"__proto__":{"0":1},"constructor":{"0":1},"prototype":{"0":1},"toString":{"0":1},"col":{"1":1,"__proto__":1,"abc":1}}}}}');
+      const durum = JSON.parse('{"ach":{"__proto__":{"x":1},"constructor":1,"toString":1,"ilk_is":1},"v18":{"gar":{"own":{"__proto__":{"0":1},"constructor":{"0":1},"prototype":{"0":1},"toString":{"0":1},"col":{"1":1,"__proto__":1,"abc":1}}}}}');
       kalicilariBirlestir(sql, a, durum);
       kalicilariBirlestir(sql, a, durum);
       expect({}.x).toBeUndefined();
@@ -90,7 +90,7 @@ describe("prototip kirliliği", () => {
       expect(Object[0]).toBeUndefined();
       const o = sql.exec("SELECT kozmetikler, rozetler FROM oyuncu WHERE id = ?", a).toArray()[0];
       expect(JSON.parse(o.kozmetikler)).toEqual({ col: { 1: 1 } });
-      expect(JSON.parse(o.rozetler)).toEqual({ iyi_1: 1 });
+      expect(JSON.parse(o.rozetler)).toEqual({ ilk_is: 1 });
     });
   });
 });
@@ -104,7 +104,7 @@ describe("bağlıyken", () => {
 
   it("kaydet profile yazılır (otorite alanları hariç), tekrar merhabada geri gelir", async () => {
     const ws = await giris("kaydetci");
-    ws.send(JSON.stringify({ t: "kaydet", profil: { money: 42, score: 77 } }));
+    ws.send(JSON.stringify({ t: "kaydet", donem: ws.ilk.donem.id, profil: { money: 42, score: 77 } }));
     ws.send(JSON.stringify({ t: "teslim", donem: 0 })); // sıralama bariyeri
     await ws.sonraki();
     await runInDurableObject(stub(), async (i) => {

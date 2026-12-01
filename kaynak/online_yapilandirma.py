@@ -3,7 +3,8 @@
 Girdi:  kaynak/denge/ekonomi.json -> "online" bölümü (Görev 5 ayarlar)
         kaynak/app.js             -> işletme listesi (V18B), kategori saatleri (V18BC), bölgeler (V18Z),
                                      V18H32 (fiyat çarpanı pm) ve V18ZI (bölge), kırılgan ürünler (m7),
-                                     ünvan tablosu (V18T). app.js tek kaynaktır; burada yalnızca okunur.
+                                     ünvan tablosu (V18T), rozet tablosu (ACHS: kimlik → ad, para, XP).
+                                     app.js tek kaynaktır; burada yalnızca okunur.
 Çıktı:  sunucu/src/yapilandirma.js  (export default {...} + PBKDF2_YINELEME)
 
 Kullanım: python3 kaynak/online_yapilandirma.py            -> dosyayı yazar
@@ -62,6 +63,32 @@ def zi(Z, a, b):
     return k
 
 
+def js_metin(t):
+    """JS dizgi değişmezinin içi (\\xHH, \\uHHHH, \\u{H+} kaçışları) → Python dizgisi."""
+    t = re.sub(r'\\u\{([0-9A-Fa-f]+)\}', lambda m: chr(int(m.group(1), 16)), t)
+    t = re.sub(r'\\x([0-9A-Fa-f]{2})', lambda m: chr(int(m.group(1), 16)), t)
+    t = re.sub(r'\\u([0-9A-Fa-f]{4})', lambda m: chr(int(m.group(1), 16)), t)
+    return t.replace("\\'", "'").replace('\\"', '"')
+
+
+ROZET_SATIR = re.compile(r'^\s*\["([a-z0-9_]+)", "(?:[^"\\]|\\.)*", "((?:[^"\\]|\\.)*)", "(?:[^"\\]|\\.)*", '
+                         r'\(s\) => .*?, ([0-9.e]+), ([0-9.e]+)(?:, \(s\) => .*)?\],?$')
+
+
+def rozetler(app):
+    """İstemcinin rozet tablosu (ACHS + v18 eki): {kimlik: {ad, para, xp}}. Para ve XP rozet kazanılınca verilir
+    (istemci: xn(para, "Rozet: " + ad), S3(xp)); online'da sunucu bu tabloyla dönem başına bir kez öder."""
+    a = bul(app, r'  var ACHS = \[\n(.*?)\n    \],\n    DISC = \[\]', 'ACHS')
+    b = bul(app, r'  ACHS\.push\(\n(.*?)\n  \);', 'ACHS.push')
+    r = {}
+    for satir in (a + '\n' + b).split('\n'):
+        m = ROZET_SATIR.match(satir)
+        if not m:
+            raise SystemExit(f'rozet satırı çözülemedi: {satir.strip()[:80]}')
+        r[m.group(1)] = {'ad': js_metin(m.group(2)), 'para': int(float(m.group(3))), 'xp': int(float(m.group(4)))}
+    return r
+
+
 def carpan_tavan(app, on):
     """Teslimat ücretine istemcide uygulanabilecek bütün çarpanların en büyüklerinin çarpımı (R2).
     Yalnızca saçma değerleri durdurmak için cömert bir tavandır."""
@@ -97,9 +124,9 @@ def uret():
     on = json.loads(json.dumps(E['online']))
     on.pop('_not', None)
     on.pop('_ayar', None)
-    if isinstance(on.get('defter'), dict):
-        on['defter'].pop('_not', None)
-    on['siklik'].pop('_not', None)
+    for v in on.values():  # açıklamalar (_not) üretime girmez
+        if isinstance(v, dict):
+            v.pop('_not', None)
 
     B = js_dizi(bul(app, r'var V18B = (\[.*?\n  \]);', 'V18B'))
     Z = js_dizi(bul(app, r'var V18Z = (\[.*?\n  \]);', 'V18Z'))
@@ -117,6 +144,9 @@ def uret():
     # kampüs haritası sınırları (teslimat koordinat denetimi) ve Altın Arı sayısı (defter sıklık sınırı)
     on['harita'] = json.loads(bul(app, r'"bounds":(\{"minX":[^}]*\})', 'harita sınırları'))
     on['siklik']['altinAri'] = int(bul(app, r'var V18BEEN = (\d+)', 'V18BEEN'))
+    # rozet ödülleri (R11): dönem başına rozet başına bir kez, tablodaki tutar; defter tavanı en büyük rozet parası
+    on['rozetler'] = rozetler(app)
+    on['defter']['Rozet: ']['tavan'] = max(x['para'] for x in on['rozetler'].values())
 
     ct, etkenler = carpan_tavan(app, on)
     I = on['is']
@@ -130,7 +160,7 @@ def uret():
         'dengele': {'taban': I['dengeTaban'], 'metre': I['dengeMetre'], 'frag': 0, 'carpan': 1},
     }
     yineleme = int(on.pop('pbkdf2Yineleme', 100000))
-    oz_denetim(app, isletmeler)
+    oz_denetim(app, isletmeler, on['rozetler'])
 
     govde = json.dumps(on, ensure_ascii=False, indent=2)
     etken_yorum = '\n'.join(f'//   {ad}: {v:g}' for ad, v in etkenler)
@@ -144,8 +174,8 @@ def uret():
     )
 
 
-def oz_denetim(app, isletmeler):
-    """pm ve zi değerlerini istemcinin kendi fonksiyonlarıyla (node) karşılaştırır."""
+def oz_denetim(app, isletmeler, roz):
+    """pm ve zi değerlerini ve rozet tablosunu istemcinin kendi kodunu (node) çalıştırarak karşılaştırır."""
     node = shutil.which('node')
     if not node:
         print('uyarı: node yok, pm/zi öz denetimi atlandı', file=sys.stderr)
@@ -155,10 +185,15 @@ def oz_denetim(app, isletmeler):
         bul(app, r'(function V18ZI\(a, b\) \{.*?\n  \})', 'V18ZI'),
         bul(app, r'(function V18H32\(s\) \{.*?\n  \})', 'V18H32'),
         bul(app, r'(var V18B = \[.*?\n  \];)', 'V18B'),
-        'console.log(JSON.stringify(V18B.map((b) => [b[0], 0.88 + V18H32(b[0]) * 0.26, V18ZI(b[3], b[4])])));',
+        'var ACHS = [\n' + bul(app, r'  var ACHS = \[\n(.*?)\n    \],\n    DISC = \[\]', 'ACHS') + '\n];',
+        'ACHS.push(\n' + bul(app, r'  ACHS\.push\(\n(.*?)\n  \);', 'ACHS.push') + '\n);',
+        'console.log(JSON.stringify([V18B.map((b) => [b[0], 0.88 + V18H32(b[0]) * 0.26, V18ZI(b[3], b[4])]),'
+        ' ACHS.map((a) => [a[0], a[2], a[5], a[6]])]));',
     ])
     cikti = subprocess.run([node, '-e', kod], capture_output=True, text=True, check=True).stdout
-    istemci = json.loads(cikti)
+    istemci, iroz = json.loads(cikti)
+    if [[k, v['ad'], v['para'], v['xp']] for k, v in roz.items()] != iroz:
+        raise SystemExit('öz denetim: rozet tablosu istemciyle aynı değil')
     if len(istemci) != len(isletmeler):
         raise SystemExit('öz denetim: işletme sayısı farklı')
     for (iid, pm, z), b in zip(istemci, isletmeler):
