@@ -25871,7 +25871,7 @@ void main() {
           e.push({
             k: "v18biz",
             label: "🏪 " + b.name,
-            sub: V18BSAH(id) ? "Sahibi: " + V18BSAH(id).ad : "Satılık · " + V18TL(V18BPRICE(b)),
+            sub: V18BSAH(id) ? "Sahibi: " + NETESC(V18BSAH(id).ad) : "Satılık · " + V18TL(V18BPRICE(b)),
             fn: () => {
               ((V18UI.sel = id), ea("biz"));
             },
@@ -26885,7 +26885,7 @@ void main() {
         );
       } else if (V18BSAH(b.id)) {
         let o = V18BSAH(b.id);
-        n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${o.ad} · ★ Sv ${o.sv} · ${V18Z[b.zi][1]} · ${Math.round(d)} m</div>`));
+        n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${NETESC(o.ad)} · ★ Sv ${o.sv} · ${V18Z[b.zi][1]} · ${Math.round(d)} m</div>`));
       } else {
         let p = V18BPRICE(b);
         n.appendChild(
@@ -26913,7 +26913,7 @@ void main() {
     let go = { t: "📍 Rota", fn: () => ((S.route = Ji(x.x, x.z, b.dx, b.dz)), mt("Rota çizildi: " + b.name, "info"), Ts()) };
     if (!st && V18BSAH(id)) {
       let o = V18BSAH(id);
-      return void n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${o.ad} · ★ Sv ${o.sv}<br>Bu dönem bu işletme ${o.ad} oyuncusunun. Satarsa yeniden satılığa çıkar.</div>`, [go]));
+      return void n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${NETESC(o.ad)} · ★ Sv ${o.sv}<br>Bu dönem bu işletme ${NETESC(o.ad)} oyuncusunun. Satarsa yeniden satılığa çıkar.</div>`, [go]));
     }
     if (!st) {
       let p = V18BPRICE(b);
@@ -27550,7 +27550,7 @@ void main() {
     URL: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : "https://inin-online.REPLACE.workers.dev",
     durum: "kapali", ad: null, donem: null, kuyruk: [], bekleyen: [], cevap: {}, no: 0, acik: !1, ws: null,
     isletmeler: {}, oyuncuSayisi: 0, ortancaNet: 0, gecikme: 1, kopus: 0, sunucu: null, dur: !1, kota: !1, ilk: null,
-    oturum: Math.random().toString(36).slice(2, 8), kirli: 0, sonKayit: 0,
+    oturum: Math.random().toString(36).slice(2, 8), kirli: 0, sonKayit: 0, kira: 0,
     baglan() {
       let o = NETOTURUM();
       if (!o || !o.anahtar) return;
@@ -27580,7 +27580,8 @@ void main() {
     // m: mesaj; d/x: ekranda hemen uygulanan para/XP farkı (sunucu yanıtına kadar); geri: red gelirse
     gonder(m, d, x, geri) {
       let q = { m, d: d || 0, x: x || 0, z: Date.now(), geri };
-      NET.durum === "acik" && NET.ws ? NETYOLLA(q) : m.t !== "kaydet" && NET.kuyruk.push(q);
+      // kota dolunca o gün bağlanılmaz: kuyruk büyümesin (bakiye profil gelince düzelir)
+      NET.durum === "acik" && NET.ws ? NETYOLLA(q) : m.t !== "kaydet" && !NET.kota && NET.kuyruk.push(q);
       return q;
     },
     eylem(ad, arg) {
@@ -27772,6 +27773,19 @@ void main() {
     NET.kirli = 1;
     NET.acik && NET.durum === "acik" && S.save && (z || Date.now() - NET.sonKayit > 6e4) && ((NET.kirli = 0), (NET.sonKayit = Date.now()), NET.gonder({ t: "kaydet", profil: S.save }));
   }
+  function NETESC(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  }
+  // kiralık sürüş ücreti online: birikir, ≥ 1 ₺ olunca (ve sürüş bitince) `para` olarak gider; bakiyeyi aşan kısım
+  // yollanmaz (sunucu eksi bakiyeyi reddeder), "BAKİYE BİTTİ" denetimi ödenmemiş birikimi de sayar
+  function NETKIRA(r, son) {
+    NET.kira = (NET.kira || 0) + (r || 0);
+    if (NET.kira >= (son ? 0.01 : 1)) {
+      let d = Math.min(Math.round(NET.kira * 100) / 100, Math.max(0, Math.floor(S.save.money * 100) / 100));
+      d > 0 && ((NET.kira = Math.max(0, NET.kira - d)), xn(-d, "Sürüş süresi"));
+    }
+    son && (NET.kira = 0);
+  }
   function NETVERGI() {
     return Math.round((1 + ECONON.buyumeVergisi * V18BOWN().length) * 1e9) / 1e9;
   }
@@ -27832,16 +27846,17 @@ void main() {
     for (let q of k) Date.now() - q.z > 3e5 || (q.m.t === "teslim" && q.m.donem !== NET.donem.id) || NETYOLLA(q);
     if (V18READY) for (let id in V18BI) V18SIGN(id);
     (NETBAKIYE(NET.sunucu), NETBEKLE(), NETHUD(), NETYENILE());
+    NET.kirli && NETKAYDET(1); // kopukken biriken profil değişiklikleri hemen gider
   }
   function NETYENIDONEM() {
-    ((S.job = null), (S.offers = []), (S.route = null), (S.race = null));
+    ((S.job = null), (S.offers = []), (S.route = null), (S.race = null), (NET.kira = 0));
     V18READY && (V18FLEETM(), V18APPLY(), V18FAPPLY());
     (D1(!0), qa());
   }
   function NETBITTI(m) {
     let o = m.ozet || {},
       c = m.sampiyonlar || {},
-      sat = (k, t) => (c[k] ? `${t}: <b>${c[k].ad}</b> (${k === "net" ? V18TL(c[k].deger) : c[k].deger})` : `${t}: —`);
+      sat = (k, t) => (c[k] ? `${t}: <b>${NETESC(c[k].ad)}</b> (${k === "net" ? V18TL(c[k].deger) : c[k].deger})` : `${t}: —`);
     document.querySelectorAll(".modal.ndb").forEach((q) => q.remove());
     let e = Bt(`<div class="modal ndb" style="z-index:6"><div class="panel" style="padding:18px;text-align:center;width:min(420px,92vw)"><div class="ttl">🏁 Dönem bitti</div>
   <div class="d" style="margin:6px 0 10px">Dönem #${o.donemId || "?"} · ${o.oyuncuSayisi || 0} oyuncu · ${o.teslimat || 0} teslimat · ${o.isletme || 0} işletme · ortanca net ${V18TL(o.ortancaNet || 0)}</div>
@@ -27942,6 +27957,8 @@ void main() {
     (NETEKON(), (NET.acik = !0), (NET.ilk = null), NETPROFIL(m, !0), (S.job = null), (S.offers = []), (S.race = null), (S.route = null));
     (NETCSS(), document.body.appendChild(Bt('<div id="nethud"><i></i><span></span><b id="netbekle"></b></div>')), document.body.appendChild(Bt('<div id="netserit"></div>')));
     (setInterval(NETHUD, 1e3), setInterval(NETKAYDET, 15e3), NETHUD(), basla(), NETBAKIYE(NET.sunucu));
+    // sayfa kapanırken/arka plana geçerken profil 60 sn beklemeden kaydedilir
+    (addEventListener("pagehide", () => NETKAYDET(1)), document.addEventListener("visibilitychange", () => document.hidden && NETKAYDET(1)));
     let g = NET.cevrimdisi;
     g && ((NET.cevrimdisi = null), setTimeout(() => NETGELIR(g), 2600));
   }
@@ -28157,6 +28174,7 @@ void main() {
       ((i.ownBatt = t.s.batt), (i.ownPos = [x.x, x.z, x.yaw]), (S.ride = null), (x.mode = "walk"), (x.scooter = null), w4());
       return;
     }
+    ONLINE() && !t.work && NETKIRA(0, 1);
     let s = t.s;
     if (((s.x = x.x), (s.z = x.z), (s.yaw = x.yaw), (s.state = "park"), (s.fallen = !1), !n)) {
       let r = R3();
@@ -28960,10 +28978,9 @@ S\xFCre ${i.toFixed(1)} sn (Alt\u0131n \u2264 ${e.gold.toFixed(0)} sn)${
       let a = S.ride,
         r = t * 60 * (Ci() ? rn.passPerMin : rn.perMin);
       ((a.cost += r),
-        (e.money -= r),
-        (e.stats.spent += r),
+        ONLINE() ? NETKIRA(r) : ((e.money -= r), (e.stats.spent += r)),
         (a.mins += t * 60),
-        e.money < -30 &&
+        (ONLINE() ? e.money - NET.kira : e.money) < -30 &&
           (Ot() && Ot().big("BAK\u0130YE B\u0130TT\u0130", "S\xFCr\xFC\u015F uzaktan sonland\u0131r\u0131ld\u0131.", "bad"), ns(!0)));
     }
     if (S.ride) {

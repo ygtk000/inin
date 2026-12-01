@@ -12,6 +12,7 @@ const KOK = path.resolve(__dirname, "..");
 const API = "http://localhost:8787";
 const STATIK = "http://localhost:8765";
 const DAVET = "test-davet";
+const KIRA = JSON.parse(fs.readFileSync(path.join(KOK, "kaynak/denge/ekonomi.json"), "utf8")).online.kira;
 const DURUM = fs.mkdtempSync(path.join(os.tmpdir(), "inin-online-"));
 // Tek kişilik kayıt: online oynadıktan sonra bayt bayt aynı kalmalı.
 const SEED = JSON.stringify({ v: 3, money: 777, xp: 12, lvl: 3, day: 4, stats: { jobs: 9 }, opt: { quality: 0, shadows: false } });
@@ -156,6 +157,46 @@ const kartlar = (p) => p.locator(".ph-body .card");
     log("B sahibi görüyor");
     await modallariKapat(pA);
     await modallariKapat(pB);
+
+    // 4b) kiralık sürüşün dakika ücreti online modda sunucuya gider (B: işletmesi yok, araya işletme geliri girmez).
+    // Sürüş sırasında birikim 1 ₺'yi geçince "Sürüş süresi" yollanır; sürüş bitince kalan da gider.
+    // Sunucu bakiyesindeki düşüş = giden tüm `para` mesajlarının toplamı (hiçbiri reddedilmedi; kilit açma, ilk sürüş rozeti, park).
+    await pB.bringToFront();
+    await esit(pB);
+    const kiraOnce = await pB.evaluate(() => NET.sunucu.para);
+    await pB.evaluate(() => {
+      window.__PARA = [];
+      const w = NET.ws, o = w.send.bind(w);
+      w.send = (x) => (/"t":"para"/.test(x) && __PARA.push(JSON.parse(x)), o(x));
+      // şarj işi bekleyen (job) scooter kiralanamaz
+      const s = __G.FLEET.find((a) => a.state === "park" && !a.job && a.batt > 0.5);
+      (__G.P.x = s.x + 1), (__G.P.z = s.z), __G.G.ui.qr(s);
+    });
+    // QR ekranı 1,1 sn'lik setTimeout; iki WebGL sayfası yazılımla çizilirken gecikebilir
+    await pB.waitForFunction(() => __G.G.ride && !__G.G.ride.own && !__G.G.ride.work, null, { timeout: 20000, polling: 200 });
+    const surus0 = Date.now();
+    await pB.keyboard.down("KeyW");
+    await pB.waitForFunction(() => __PARA.some((m) => m.sebep === "Sürüş süresi"), null, { timeout: 60000, polling: 250 });
+    await pB.keyboard.up("KeyW");
+    const ara = await pB.evaluate(() => ({ maliyet: __G.G.ride.cost, kalan: NET.kira, giden: __PARA.filter((m) => m.sebep === "Sürüş süresi").reduce((t, m) => t - m.d, 0) }));
+    log("kiralık sürüş", ((Date.now() - surus0) / 1000).toFixed(0), "sn:", JSON.stringify(ara));
+    assert.ok(ara.giden >= 1 && ara.kalan < 1, "sürüş sırasında dakika ücreti yollanmadı");
+    // sürüşü bitir: kalan ücret de gider
+    await pB.evaluate(() => __G.G.ui.endRideFlow());
+    await pB.locator("#c2").click();
+    await pB.waitForFunction(() => !__G.G.ride && NET.kira === 0, null, { timeout: 5000 });
+    await esit(pB);
+    const kira = await pB.evaluate(() => ({
+      para: NET.sunucu.para,
+      surus: __PARA.filter((m) => m.sebep === "Sürüş süresi").reduce((t, m) => t - m.d, 0),
+      toplam: __PARA.reduce((t, m) => t + m.d, 0),
+      sebepler: [...new Set(__PARA.map((m) => m.sebep))],
+    }));
+    const dakika = ara.maliyet - KIRA.acilis; // sürüş sırasında biriken dakika ücreti (cost kilit açmayla başlar)
+    log("sürüş bitti:", JSON.stringify(kira), "· sunucu farkı", (kira.para - kiraOnce).toFixed(2));
+    assert.ok(kira.sebepler.includes("Kilit açma"), "kilit açma ücreti yollanmadı");
+    assert.ok(kira.surus >= dakika - 0.01, "dakika ücretinin tamamı yollanmadı: " + kira.surus + " < " + dakika);
+    assert.ok(Math.abs(kira.para - kiraOnce - kira.toplam) < 0.02, "sunucu bakiyesi giden para mesajlarıyla uyuşmuyor (red?)");
 
     // 5) sunucu durur → "Yeniden bağlanıyor…", sürüş sürer; sunucu döner → şerit kaybolur
     await surecDurdur(wr, API + "/saglik");

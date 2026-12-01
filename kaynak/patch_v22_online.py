@@ -2,7 +2,9 @@
 # Ana menüye "Online oyna"; giriş/kayıt; dönem karşılama; sunucu otoriteli ekonomi (para/xp/teslim/eylem);
 # tek sahipli işletmeler, büyüme vergisi; HUD durum noktası + dönem sayacı; "Dönem bitti" ekranı;
 # bağlantı kopunca kuyruk (≤ 5 dk) ve 1, 2, 4 … 30 sn'de yeniden bağlanma.
-# Tek kişilik mod değişmez: online modda localStorage["inin_save_v3"] hiç okunmaz/yazılmaz (Ln atlanır).
+# Tek kişilik mod değişmez: sayfa açılışındaki yükleyici (A4) tek kişilik menü için inin_save_v3'ü yine okur;
+# online'a girince S.save sunucu profilinden kurulur, eski kayıttan yalnız `opt` (ayarlar) taşınır. Online modda
+# inin_save_v3 yazılmaz (Ln → kaydet), ayarlardaki "Kayıt aktar" gizlidir.
 # Kullanım: python3 kaynak/patch_v22_online.py   (bir kez; sonra python3 kaynak/build.py)
 #           python3 kaynak/patch_v22_online.py --json   → yalnızca gömülü ECONON'u ekonomi.json "online"dan yeniler
 import json, os, re, sys
@@ -48,7 +50,7 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
     URL: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : "https://inin-online.REPLACE.workers.dev",
     durum: "kapali", ad: null, donem: null, kuyruk: [], bekleyen: [], cevap: {}, no: 0, acik: !1, ws: null,
     isletmeler: {}, oyuncuSayisi: 0, ortancaNet: 0, gecikme: 1, kopus: 0, sunucu: null, dur: !1, kota: !1, ilk: null,
-    oturum: Math.random().toString(36).slice(2, 8), kirli: 0, sonKayit: 0,
+    oturum: Math.random().toString(36).slice(2, 8), kirli: 0, sonKayit: 0, kira: 0,
     baglan() {
       let o = NETOTURUM();
       if (!o || !o.anahtar) return;
@@ -78,7 +80,8 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
     // m: mesaj; d/x: ekranda hemen uygulanan para/XP farkı (sunucu yanıtına kadar); geri: red gelirse
     gonder(m, d, x, geri) {
       let q = { m, d: d || 0, x: x || 0, z: Date.now(), geri };
-      NET.durum === "acik" && NET.ws ? NETYOLLA(q) : m.t !== "kaydet" && NET.kuyruk.push(q);
+      // kota dolunca o gün bağlanılmaz: kuyruk büyümesin (bakiye profil gelince düzelir)
+      NET.durum === "acik" && NET.ws ? NETYOLLA(q) : m.t !== "kaydet" && !NET.kota && NET.kuyruk.push(q);
       return q;
     },
     eylem(ad, arg) {
@@ -270,6 +273,19 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
     NET.kirli = 1;
     NET.acik && NET.durum === "acik" && S.save && (z || Date.now() - NET.sonKayit > 6e4) && ((NET.kirli = 0), (NET.sonKayit = Date.now()), NET.gonder({ t: "kaydet", profil: S.save }));
   }
+  function NETESC(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  }
+  // kiralık sürüş ücreti online: birikir, ≥ 1 ₺ olunca (ve sürüş bitince) `para` olarak gider; bakiyeyi aşan kısım
+  // yollanmaz (sunucu eksi bakiyeyi reddeder), "BAKİYE BİTTİ" denetimi ödenmemiş birikimi de sayar
+  function NETKIRA(r, son) {
+    NET.kira = (NET.kira || 0) + (r || 0);
+    if (NET.kira >= (son ? 0.01 : 1)) {
+      let d = Math.min(Math.round(NET.kira * 100) / 100, Math.max(0, Math.floor(S.save.money * 100) / 100));
+      d > 0 && ((NET.kira = Math.max(0, NET.kira - d)), xn(-d, "Sürüş süresi"));
+    }
+    son && (NET.kira = 0);
+  }
   function NETVERGI() {
     return Math.round((1 + ECONON.buyumeVergisi * V18BOWN().length) * 1e9) / 1e9;
   }
@@ -330,16 +346,17 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
     for (let q of k) Date.now() - q.z > 3e5 || (q.m.t === "teslim" && q.m.donem !== NET.donem.id) || NETYOLLA(q);
     if (V18READY) for (let id in V18BI) V18SIGN(id);
     (NETBAKIYE(NET.sunucu), NETBEKLE(), NETHUD(), NETYENILE());
+    NET.kirli && NETKAYDET(1); // kopukken biriken profil değişiklikleri hemen gider
   }
   function NETYENIDONEM() {
-    ((S.job = null), (S.offers = []), (S.route = null), (S.race = null));
+    ((S.job = null), (S.offers = []), (S.route = null), (S.race = null), (NET.kira = 0));
     V18READY && (V18FLEETM(), V18APPLY(), V18FAPPLY());
     (D1(!0), qa());
   }
   function NETBITTI(m) {
     let o = m.ozet || {},
       c = m.sampiyonlar || {},
-      sat = (k, t) => (c[k] ? `${t}: <b>${c[k].ad}</b> (${k === "net" ? V18TL(c[k].deger) : c[k].deger})` : `${t}: —`);
+      sat = (k, t) => (c[k] ? `${t}: <b>${NETESC(c[k].ad)}</b> (${k === "net" ? V18TL(c[k].deger) : c[k].deger})` : `${t}: —`);
     document.querySelectorAll(".modal.ndb").forEach((q) => q.remove());
     let e = Bt(`<div class="modal ndb" style="z-index:6"><div class="panel" style="padding:18px;text-align:center;width:min(420px,92vw)"><div class="ttl">🏁 Dönem bitti</div>
   <div class="d" style="margin:6px 0 10px">Dönem #${o.donemId || "?"} · ${o.oyuncuSayisi || 0} oyuncu · ${o.teslimat || 0} teslimat · ${o.isletme || 0} işletme · ortanca net ${V18TL(o.ortancaNet || 0)}</div>
@@ -440,6 +457,8 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
     (NETEKON(), (NET.acik = !0), (NET.ilk = null), NETPROFIL(m, !0), (S.job = null), (S.offers = []), (S.race = null), (S.route = null));
     (NETCSS(), document.body.appendChild(Bt('<div id="nethud"><i></i><span></span><b id="netbekle"></b></div>')), document.body.appendChild(Bt('<div id="netserit"></div>')));
     (setInterval(NETHUD, 1e3), setInterval(NETKAYDET, 15e3), NETHUD(), basla(), NETBAKIYE(NET.sunucu));
+    // sayfa kapanırken/arka plana geçerken profil 60 sn beklemeden kaydedilir
+    (addEventListener("pagehide", () => NETKAYDET(1)), document.addEventListener("visibilitychange", () => document.hidden && NETKAYDET(1)));
     let g = NET.cevrimdisi;
     g && ((NET.cevrimdisi = null), setTimeout(() => NETGELIR(g), 2600));
   }
@@ -571,19 +590,19 @@ rep('''      } else {
         let p = V18BPRICE(b);
         n.appendChild(''', '''      } else if (V18BSAH(b.id)) {
         let o = V18BSAH(b.id);
-        n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${o.ad} · ★ Sv ${o.sv} · ${V18Z[b.zi][1]} · ${Math.round(d)} m</div>`));
+        n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${NETESC(o.ad)} · ★ Sv ${o.sv} · ${V18Z[b.zi][1]} · ${Math.round(d)} m</div>`));
       } else {
         let p = V18BPRICE(b);
         n.appendChild(''')
 rep('''    if (!st) {
       let p = V18BPRICE(b);''', '''    if (!st && V18BSAH(id)) {
       let o = V18BSAH(id);
-      return void n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${o.ad} · ★ Sv ${o.sv}<br>Bu dönem bu işletme ${o.ad} oyuncusunun. Satarsa yeniden satılığa çıkar.</div>`, [go]));
+      return void n.appendChild(Gn(`<div class="t">${c[1]} ${b.name}</div><div class="d">👤 Sahibi: ${NETESC(o.ad)} · ★ Sv ${o.sv}<br>Bu dönem bu işletme ${NETESC(o.ad)} oyuncusunun. Satarsa yeniden satılığa çıkar.</div>`, [go]));
     }
     if (!st) {
       let p = V18BPRICE(b);''')
 rep('''      (k) => ((st.pr = k), Ln(), V18RR(n)),''', '''      (k) => (ONLINE() ? NETEY("politika", { id, politika: k }) : ((st.pr = k), Ln()), V18RR(n)),''')
-rep('''            sub: "Satılık · " + V18TL(V18BPRICE(b)),''', '''            sub: V18BSAH(id) ? "Sahibi: " + V18BSAH(id).ad : "Satılık · " + V18TL(V18BPRICE(b)),''')
+rep('''            sub: "Satılık · " + V18TL(V18BPRICE(b)),''', '''            sub: V18BSAH(id) ? "Sahibi: " + NETESC(V18BSAH(id).ad) : "Satılık · " + V18TL(V18BPRICE(b)),''')
 
 # N9: tabelalar başka oyuncunun adını gösterir
 rep('''      st = S.save && S.save.v18 ? S.save.v18.biz[b.id] : null,
@@ -670,6 +689,24 @@ rep('''        n.appendChild(
           Gn('<div class="t">\\u{1F4BE} Kay\\u0131t aktar</div>''', '''        ONLINE() ||
         n.appendChild(
           Gn('<div class="t">\\u{1F4BE} Kay\\u0131t aktar</div>''')
+
+# N13: kiralık sürüşün dakika ücreti online modda sunucuya gider (yerelde doğrudan e.money -= r idi)
+rep('''      ((a.cost += r),
+        (e.money -= r),
+        (e.stats.spent += r),
+        (a.mins += t * 60),
+        e.money < -30 &&''', '''      ((a.cost += r),
+        ONLINE() ? NETKIRA(r) : ((e.money -= r), (e.stats.spent += r)),
+        (a.mins += t * 60),
+        (ONLINE() ? e.money - NET.kira : e.money) < -30 &&''')
+rep('''      return;
+    }
+    let s = t.s;
+    if (((s.x = x.x),''', '''      return;
+    }
+    ONLINE() && !t.work && NETKIRA(0, 1);
+    let s = t.s;
+    if (((s.x = x.x),''')
 
 open(F, 'w', encoding='utf8').write(s)
 print('online yaması uygulandı')
