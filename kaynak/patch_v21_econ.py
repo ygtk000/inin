@@ -7,7 +7,8 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F = os.path.join(R, 'kaynak/app.js')
 s = open(F, encoding='utf8').read()
 E = json.load(open(os.path.join(R, 'kaynak/denge/ekonomi.json'), encoding='utf8'))
-EJ = json.dumps({k: v for k, v in E.items() if not k.startswith('_')}, ensure_ascii=False, separators=(',', ':'))
+# 'online' bölümü yalnızca sunucu içindir (kaynak/online_yapilandirma.py); oyuna gömülmez.
+EJ = json.dumps({k: v for k, v in E.items() if not k.startswith('_') and k != 'online'}, ensure_ascii=False, separators=(',', ':'))
 
 if '--json' in sys.argv:
     s2, n = re.subn(r'  var ECON = \{.*?\};\n', lambda m: '  var ECON = ' + EJ + ';\n', s, count=1, flags=re.S)
