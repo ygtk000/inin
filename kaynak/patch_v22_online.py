@@ -241,7 +241,7 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
     } finally {
       NET.ic = 0;
     }
-    let m = { t: "para", d: Math.round(n * 100) / 100, sebep: e };
+    let m = { t: "para", d: Math.round(n * 100) / 100, sebep: e, donem: NET.donem ? NET.donem.id : 0 };
     (rf !== void 0 && (m.ref = rf), NET.gonder(m, n, 0, geri));
   }
   function NETXP(n) {
@@ -271,7 +271,7 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
   }
   function NETKAYDET(z) {
     NET.kirli = 1;
-    NET.acik && NET.durum === "acik" && S.save && (z || Date.now() - NET.sonKayit > 6e4) && ((NET.kirli = 0), (NET.sonKayit = Date.now()), NET.gonder({ t: "kaydet", profil: S.save }));
+    NET.acik && NET.durum === "acik" && S.save && (z || Date.now() - NET.sonKayit > 6e4) && ((NET.kirli = 0), (NET.sonKayit = Date.now()), NET.gonder({ t: "kaydet", donem: NET.donem ? NET.donem.id : 0, profil: S.save }));
   }
   function NETESC(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -285,6 +285,9 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
       d > 0 && ((NET.kira = Math.max(0, NET.kira - d)), xn(-d, "Sürüş süresi"));
     }
     son && (NET.kira = 0);
+  }
+  function NETPOWERBANK() {
+    NET.gonder({ t: "para", d: 0, sebep: "Powerbank", ref: "items.powerbank.kullan", donem: NET.donem ? NET.donem.id : 0 }, 0, 0, (sb) => (S.save.items.powerbank++, mt("Powerbank sunucuda düşülemedi: " + (NETHATA[sb] || sb), "bad")));
   }
   function NETVERGI() {
     return Math.round((1 + ECONON.buyumeVergisi * V18BOWN().length) * 1e9) / 1e9;
@@ -382,6 +385,19 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
     ((h.className = NET.durum), (h.querySelector("span").textContent = NET.donem ? "Dönem · " + NETSURE(NET.donem.bitis - Date.now(), 1) : "Online"));
     ((r.textContent = NET.kota ? "Online bugün kapalı" : "Yeniden bağlanıyor…"), (r.style.display = NET.acik && NET.durum !== "acik" ? "block" : "none"));
     NET.acik && NET.kopus && Date.now() - NET.kopus > 3e5 && !NET.cikis && ((NET.cikis = 1), NETUYARI("Bağlantı 5 dakikadır yok; ana menüye dönülüyor.", 1));
+    NET.acik && NETSONUYARI();
+  }
+  // dönem bitmeden 30 ve 5 dakika önce bir kez büyük uyarı (dönem başına; geç girilirse yalnız kalan eşik)
+  function NETSONUYARI() {
+    let d = NET.donem;
+    if (!d || !Ot()) return;
+    let kalan = d.bitis - Date.now(),
+      u = NET.uyari && NET.uyari.id === d.id ? NET.uyari : (NET.uyari = { id: d.id });
+    for (let dk of [5, 30])
+      if (kalan > 0 && kalan <= dk * 6e4 && !u[dk]) {
+        ((u[5] = u[5] || dk === 5), (u[30] = 1));
+        return Ot().big("⏳ Dönem " + dk + " dakika sonra bitiyor", "Dönem " + dk + " dakika sonra bitiyor: para, işletmeler ve filo sıfırlanacak.\nKozmetiklerin ve rozetlerin kalır.", "info");
+      }
   }
   // ---- ana menü: giriş / kayıt / dönem karşılama ----
   function NETMENU(menu, basla) {
@@ -707,6 +723,26 @@ rep('''      return;
     ONLINE() && !t.work && NETKIRA(0, 1);
     let s = t.s;
     if (((s.x = x.x),''')
+
+# N14: rozet parası online (R11): rozet kalıcıdır, parası dönem başına bir kez (koşul o dönemde yeniden sağlanınca).
+#      Sunucu tablodaki tam tutarı rozet kimliğiyle (ref) öder ve rozet XP'sini kendisi verir (istemci S3 çağırmaz).
+#      Bu dönem ödenen rozetler dönem profilinde `rozd` (sıfırlamayla gider).
+rep('''      if (!s.ach[id] && ok(s)) {
+        ((s.ach[id] = s.day),''', '''      if (ONLINE() ? !(s.rozd || (s.rozd = {}))[id] && ok(s) : !s.ach[id] && ok(s)) {
+        if (ONLINE()) {
+          let yeni = !s.ach[id];
+          ((s.rozd[id] = 1), yeni && (s.ach[id] = s.day), ACHPOP(ic, yeni ? "ROZET KAZANILDI" : "ROZET ÖDÜLÜ · BU DÖNEM", nm, (mon ? "+" + mon + "₺ " : "") + (xp ? "+" + xp + " XP" : "")), mon && xn(mon, "Rozet: " + nm, id), S.audio && S.audio.level());
+          break;
+        }
+        ((s.ach[id] = s.day),''')
+
+# N15: giriş ödülü günü online modda İstanbul takvim günü (UTC+3; sunucunun sıklık sınırıyla aynı)
+rep('''      d = new Date(),
+      f = (q) => q.getFullYear() + "-" + (q.getMonth() + 1) + "-" + q.getDate(),''', '''      d = ONLINE() ? new Date(Date.now() + 108e5) : new Date(),
+      f = (q) => (ONLINE() ? q.toISOString().slice(0, 10) : q.getFullYear() + "-" + (q.getMonth() + 1) + "-" + q.getDate()),''')
+
+# N16: powerbank tüketimi online modda sunucuya gider (para{d:0, ref:"items.powerbank.kullan"}); red gelirse geri alınır
+rep('''              (n.items.powerbank--, (n.phone = Math.min(100, n.phone + 50)), mt("Telefon %" + Math.round(n.phone), "good"));''', '''              (ONLINE() && NETPOWERBANK(), n.items.powerbank--, (n.phone = Math.min(100, n.phone + 50)), mt("Telefon %" + Math.round(n.phone), "good"));''')
 
 open(F, 'w', encoding='utf8').write(s)
 print('online yaması uygulandı')

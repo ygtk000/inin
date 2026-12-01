@@ -24959,7 +24959,12 @@ void main() {
           break;
         }
     for (let [id, ic, nm, ds, ok, mon, xp] of ACHS)
-      if (!s.ach[id] && ok(s)) {
+      if (ONLINE() ? !(s.rozd || (s.rozd = {}))[id] && ok(s) : !s.ach[id] && ok(s)) {
+        if (ONLINE()) {
+          let yeni = !s.ach[id];
+          ((s.rozd[id] = 1), yeni && (s.ach[id] = s.day), ACHPOP(ic, yeni ? "ROZET KAZANILDI" : "ROZET ÖDÜLÜ · BU DÖNEM", nm, (mon ? "+" + mon + "₺ " : "") + (xp ? "+" + xp + " XP" : "")), mon && xn(mon, "Rozet: " + nm, id), S.audio && S.audio.level());
+          break;
+        }
         ((s.ach[id] = s.day), ACHPOP(ic, "ROZET KAZANILDI", nm, (mon ? "+" + mon + "₺ " : "") + (xp ? "+" + xp + " XP" : "")), mon && xn(mon, "Rozet: " + nm), xp && S3(xp), CONFETTI(80), S.audio && S.audio.level());
         break;
       }
@@ -25699,8 +25704,8 @@ void main() {
   }
   function V18LOGIN() {
     let v = V18S(),
-      d = new Date(),
-      f = (q) => q.getFullYear() + "-" + (q.getMonth() + 1) + "-" + q.getDate(),
+      d = ONLINE() ? new Date(Date.now() + 108e5) : new Date(),
+      f = (q) => (ONLINE() ? q.toISOString().slice(0, 10) : q.getFullYear() + "-" + (q.getMonth() + 1) + "-" + q.getDate()),
       t = f(d),
       y = f(new Date(d.getTime() - 864e5));
     if (v.login.last === t) return null;
@@ -27544,7 +27549,7 @@ void main() {
     Ot() && Ot().toast(n, e);
   }
   // ---- İNİN v2.2: online mod ----
-  var ECONON = {"buyumeVergisi":0.09,"kampusSaatHizi":9,"is":{"kuryeTaban":45,"kuryeMetre":0.16,"notTaban":40,"notMetre":0.14,"sarjTaban":60,"sarjMetre":0.11,"dengeTaban":50,"dengeMetre":0.1,"vipTaban":160,"vipMetre":0.26,"hizliBonus":1.2,"seriAdim":0.1,"seriTavan":1.0,"kask":1.1},"kira":{"acilis":3,"dakika":0.5,"passDakika":0.2,"pass":260},"xp":{"a":86,"b":40.0,"e":1.25,"yatirimBolen":16},"magaza":{"kask":80,"tutacak":60,"eldiven":40,"canta":100,"kendi":1100,"cip":350,"yukseltme":{"motor":[150,4],"batt":[100,4],"fren":[80,3],"lastik":[100,3],"susp":[150,3]},"yukseltmeArtis":1.7},"garaj":{"model":{"retro":[750,8],"sprint":[1300,9],"dagci":[1100,9],"kargo":[1700,10]},"kozmetikCarpan":0.94},"isletme":{"kat":{"otomat":[70,3.3,2],"kucuk":[150,9.2,3],"kafe":[250,13.5,4],"berber":[200,9.6,4],"kirtasiye":[250,11.0,5],"kafeterya":[300,16.1,5],"restoran":[400,20.6,6],"zincir":[500,26.4,7],"cowork":[300,12.5,8],"magaza":[450,19.1,8],"yikama":[350,16.9,8],"market":[850,38.1,10]},"seviyeCarpan":[1.0,1.1,1.22,1.36,1.52],"yukseltme":[1.95,4.2,8.25,15.0],"mudur":0.5,"kasaSaat":5},"filo":{"lisans":500,"seviye":9,"izin":{"m":450,"f":250,"d":300,"t":400},"scooterTaban":200,"scooterArtis":3,"bolgeMax":8,"istasyon":400,"gelirTaban":9.37,"personel":{"sarj":[200,20],"deng":[300,30],"tekn":[250,20]}}};
+  var ECONON = {"buyumeVergisi":0.09,"kampusSaatHizi":9,"is":{"kuryeTaban":45,"kuryeMetre":0.16,"notTaban":40,"notMetre":0.14,"sarjTaban":60,"sarjMetre":0.11,"dengeTaban":50,"dengeMetre":0.1,"vipTaban":160,"vipMetre":0.26,"hizliBonus":1.2,"seriAdim":0.1,"seriTavan":1.0,"kask":1.1},"kira":{"acilis":3,"dakika":0.5,"passDakika":0.2,"pass":260},"xp":{"a":90,"b":42.2,"e":1.25,"yatirimBolen":16},"magaza":{"kask":80,"tutacak":60,"eldiven":40,"canta":100,"kendi":1100,"cip":350,"yukseltme":{"motor":[150,4],"batt":[100,4],"fren":[80,3],"lastik":[100,3],"susp":[150,3]},"yukseltmeArtis":1.7},"garaj":{"model":{"retro":[750,8],"sprint":[1300,9],"dagci":[1100,9],"kargo":[1700,10]},"kozmetikCarpan":0.94},"isletme":{"kat":{"otomat":[70,2.7,2],"kucuk":[150,7.7,3],"kafe":[250,11.3,4],"berber":[200,8.0,4],"kirtasiye":[250,9.2,5],"kafeterya":[300,13.5,5],"restoran":[400,17.2,6],"zincir":[500,22.1,7],"cowork":[300,10.4,8],"magaza":[450,16.0,8],"yikama":[350,14.1,8],"market":[850,31.9,10]},"seviyeCarpan":[1.0,1.1,1.22,1.36,1.52],"yukseltme":[1.95,4.2,8.25,15.0],"mudur":0.5,"kasaSaat":5},"filo":{"lisans":500,"seviye":9,"izin":{"m":450,"f":250,"d":300,"t":400},"scooterTaban":200,"scooterArtis":3,"bolgeMax":8,"istasyon":400,"gelirTaban":7.03,"personel":{"sarj":[200,20],"deng":[300,30],"tekn":[250,20]}}};
   var NET = {
     // Sunucu adresi TEK yerde: yerelde wrangler dev, yayında Workers adresi (Görev 8 değiştirir).
     URL: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : "https://inin-online.REPLACE.workers.dev",
@@ -27741,7 +27746,7 @@ void main() {
     } finally {
       NET.ic = 0;
     }
-    let m = { t: "para", d: Math.round(n * 100) / 100, sebep: e };
+    let m = { t: "para", d: Math.round(n * 100) / 100, sebep: e, donem: NET.donem ? NET.donem.id : 0 };
     (rf !== void 0 && (m.ref = rf), NET.gonder(m, n, 0, geri));
   }
   function NETXP(n) {
@@ -27771,7 +27776,7 @@ void main() {
   }
   function NETKAYDET(z) {
     NET.kirli = 1;
-    NET.acik && NET.durum === "acik" && S.save && (z || Date.now() - NET.sonKayit > 6e4) && ((NET.kirli = 0), (NET.sonKayit = Date.now()), NET.gonder({ t: "kaydet", profil: S.save }));
+    NET.acik && NET.durum === "acik" && S.save && (z || Date.now() - NET.sonKayit > 6e4) && ((NET.kirli = 0), (NET.sonKayit = Date.now()), NET.gonder({ t: "kaydet", donem: NET.donem ? NET.donem.id : 0, profil: S.save }));
   }
   function NETESC(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -27785,6 +27790,9 @@ void main() {
       d > 0 && ((NET.kira = Math.max(0, NET.kira - d)), xn(-d, "Sürüş süresi"));
     }
     son && (NET.kira = 0);
+  }
+  function NETPOWERBANK() {
+    NET.gonder({ t: "para", d: 0, sebep: "Powerbank", ref: "items.powerbank.kullan", donem: NET.donem ? NET.donem.id : 0 }, 0, 0, (sb) => (S.save.items.powerbank++, mt("Powerbank sunucuda düşülemedi: " + (NETHATA[sb] || sb), "bad")));
   }
   function NETVERGI() {
     return Math.round((1 + ECONON.buyumeVergisi * V18BOWN().length) * 1e9) / 1e9;
@@ -27882,6 +27890,19 @@ void main() {
     ((h.className = NET.durum), (h.querySelector("span").textContent = NET.donem ? "Dönem · " + NETSURE(NET.donem.bitis - Date.now(), 1) : "Online"));
     ((r.textContent = NET.kota ? "Online bugün kapalı" : "Yeniden bağlanıyor…"), (r.style.display = NET.acik && NET.durum !== "acik" ? "block" : "none"));
     NET.acik && NET.kopus && Date.now() - NET.kopus > 3e5 && !NET.cikis && ((NET.cikis = 1), NETUYARI("Bağlantı 5 dakikadır yok; ana menüye dönülüyor.", 1));
+    NET.acik && NETSONUYARI();
+  }
+  // dönem bitmeden 30 ve 5 dakika önce bir kez büyük uyarı (dönem başına; geç girilirse yalnız kalan eşik)
+  function NETSONUYARI() {
+    let d = NET.donem;
+    if (!d || !Ot()) return;
+    let kalan = d.bitis - Date.now(),
+      u = NET.uyari && NET.uyari.id === d.id ? NET.uyari : (NET.uyari = { id: d.id });
+    for (let dk of [5, 30])
+      if (kalan > 0 && kalan <= dk * 6e4 && !u[dk]) {
+        ((u[5] = u[5] || dk === 5), (u[30] = 1));
+        return Ot().big("⏳ Dönem " + dk + " dakika sonra bitiyor", "Dönem " + dk + " dakika sonra bitiyor: para, işletmeler ve filo sıfırlanacak.\nKozmetiklerin ve rozetlerin kalır.", "info");
+      }
   }
   // ---- ana menü: giriş / kayıt / dönem karşılama ----
   function NETMENU(menu, basla) {
@@ -28726,7 +28747,7 @@ S\xFCre ${i.toFixed(1)} sn (Alt\u0131n \u2264 ${e.gold.toFixed(0)} sn)${
             label: "\u{1F50B} Powerbank kullan",
             sub: n.items.powerbank + " adet",
             fn: () => {
-              (n.items.powerbank--, (n.phone = Math.min(100, n.phone + 50)), mt("Telefon %" + Math.round(n.phone), "good"));
+              (ONLINE() && NETPOWERBANK(), n.items.powerbank--, (n.phone = Math.min(100, n.phone + 50)), mt("Telefon %" + Math.round(n.phone), "good"));
             },
           }));
     }

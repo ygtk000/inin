@@ -197,6 +197,33 @@ const kartlar = (p) => p.locator(".ph-body .card");
     assert.ok(kira.sebepler.includes("Kilit açma"), "kilit açma ücreti yollanmadı");
     assert.ok(kira.surus >= dakika - 0.01, "dakika ücretinin tamamı yollanmadı: " + kira.surus + " < " + dakika);
     assert.ok(Math.abs(kira.para - kiraOnce - kira.toplam) < 0.02, "sunucu bakiyesi giden para mesajlarıyla uyuşmuyor (red?)");
+    // para mesajları dönem kimliği taşır; rozet parası rozet kimliğiyle (ref) gider ve sunucu kabul eder (yukarıdaki toplam)
+    const paralar = await pB.evaluate(() => ({ donem: NET.donem.id, m: __PARA }));
+    assert.ok(paralar.m.every((m) => m.donem === paralar.donem), "para mesajında dönem kimliği yok");
+    const rozet = paralar.m.find((m) => m.sebep === "Rozet: İlk sürüş");
+    assert.ok(rozet && rozet.ref === "ilk_surus", "rozet parası rozet kimliğiyle gitmedi: " + JSON.stringify(rozet));
+    assert.ok(await pB.evaluate(() => __G.G.save.rozd && __G.G.save.rozd.ilk_surus === 1), "rozet bu dönem ödendi olarak işaretlenmedi");
+    log("rozet ödülü (R11):", JSON.stringify(rozet));
+
+    // 4c) giriş ödülü günü İstanbul takvim günü; powerbank tüketimi sunucuda; dönem sonu uyarıları (30 / 5 dk)
+    const gun = await pB.evaluate(() => ({ son: __G.G.save.v18.login.last, ist: new Date(Date.now() + 108e5).toISOString().slice(0, 10) }));
+    assert.strictEqual(gun.son, gun.ist, "giriş ödülü günü İstanbul günü değil");
+    await pB.evaluate(() => NET.gonder({ t: "para", d: -60, sebep: "Satın alma", ref: "items.powerbank", donem: NET.donem.id }, -60));
+    await pB.waitForFunction(() => __G.G.save.items.powerbank === 1, null, { timeout: 10000 });
+    await pB.evaluate(() => NET.gonder({ t: "para", d: 0, sebep: "Powerbank", ref: "items.powerbank.kullan", donem: NET.donem.id }));
+    await pB.waitForFunction(() => __G.G.save.items.powerbank === 0 && !NET.bekleyen.length, null, { timeout: 10000 });
+    await esit(pB);
+    log("powerbank sunucuda alındı ve kullanıldı");
+    await pA.bringToFront();
+    const bitis = await pA.evaluate(() => NET.donem.bitis);
+    const buyuk = (t) => pA.waitForFunction((t) => { const h = document.querySelector("#big h2"); return h && h.textContent.includes(t); }, t, { timeout: 8000, polling: 100 });
+    await pA.evaluate(() => (NET.donem.bitis = Date.now() + 29 * 6e4));
+    await buyuk("Dönem 30 dakika sonra bitiyor");
+    await pA.evaluate(() => (NET.donem.bitis = Date.now() + 4 * 6e4));
+    await buyuk("Dönem 5 dakika sonra bitiyor");
+    assert.deepStrictEqual(await pA.evaluate(() => ({ ...NET.uyari, id: 0 })), { id: 0, 5: true, 30: 1 });
+    await pA.evaluate((b) => (NET.donem.bitis = b), bitis);
+    log("dönem sonu uyarıları gösterildi (30 dk, 5 dk)");
 
     // 5) sunucu durur → "Yeniden bağlanıyor…", sürüş sürer; sunucu döner → şerit kaybolur
     await surecDurdur(wr, API + "/saglik");
