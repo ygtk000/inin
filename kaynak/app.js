@@ -21828,7 +21828,7 @@ void main() {
         c = (v < 0.5 ? 95 + r() * 70 : 22 + r() * 22) | 0;
       ((t.fillStyle = `rgba(${c + 3},${c + 1},${c},${0.25 + r() * 0.4})`), t.fillRect(r() * 512, r() * 1024, 1 + r() * 1.6, 1 + r() * 1.6));
     }
-    if (n !== "plain")
+    if (n !== "plain" && n !== "kavsak")
       for (let cx of [0.27, 0.73]) {
         let g = t.createLinearGradient(cx * 512 - 46, 0, cx * 512 + 46, 0);
         (g.addColorStop(0, "rgba(0,0,0,0)"), g.addColorStop(0.5, "rgba(10,10,12,0.16)"), g.addColorStop(1, "rgba(0,0,0,0)"), (t.fillStyle = g), t.fillRect(cx * 512 - 46, 0, 92, 1024));
@@ -21842,7 +21842,7 @@ void main() {
       for (let k = 0; k < 7; k++) ((x2 += (r() - 0.5) * 34), (y2 += 6 + r() * 26), t.lineTo(x2, y2));
       t.stroke();
     }
-    if (n !== "plain") {
+    if (n !== "plain" && n !== "kavsak") {
       let line = (x2, y2, w2, h2) => {
         ((t.fillStyle = "#f6f1e2"), t.fillRect(x2, y2, w2, h2), (t.fillStyle = "rgba(255,255,255,0.35)"));
         for (let i = 0; i < 300; i++) t.fillRect(x2 + r() * w2, y2 + r() * h2, 1, 1);
@@ -21851,6 +21851,7 @@ void main() {
       };
       (line(20, 0, 13, 1024), line(479, 0, 13, 1024), line(250, 0, 12, 300), line(250, 512, 12, 300));
     }
+    if (n === "kavsak") return pi(e, !0, 8);
     let a = t.createLinearGradient(0, 0, 22, 0);
     (a.addColorStop(0, "rgba(0,0,0,0.35)"), a.addColorStop(1, "rgba(0,0,0,0)"), (t.fillStyle = a), t.fillRect(0, 0, 22, 1024));
     let b = t.createLinearGradient(512, 0, 490, 0);
@@ -21884,11 +21885,11 @@ void main() {
       t = e.getContext("2d"),
       r = Wn(13),
       g = t.createLinearGradient(0, 0, 128, 0);
-    (g.addColorStop(0, "rgba(124,118,88,0.95)"), g.addColorStop(0.35, "rgba(120,138,78,0.7)"), g.addColorStop(1, "rgba(110,160,70,0)"), (t.fillStyle = g), t.fillRect(0, 0, 128, 256));
-    for (let i = 0; i < 2600; i++) {
+    (g.addColorStop(0, "rgba(128,150,92,0.55)"), g.addColorStop(0.4, "rgba(118,165,80,0.3)"), g.addColorStop(1, "rgba(110,170,70,0)"), (t.fillStyle = g), t.fillRect(0, 0, 128, 256));
+    for (let i = 0; i < 1400; i++) {
       let x2 = Math.pow(r(), 1.6) * 128,
-        a = 0.55 * (1 - x2 / 128);
-      ((t.fillStyle = r() < 0.5 ? `rgba(90,130,55,${a})` : `rgba(150,140,105,${a})`), t.fillRect(x2, r() * 256, 1 + r() * 2, 1 + r() * 3));
+        a = 0.3 * (1 - x2 / 128);
+      ((t.fillStyle = r() < 0.6 ? `rgba(96,150,60,${a})` : `rgba(150,150,110,${a})`), t.fillRect(x2, r() * 256, 1 + r() * 2, 1 + r() * 3));
     }
     let tx = pi(e, !0, 4);
     return ((tx.wrapS = Bi), tx);
@@ -22688,7 +22689,8 @@ void main() {
     let E = new lt({ map: RTX("ana"), side: Mn, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       w = new lt({ map: RTX("ara"), side: Mn, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       v = RTX("plain"),
-      P = new lt({ map: v, side: Mn, polygonOffset: !0, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }),
+      KAVSAKTX = RTX("kavsak"),
+      P = new lt({ map: KAVSAKTX, side: Mn, polygonOffset: !0, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }),
       R = SWTX(),
       k = new lt({ map: R, side: Mn, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       I = new lt({ map: KTX(), side: Mn }),
@@ -22749,7 +22751,8 @@ void main() {
     }
     // --- İNİN v1.5: kavşak dolgusu (yol ağızlarının dışbükey zarfı) + iki yol parçasının birleştiği yerde yuvarlak ek ---
     let re = [],
-      rj = [];
+      rj = [],
+      SWK = [];
     {
       let ptAt = (L, d) => {
           let acc = 0;
@@ -22808,10 +22811,27 @@ void main() {
           [C.a, 0],
           [C.b, 1],
         ])
-          jt[k] > 1 && (ends[k] = ends[k] || []).push([C, rv]);
+          jt[k] > 1 ? (ends[k] = ends[k] || []).push([C, rv]) : jt[k] === 1 && C.len > 6 && (ends["u" + k] = [[C, rv]]);
       for (let k in ends) {
-        let E2 = ends[k],
-          n0 = ji(k);
+        let E2 = ends[k];
+        if (k[0] === "u") {
+          // çıkmaz yol ucu: yarım daire asfalt kapak
+          let [C, rv] = E2[0],
+            L = rv ? C.line.slice().reverse() : C.line,
+            [px, pz, tx, tz] = ptAt(L, 0),
+            r = C.w / 2,
+            H = [];
+          for (let i = 0; i <= 12; i++) {
+            let a = Math.PI / 2 + (i / 12) * Math.PI,
+              ca = Math.cos(a),
+              sa = Math.sin(a);
+            H.push([px + (tx * ca - tz * sa) * r, pz + (tz * ca + tx * sa) * r]);
+          }
+          H.push([px + tx * 0.6, pz + tz * 0.6]);
+          fan(H, 0.088, rj);
+          continue;
+        }
+        let n0 = ji(k);
         if (jt[k] > 2) {
           let pts = [];
           for (let [C, rv] of E2) {
@@ -22825,6 +22845,55 @@ void main() {
           }
           let H = hull(pts);
           H.length > 2 && fan(H, 0.1, re);
+          // kaldırım köşeleri: açıya göre sıralı komşu yol ağızları arasında kavisli kaldırım
+          let ag = E2.map(([C, rv]) => {
+            let L = rv ? C.line.slice().reverse() : C.line,
+              t0 = ptAt(L, 0),
+              d = Math.max(0, mn[k] - 0.9),
+              q = ptAt(L, d),
+              sol = rv ? C.sws[1] : C.sws[0],
+              sag = rv ? C.sws[0] : C.sws[1];
+            return { a: Math.atan2(t0[3], t0[2]), q, hw: C.w / 2, sol, sag };
+          });
+          ag.sort((u, w2) => u.a - w2.a);
+          for (let i = 0; i < ag.length && ag.length > 1; i++) {
+            let A = ag[i],
+              B = ag[(i + 1) % ag.length],
+              fark = (B.a - A.a + Math.PI * 4) % (Math.PI * 2);
+            if (!A.sol || !B.sag || fark < 0.35 || fark > 2.9) continue;
+            let nA = [-A.q[3], A.q[2]],
+              nB = [B.q[3], -B.q[2]],
+              nok = (Q, nn, o) => [Q[0] + nn[0] * o, Q[1] + nn[1] * o],
+              aI = nok(A.q, nA, A.hw + 0.3),
+              aO = nok(A.q, nA, A.hw + Xs),
+              bI = nok(B.q, nB, B.hw + 0.3),
+              bO = nok(B.q, nB, B.hw + Xs);
+            if (Math.hypot(aO[0] - bO[0], aO[1] - bO[1]) > 18) continue;
+            let kes = (P1, d1, P2, d2) => {
+                let det = d1[0] * d2[1] - d1[1] * d2[0];
+                if (Math.abs(det) < 1e-3) return null;
+                let tt2 = ((P2[0] - P1[0]) * d2[1] - (P2[1] - P1[1]) * d2[0]) / det;
+                return tt2 < -0.5 && tt2 > -20 ? [P1[0] + d1[0] * tt2, P1[1] + d1[1] * tt2] : null;
+              },
+              tA = [A.q[2], A.q[3]],
+              tB = [B.q[2], B.q[3]],
+              cO = kes(aO, tA, bO, tB) || [(aO[0] + bO[0]) / 2, (aO[1] + bO[1]) / 2],
+              cI = kes(aI, tA, bI, tB) || [(aI[0] + bI[0]) / 2, (aI[1] + bI[1]) / 2],
+              bz = (p0, c, p1, u) => [(1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * c[0] + u * u * p1[0], (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * c[1] + u * u * p1[1]],
+              pos = [],
+              uv = [],
+              idx = [],
+              N = 8;
+            for (let j2 = 0; j2 <= N; j2++) {
+              let u = j2 / N,
+                pi2 = bz(aI, cI, bI, u),
+                po = bz(aO, cO, bO, u);
+              for (let pp of [pi2, po]) (pos.push(pp[0], Wt(pp[0], pp[1]) + 0.2, pp[1]), uv.push(pp[0] / 2, pp[1] / 2));
+              j2 < N && idx.push(j2 * 2, j2 * 2 + 1, j2 * 2 + 2, j2 * 2 + 1, j2 * 2 + 3, j2 * 2 + 2);
+            }
+            let g = new St();
+            (g.setAttribute("position", new tt(pos, 3)), g.setAttribute("uv", new tt(uv, 2)), g.setIndex(idx), g.computeVertexNormals(), SWK.push(g));
+          }
         } else if (E2.length === 2) {
           let [A1, B1] = E2,
             ta = ptAt(A1[1] ? A1[0].line.slice().reverse() : A1[0].line, 0),
@@ -22838,8 +22907,9 @@ void main() {
         }
       }
     }
-    Y($n(rj), new lt({ map: v, side: Mn }));
+    Y($n(rj), new lt({ map: KAVSAKTX, side: Mn, polygonOffset: !0, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
     Y($n(re), P);
+    SWK.length && Y($n(SWK), k);
     let K = [],
       fe = [],
       pe = [],
@@ -26367,9 +26437,9 @@ void main() {
       let k = o.geometry.uuid + "|" + o.material.uuid + "|" + (o.userData.src ? "o" : "n") + "|" + o.castShadow + o.receiveShadow + o.renderOrder;
       (aile.get(k) || aile.set(k, []).get(k)).push(o);
     }
-    let C = 320;
+    let C = 640;
     for (let [, L] of aile) {
-      if (L.length < 4) continue;
+      if (L.length < 2) continue;
       let kova = new Map(),
         renkli = !!L[0].instanceColor;
       for (let o of L)
@@ -26407,6 +26477,84 @@ void main() {
       }
     }
     V18IN = null;
+  }
+  var STATIK = null;
+  function V18STATMERGE() {
+    if (!V18SC || !STATIK || V18SC.userData.smerged) return;
+    V18SC.userData.smerged = 1;
+    let haric = new Set();
+    for (let k in ut) {
+      let v = ut[k];
+      v && v.isObject3D && haric.add(v);
+      Array.isArray(v) && v.forEach((q) => q && q.isObject3D && haric.add(q));
+    }
+    if (V18CH) for (let q of V18CH.orig.concat(V18CH.subs.map((z) => z.o), V18CH.tiles.map((z) => z.o))) haric.add(q);
+    let C = 320,
+      gruplar = new Map(),
+      kaynaklar = new Map();
+    for (let o of STATIK) {
+      if (!o.visible || haric.has(o) || o.isInstancedMesh || o.isLight || o.isSprite || o.isLine || o.isPoints) continue;
+      let ms = [],
+        uygun = !0;
+      o.traverse((q) => {
+        if (q === o && !q.isMesh) return;
+        if (q.isInstancedMesh || q.isLight || q.isSprite || q.isLine || q.isPoints || q.isSkinnedMesh) uygun = !1;
+        else if (q.isMesh) {
+          if (!q.visible || Array.isArray(q.material) || !q.geometry.attributes.position || q.morphTargetInfluences) uygun = !1;
+          else ms.push(q);
+        }
+      });
+      if (!uygun || !ms.length) continue;
+      let tri = 0;
+      for (let m of ms) tri += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
+      if (tri > 6e3) continue;
+      o.updateWorldMatrix(!1, !0);
+      for (let m of ms) {
+        let g = m.geometry,
+          imza = ["position", "normal", "uv", "color"].filter((a) => g.attributes[a]).join(","),
+          p = new L().setFromMatrixPosition(m.matrixWorld),
+          key = m.material.uuid + "|" + Math.floor(p.x / C) + "," + Math.floor(p.z / C) + "|" + m.castShadow + m.receiveShadow + m.renderOrder + "|" + imza;
+        (gruplar.get(key) || gruplar.set(key, []).get(key)).push(m);
+        kaynaklar.set(m, o);
+      }
+    }
+    let gizle = new Set(),
+      sayi = 0;
+    for (let [key, L2] of gruplar) {
+      if (L2.length < 2) continue;
+      let attrs = key.split("|").pop().split(","),
+        parcalar = L2.map((m) => {
+          let g = m.geometry.clone();
+          g.applyMatrix4(m.matrixWorld);
+          return g.index ? g.toNonIndexed() : g;
+        }),
+        ng = new St();
+      for (let a of attrs) {
+        let it = parcalar[0].attributes[a].itemSize,
+          n = 0;
+        for (let g of parcalar) n += g.attributes[a].count;
+        let arr = new Float32Array(n * it),
+          o2 = 0;
+        for (let g of parcalar) (arr.set(g.attributes[a].array, o2), (o2 += g.attributes[a].array.length));
+        ng.setAttribute(a, new wt(arr, it));
+      }
+      ng.computeBoundingSphere();
+      let m0 = L2[0],
+        mm = new Ie(ng, m0.material);
+      ((mm.castShadow = m0.castShadow), (mm.receiveShadow = m0.receiveShadow), (mm.renderOrder = m0.renderOrder), (mm.matrixAutoUpdate = !1), mm.updateMatrix(), V18SC.add(mm), sayi++);
+      for (let m of L2) gizle.add(kaynaklar.get(m));
+      for (let g of parcalar) g.dispose();
+    }
+    // bir nesnenin tüm ağları birleştirildiyse nesneyi gizle; kısmen birleştirilenleri ağ ağ gizle
+    let birlesen = new Set();
+    for (let [, L2] of gruplar) if (L2.length >= 2) for (let m of L2) birlesen.add(m);
+    for (let o of gizle) {
+      let hepsi = !0;
+      o.traverse((q) => q.isMesh && !birlesen.has(q) && (hepsi = !1));
+      if (hepsi) o.visible = !1;
+      else o.traverse((q) => birlesen.has(q) && (q.visible = !1));
+    }
+    V18SC.userData.smergeN = sayi;
   }
   var V18IN = null;
   function V18INSTCUT(cx, cz, D) {
@@ -26500,6 +26648,11 @@ void main() {
     } catch {}
     V18CHUNKPREP();
     try {
+      V18STATMERGE();
+    } catch (e) {
+      console.error("STATMERGE", e);
+    }
+    try {
       V18INSTMERGE();
     } catch (e) {
       console.error("INSTMERGE", e);
@@ -26527,7 +26680,8 @@ void main() {
       for (let s of V18CH.subs) s.o.visible = Math.hypot(s.x - cx, s.z - cz) - s.r < D;
       for (let s of V18CH.tiles) s.o.visible = Math.hypot(s.x - cx, s.z - cz) - s.r < D;
       V18INSTCUT(cx, cz, D);
-      if (p === 2) for (let c of di) c.mesh && (c.mesh.visible = (c.x - cx) ** 2 + (c.z - cz) ** 2 < 16900);
+      let AR = [62500, 32400, 16900][p];
+      for (let c of di) c.mesh && (c.mesh.visible = (c.x - cx) ** 2 + (c.z - cz) ** 2 < AR);
     }
     // otomatik öneri: uzun süre düşük kare hızı
     if (!p && S.stats && S.stats.fps < 24 && !V18HINT) {
@@ -31015,12 +31169,12 @@ html,body{font-stretch:100%}
       t = e.opt.quality,
       i = {
         shadows: e.opt.shadows && t > 0,
-        shadowSize: t >= 2 ? 2048 : 1024,
+        shadowSize: t >= 2 && !("ontouchstart" in window) ? 2048 : 1024,
         trees: t > 0,
         pr: t >= 1 ? Math.min(2, devicePixelRatio) : Math.min(1.5, devicePixelRatio),
       },
       s = document.getElementById("gl"),
-      a = new Go({ canvas: s, antialias: t >= 1, powerPreference: "high-performance" });
+      a = new Go({ canvas: s, antialias: t >= 1 && devicePixelRatio < 1.5, powerPreference: "high-performance" });
     (a.setPixelRatio(i.pr),
       a.setSize(innerWidth, innerHeight),
       (a.shadowMap.enabled = !!i.shadows),
@@ -31032,6 +31186,7 @@ html,body{font-stretch:100%}
       Za(0.3, "Yollar \xE7iziliyor"),
       await N1());
     let r = e4(a, i);
+    STATIK = new Set(r.children);
     (Za(0.6, "A\u011Fa\xE7lar dikiliyor"),
       await N1(),
       c4(r, { cars: t >= 2 ? 16 : 11, peds: t >= 2 ? 110 : t === 1 ? 80 : 50 }),

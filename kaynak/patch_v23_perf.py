@@ -94,9 +94,9 @@ rep('''  var V18IN = null;''', '''  function V18INSTMERGE() {
       let k = o.geometry.uuid + "|" + o.material.uuid + "|" + (o.userData.src ? "o" : "n") + "|" + o.castShadow + o.receiveShadow + o.renderOrder;
       (aile.get(k) || aile.set(k, []).get(k)).push(o);
     }
-    let C = 320;
+    let C = 640;
     for (let [, L] of aile) {
-      if (L.length < 4) continue;
+      if (L.length < 2) continue;
       let kova = new Map(),
         renkli = !!L[0].instanceColor;
       for (let o of L)
@@ -144,6 +144,107 @@ rep('''    V18CHUNKPREP();
       console.error("INSTMERGE", e);
     }
     if (V18CH) for (let o of V18CH.orig) o.visible = !1;''')
+
+# P7: dünya kurulumunda oluşan sabit küçük nesneleri (tabela direği, lamba, bank, süs...) malzeme ve hücreye göre tek ağda birleştir
+rep('''    let r = e4(a, i);''', '''    let r = e4(a, i);
+    STATIK = new Set(r.children);''')
+rep('''  var V18IN = null;''', '''  var STATIK = null;
+  function V18STATMERGE() {
+    if (!V18SC || !STATIK || V18SC.userData.smerged) return;
+    V18SC.userData.smerged = 1;
+    let haric = new Set();
+    for (let k in ut) {
+      let v = ut[k];
+      v && v.isObject3D && haric.add(v);
+      Array.isArray(v) && v.forEach((q) => q && q.isObject3D && haric.add(q));
+    }
+    if (V18CH) for (let q of V18CH.orig.concat(V18CH.subs.map((z) => z.o), V18CH.tiles.map((z) => z.o))) haric.add(q);
+    let C = 320,
+      gruplar = new Map(),
+      kaynaklar = new Map();
+    for (let o of STATIK) {
+      if (!o.visible || haric.has(o) || o.isInstancedMesh || o.isLight || o.isSprite || o.isLine || o.isPoints) continue;
+      let ms = [],
+        uygun = !0;
+      o.traverse((q) => {
+        if (q === o && !q.isMesh) return;
+        if (q.isInstancedMesh || q.isLight || q.isSprite || q.isLine || q.isPoints || q.isSkinnedMesh) uygun = !1;
+        else if (q.isMesh) {
+          if (!q.visible || Array.isArray(q.material) || !q.geometry.attributes.position || q.morphTargetInfluences) uygun = !1;
+          else ms.push(q);
+        }
+      });
+      if (!uygun || !ms.length) continue;
+      let tri = 0;
+      for (let m of ms) tri += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
+      if (tri > 6e3) continue;
+      o.updateWorldMatrix(!1, !0);
+      for (let m of ms) {
+        let g = m.geometry,
+          imza = ["position", "normal", "uv", "color"].filter((a) => g.attributes[a]).join(","),
+          p = new L().setFromMatrixPosition(m.matrixWorld),
+          key = m.material.uuid + "|" + Math.floor(p.x / C) + "," + Math.floor(p.z / C) + "|" + m.castShadow + m.receiveShadow + m.renderOrder + "|" + imza;
+        (gruplar.get(key) || gruplar.set(key, []).get(key)).push(m);
+        kaynaklar.set(m, o);
+      }
+    }
+    let gizle = new Set(),
+      sayi = 0;
+    for (let [key, L2] of gruplar) {
+      if (L2.length < 2) continue;
+      let attrs = key.split("|").pop().split(","),
+        parcalar = L2.map((m) => {
+          let g = m.geometry.clone();
+          g.applyMatrix4(m.matrixWorld);
+          return g.index ? g.toNonIndexed() : g;
+        }),
+        ng = new St();
+      for (let a of attrs) {
+        let it = parcalar[0].attributes[a].itemSize,
+          n = 0;
+        for (let g of parcalar) n += g.attributes[a].count;
+        let arr = new Float32Array(n * it),
+          o2 = 0;
+        for (let g of parcalar) (arr.set(g.attributes[a].array, o2), (o2 += g.attributes[a].array.length));
+        ng.setAttribute(a, new wt(arr, it));
+      }
+      ng.computeBoundingSphere();
+      let m0 = L2[0],
+        mm = new Ie(ng, m0.material);
+      ((mm.castShadow = m0.castShadow), (mm.receiveShadow = m0.receiveShadow), (mm.renderOrder = m0.renderOrder), (mm.matrixAutoUpdate = !1), mm.updateMatrix(), V18SC.add(mm), sayi++);
+      for (let m of L2) gizle.add(kaynaklar.get(m));
+      for (let g of parcalar) g.dispose();
+    }
+    // bir nesnenin tüm ağları birleştirildiyse nesneyi gizle; kısmen birleştirilenleri ağ ağ gizle
+    let birlesen = new Set();
+    for (let [, L2] of gruplar) if (L2.length >= 2) for (let m of L2) birlesen.add(m);
+    for (let o of gizle) {
+      let hepsi = !0;
+      o.traverse((q) => q.isMesh && !birlesen.has(q) && (hepsi = !1));
+      if (hepsi) o.visible = !1;
+      else o.traverse((q) => birlesen.has(q) && (q.visible = !1));
+    }
+    V18SC.userData.smergeN = sayi;
+  }
+  var V18IN = null;''')
+rep('''    try {
+      V18INSTMERGE();''', '''    try {
+      V18STATMERGE();
+    } catch (e) {
+      console.error("STATMERGE", e);
+    }
+    try {
+      V18INSTMERGE();''')
+
+# P8: arabalar her modda mesafeye göre kesilir (Görsel 250 m, Akıcı 180 m, Ultra 130 m)
+rep('''      if (p === 2) for (let c of di) c.mesh && (c.mesh.visible = (c.x - cx) ** 2 + (c.z - cz) ** 2 < 16900);''',
+    '''      let AR = [62500, 32400, 16900][p];
+      for (let c of di) c.mesh && (c.mesh.visible = (c.x - cx) ** 2 + (c.z - cz) ** 2 < AR);''')
+
+# P9: yüksek piksel oranlı ekranda MSAA kapalı (görünür fark yok, GPU yükü büyük); dokunmatik cihazda gölge haritası 1024
+rep('''        shadowSize: t >= 2 ? 2048 : 1024,''', '''        shadowSize: t >= 2 && !("ontouchstart" in window) ? 2048 : 1024,''')
+rep('''      a = new Go({ canvas: s, antialias: t >= 1, powerPreference: "high-performance" });''',
+    '''      a = new Go({ canvas: s, antialias: t >= 1 && devicePixelRatio < 1.5, powerPreference: "high-performance" });''')
 
 # P5: daha büyük hücreler = daha az çizim çağrısı (görüş ~560 m)
 rep('''        I = g.index ? g.index.array : null,
