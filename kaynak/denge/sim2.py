@@ -316,6 +316,8 @@ def report(c=CFG, verbose=True):
 #   - Büyüme vergisi (işletme alım + yükseltme) ve yetişme primi (teslimat ücreti) bayrakla.
 #   - oyuncu_sayisi > 1: her işletmenin tek sahibi olur (ilk alan).
 #   - Her dönem sıfırdan başlanır; kozmetikler kalıcıdır, dönem ekonomisine dahil değildir.
+#   - Rozet parası ve XP'si (R11): app.js rozet tablosundan, her dönem rozet başına bir kez (rozet kalıcı, parası dönemlik).
+#     Sim'in izleyebildiği koşullar ROZET_KOSUL'da; yarış, arı, lig, hayalet ve şarj işi rozetleri modelde yok.
 # BITTI ve kilometre taşları AKTİF oyun saati cinsindendir.
 # =====================================================================================================
 import importlib.util
@@ -335,7 +337,7 @@ def _online_veri():
         Z = oy.js_dizi(oy.bul(app, r'var V18Z = (\[.*?\n  \]);', 'V18Z'))
         BC = oy.js_dizi(oy.bul(app, r'var V18BC = (\{.*?\n  \});', 'V18BC'))
         _ONV = dict(isl=[(b[0], b[2], 0.88 + oy.h32(b[0]) * 0.26) for b in B],
-                    acik={k: (v[4], v[5]) for k, v in BC.items()}, tur=[z[4] for z in Z])
+                    acik={k: (v[4], v[5]) for k, v in BC.items()}, tur=[z[4] for z in Z], roz=oy.rozetler(app))
     return _ONV
 
 
@@ -420,6 +422,21 @@ PUAN_DENGE = 4.2       # politika 1'de puanın oturduğu değer (V18STEP: hedef 
 KAPANIS_DK = 10       # oturumun son 10 dakikasında müdür/istasyon öncelikli (çevrimdışına hazırlık)
 KASA_TOPLA_DK = 15     # aktif oyuncu müdürsüz kasaları bu sıklıkla toplar
 GIRIS = ([100, 150, 250, 350, 500, 700, 1200], [20, 30, 40, 60, 80, 100, 200])
+# Rozet koşulları (istemcideki ACHS'in sim karşılıkları; p: _OnlineOyuncu). Keşif rozetleri aktif süreye bağlandı
+# (yerler sürüş sırasında kendiliğinden keşfedilir): 5 yer 30 dk, 15 yer 2 sa, hepsi 5 sa. "hiz" (60 km/s) ilk 5 dk.
+ROZET_KOSUL = {
+    'ilk_surus': lambda p: p.aktif >= 1, 'ilk_is': lambda p: p.isler >= 1, 'is10': lambda p: p.isler >= 10,
+    'is50': lambda p: p.isler >= 50, 'is150': lambda p: p.isler >= 150,
+    'km5': lambda p: p.metre >= 5e3, 'km25': lambda p: p.metre >= 25e3, 'km100': lambda p: p.metre >= 1e5,
+    'sv5': lambda p: p.lvl >= 5, 'sv10': lambda p: p.lvl >= 10, 'v18doc': lambda p: p.lvl >= 15,
+    'v18prof': lambda p: p.lvl >= 18, 'v18rektor': lambda p: p.lvl >= 34,
+    'para1k': lambda p: sum(p.earned.values()) >= 1e3, 'para10k': lambda p: sum(p.earned.values()) >= 1e4,
+    'hiz': lambda p: p.aktif >= 5, 'kask': lambda p: p.helmet, 'kendi': lambda p: p.own,
+    'kesif5': lambda p: p.aktif >= 30, 'kesif15': lambda p: p.aktif >= 120, 'kesifall': lambda p: p.aktif >= 300,
+    'seri5': lambda p: p.en_seri >= 5, 'seri10': lambda p: p.en_seri >= 10, 'gece': lambda p: p.gece,
+    'v18biz1': lambda p: len(p.biz) >= 1, 'v18biz10': lambda p: len(p.biz) >= 10, 'v18biz44': lambda p: len(p.biz) >= 44,
+    'v18filo10': lambda p: p.nfleet >= 10, 'v18filo50': lambda p: p.nfleet >= 50,
+}
 
 
 class _OnlineOyuncu:
@@ -443,6 +460,8 @@ class _OnlineOyuncu:
         self.gunler = set()
         self.ev = {}
         self.earned = dict(job=0.0, biz=0.0, fleet=0.0, side=0.0)
+        self.isler, self.metre, self.en_seri, self.gece = 0, 0.0, 0, False
+        self.rozd = set()                               # bu dönem parası alınmış rozetler
         self.vergi_odenen = 0.0
 
     # ---- yardımcılar
@@ -641,6 +660,11 @@ class _OnlineOyuncu:
             allowed = (l / 4.3 + 70)
             fast = (dist + pick) / A['v'] < allowed / 2
             self.streak += 1
+            self.isler += 1
+            self.metre += dist + pick
+            self.en_seri = max(self.en_seri, self.streak)
+            h = (self.T['bas'] + t * self.T['dk']) % 24
+            self.gece = self.gece or h >= 22 or h < 6
             sk = 1 + min(J['seriTavan'], (self.streak - 1) * J['seriAdim'])
             base = J['kuryeTaban'] + J['kuryeMetre'] * l * 1.07 + 12
             mul = DM * (1 + 0.02 * ti(self.lvl)) * 1.06 * (J['kask'] if self.helmet else 1) * (J['hizliBonus'] if fast else 1) * sk * 1.04 * 1.05 * 1.1
@@ -739,6 +763,14 @@ class _OnlineOyuncu:
             elif k == 'staff':
                 self.staff.add(ref)
                 self.addxp(cost / yb)
+        # rozetler (R11): koşul bu dönem sağlanınca parası ve XP'si bir kez
+        for k, kosul in ROZET_KOSUL.items():
+            if k not in self.rozd and k in self.V['roz'] and kosul(self):
+                self.rozd.add(k)
+                r = self.V['roz'][k]
+                self.money += r['para']
+                self.earned['side'] += r['para']
+                self.addxp(r['xp'])
         # kilometre taşları (aktif saat)
         ms = {
             'ilk_isletme': bool(self.biz),
@@ -888,6 +920,7 @@ def rapor_online(c=None):
     pr('Aktif oyun saati cinsinden. Vergisiz, primsiz, tek başına (rakipsiz). Hedefler 20 tohumun ORTANCASI için (karar R7):')
     pr('hızlı BITTI 9,5–10,5; normal/gerçekçi 8,5–11,5; hızlı Rektör (Sv 34) 8,5–9,5; hızlının teslimat payı %30–40 (R8).')
     pr(f"Çevrimdışı gelir tavanı: oturum bitiminden sonra {c.get('cevrimdisiTavanSaat')} gerçek saat. Takvim bitince bitmediyse son oturum uzar.")
+    pr('Rozet parası ve XP\'si (R11): app.js rozet tablosundan, dönemde rozet başına bir kez (koşullar ROZET_KOSUL; gelir payında "side").')
     pr('')
     for ad, tk in (('3 gün × 3,33 sa', ONLINE_TAKVIM), ('4 gün × 2,5 sa', ONLINE_TAKVIM4)):
         pr(f'## Takvim: {ad}  {tk} — 20 tohum (1337..1356), p5 / p50 / p95')

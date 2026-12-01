@@ -106,8 +106,8 @@ const yapilandirma = {
     "pass": 260
   },
   "xp": {
-    "a": 86,
-    "b": 40.0,
+    "a": 90,
+    "b": 42.2,
     "e": 1.25,
     "yatirimBolen": 16
   },
@@ -115,62 +115,62 @@ const yapilandirma = {
     "kat": {
       "otomat": [
         70,
-        3.3,
+        2.7,
         2
       ],
       "kucuk": [
         150,
-        9.2,
+        7.7,
         3
       ],
       "kafe": [
         250,
-        13.5,
+        11.3,
         4
       ],
       "berber": [
         200,
-        9.6,
+        8.0,
         4
       ],
       "kirtasiye": [
         250,
-        11.0,
+        9.2,
         5
       ],
       "kafeterya": [
         300,
-        16.1,
+        13.5,
         5
       ],
       "restoran": [
         400,
-        20.6,
+        17.2,
         6
       ],
       "zincir": [
         500,
-        26.4,
+        22.1,
         7
       ],
       "cowork": [
         300,
-        12.5,
+        10.4,
         8
       ],
       "magaza": [
         450,
-        19.1,
+        16.0,
         8
       ],
       "yikama": [
         350,
-        16.9,
+        14.1,
         8
       ],
       "market": [
         850,
-        38.1,
+        31.9,
         10
       ]
     },
@@ -309,7 +309,7 @@ const yapilandirma = {
     "scooterArtis": 3,
     "bolgeMax": 8,
     "istasyon": 400,
-    "gelirTaban": 9.37,
+    "gelirTaban": 7.03,
     "personel": {
       "sarj": [
         200,
