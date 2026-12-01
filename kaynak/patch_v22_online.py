@@ -47,7 +47,7 @@ NETJS = r'''  // ---- İNİN v2.2: online mod ----
   var ECONON = @OJ@;
   var NET = {
     // Sunucu adresi TEK yerde: yerelde wrangler dev, yayında Workers adresi (Görev 8 değiştirir).
-    URL: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : "https://inin-online.REPLACE.workers.dev",
+    URL: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : "https://inin-online.yigitkeles00.workers.dev",
     durum: "kapali", ad: null, donem: null, kuyruk: [], bekleyen: [], cevap: {}, no: 0, acik: !1, ws: null,
     isletmeler: {}, oyuncuSayisi: 0, ortancaNet: 0, gecikme: 1, kopus: 0, sunucu: null, dur: !1, kota: !1, ilk: null,
     oturum: Math.random().toString(36).slice(2, 8), kirli: 0, sonKayit: 0, kira: 0,
