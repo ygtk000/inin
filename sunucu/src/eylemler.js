@@ -156,7 +156,7 @@ export function bostaMi(sql, oyuncuId, simdi) {
 }
 
 /**
- * Gelirin işleyebileceği son an. `son_gorulme` = son oyun eylemi (para/teslim/eylem ya da merhaba; kaydet ve xp değil).
+ * Gelirin işleyebileceği son an. `son_gorulme` = son oyun eylemi (kabul edilen para/teslim/eylem; ilk merhaba yalnız ilk değeri verir; kaydet ve xp değil).
  * Bağlı ve etkinken `simdi`; bağlı değilse ya da bağlı ama `bostaDakika`dır eylemsizse (R12) son eylem + çevrimdışı
  * tavanı (8 sa). Her durumda dönem sonunu aşmaz.
  */

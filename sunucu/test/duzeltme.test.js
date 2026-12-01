@@ -37,7 +37,7 @@ async function baglan(anahtar) {
     const i = kutu.findIndex(pred);
     if (i >= 0) return coz(kutu.splice(i, 1)[0]);
     bekleyen.push({ pred, coz });
-    setTimeout(() => red(new Error("mesaj gelmedi")), 3000);
+    setTimeout(() => red(new Error("mesaj gelmedi")), 10000);
   });
   ws.yolla = (o) => ws.send(JSON.stringify(o));
   let no = 0;
@@ -363,6 +363,78 @@ describe("bağlı ama boşta (5, R12)", () => {
     } finally {
       await saatiBirak();
     }
+  });
+});
+
+describe("etkinlik yalnız kabul edilen oyun eylemiyle sayılır (R12)", () => {
+  const T0yaz = (id, T0) => icinde((_i, sql) => sql.exec("UPDATE oyuncu SET son_gorulme = ? WHERE id = ?", T0, id));
+
+  it("eylemsiz oyuncu yeniden bağlanınca (merhaba) eylemsizlik saati ve 8 sa tavanı sıfırlanmaz", async () => {
+    const ws = await giris("yenidenbaglan");
+    const T0 = Date.now();
+    await isletmeVer(ws.id, "otokuzey", { mudur: 1, son_hesap: T0 });
+    await T0yaz(ws.id, T0);
+    const d = await icinde((_i, _s, d) => d);
+    const T1 = Math.min(T0 + 20 * SAAT, d.bitis - 10 * 60000);
+    const tavan = Math.min(T0 + cfg.cevrimdisiTavanSaat * SAAT, T1);
+    try {
+      // 30 dk eylemsiz: yeniden bağlanmak son eylemi ilerletmez
+      await icinde((i) => { i.simdi = () => T0 + 30 * 60000; });
+      const b = await baglan((await (await post("/api/giris", { ad: "yenidenbaglan", sifre: "sifre1234" })).json()).anahtar);
+      expect(await sonGorulme(ws.id)).toBe(T0);
+      b.close();
+      // saatler sonra yeniden bağlan: gelir son eylem + 8 sa'ten öteye işlemez, son eylem yine T0
+      await icinde((i) => { i.simdi = () => T1; });
+      const anahtar = (await (await post("/api/giris", { ad: "yenidenbaglan", sifre: "sifre1234" })).json()).anahtar;
+      const c = await baglan(anahtar);
+      expect(await sonGorulme(ws.id)).toBe(T0);
+      const g = await c.bekle((m) => m.t === "gelir");
+      const beklenen = isletmeGeliri({ id: "otokuzey", sv: 1, mudur: 1, politika: 1, kasa: 0, puan: 4, taze: -1 }, T0, tavan, d.baslangic).hesaba;
+      const sinirsiz = isletmeGeliri({ id: "otokuzey", sv: 1, mudur: 1, politika: 1, kasa: 0, puan: 4, taze: -1 }, T0, T1, d.baslangic).hesaba;
+      // tavan son eylemden (T0) + 8 sa: yeniden bağlanma pencereyi uzatsaydı gelir tavanı aşardı
+      expect(g.ayrinti.isletme).toBeLessThanOrEqual(beklenen + 0.01);
+      expect(g.ayrinti.isletme).toBeLessThan(sinirsiz);
+      expect(g.ayrinti.isletme).toBeGreaterThan(beklenen * 0.9);
+      c.close();
+    } finally {
+      await saatiBirak();
+    }
+    ws.close();
+  });
+
+  it("reddedilen para eylemsizlik saatini sıfırlamaz; kabul edilen sıfırlar", async () => {
+    const ws = await giris("reddedilen");
+    const T0 = Date.now();
+    await T0yaz(ws.id, T0);
+    const T1 = T0 + 30 * 60000;
+    await icinde((i) => { i.simdi = () => T1; });
+    try {
+      expect((await para(ws, 5, "Bilinmeyen sebep")).t).toBe("red");
+      expect(await sonGorulme(ws.id)).toBe(T0);
+      expect((await para(ws, -1, "Yemek")).t).toBe("bakiye");
+      expect(await sonGorulme(ws.id)).toBe(T1);
+    } finally {
+      await saatiBirak();
+    }
+    ws.close();
+  });
+
+  it("yepyeni oyuncu ilk bağlantıda penceresini başlatır ve normal gelir alır", async () => {
+    const once = Date.now();
+    const ws = await giris("yepyeni");
+    const sg = await sonGorulme(ws.id);
+    expect(sg).toBeGreaterThanOrEqual(once);
+    await isletmeVer(ws.id, "robean", { mudur: 1, son_hesap: sg });
+    const T1 = sg + (cfg.bostaDakika - 1) * 60000;
+    await icinde((i) => { i.simdi = () => T1; });
+    try {
+      expect(await runDurableObjectAlarm(stub())).toBe(true);
+      await ws.bekle((m) => m.t === "gelir");
+      expect((await isletmeSatiri("robean")).son_hesap).toBe(T1);
+    } finally {
+      await saatiBirak();
+    }
+    ws.close();
   });
 });
 

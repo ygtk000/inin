@@ -4,7 +4,7 @@ import {
   sifreOzet, yeniOturum, oturumOzeti, rastgeleBayt, hex, hexten, esit, davetEsit, DenemeSiniri, AD_DESENI, SIFRE_EN_AZ,
 } from "./kimlik.js";
 import { sonrakiSifirlama, donemKapat, donemAc, donemHazirla, suankiDonem } from "./donem.js";
-import { semaKur, oyuncuBul, oyuncuEkle, oturumEkle, oturumBul, oyuncuSonGorulmeYaz } from "./db.js";
+import { semaKur, oyuncuBul, oyuncuEkle, oturumEkle, oturumBul, oyuncuSonGorulme, oyuncuSonGorulmeYaz } from "./db.js";
 import {
   TIK_MS, eylemUygula, hesapla, tahakkukSonu, zamanIlerlet, profilGorunum, isletmeHaritasi, kaydetIsle, paraIsle, xpIsle,
   teslimIsle, ortancaNetHesapla, bakiye, profilHazirla, bostaMi,
@@ -87,17 +87,39 @@ export class Kampus extends DurableObject {
   atomik(f) { return this.ctx.storage.transactionSync(f); }
 
   /**
-   * Oyun eylemi (para, teslim, eylem; kaydet ve xp DEĞİL) geldi: oyuncu etkin sayılır (R12).
-   * `bostaDakika`dır eylemsizse önce gelir tavanla (son eylem + 8 sa) işlenir, aradaki boşluk atlanır; sonra son eylem = şimdi.
+   * Oyun eylemi (para, teslim, eylem; kaydet ve xp DEĞİL) için eylemsizlik hazırlığı (R12): oyuncu `bostaDakika`dır
+   * eylemsizse önce gelir tavanla (son eylem + 8 sa) işlenir, aradaki boşluk atlanır. Gelir mesajını DÖNER (göndermez);
+   * `son_gorulme`yi YAZMAZ: etkinlik ancak mesaj kabul edilince `kabulEt` ile sayılır.
    */
-  etkinlik(ws, oyuncuId, d, simdi) {
-    if (bostaMi(this.sql, oyuncuId, simdi)) {
-      const g = hesapla(this.sql, d, oyuncuId, tahakkukSonu(this.sql, d, oyuncuId, simdi, true), simdi);
-      zamanIlerlet(this.sql, d, oyuncuId, simdi);
-      const m = this.gelirMesaji(g, "zaman", oyuncuId);
-      if (m) this.gonder(ws, m);
+  etkinlik(_ws, oyuncuId, d, simdi) {
+    if (!bostaMi(this.sql, oyuncuId, simdi)) return null;
+    const g = hesapla(this.sql, d, oyuncuId, tahakkukSonu(this.sql, d, oyuncuId, simdi, true), simdi);
+    zamanIlerlet(this.sql, d, oyuncuId, simdi);
+    return this.gelirMesaji(g, "zaman", oyuncuId);
+  }
+
+  /**
+   * Para/teslim/eylem işleyicisini atomik çalıştırır. `isle()` sonucu `kabul(r)` doğruysa son oyun eylemi = şimdi
+   * ve boştayken işlenen gelir mesajı gönderilir; reddedilirse (ya da hata atarsa) hazırlık dâhil her yazım geri alınır,
+   * yani reddedilen mesaj etkinlik sayılmaz. Dönüş: `isle()` sonucu.
+   */
+  kabulEt(ws, oyuncuId, d, simdi, isle, kabul) {
+    const RED = Symbol("red");
+    let sonuc;
+    try {
+      sonuc = this.atomik(() => {
+        const gm = this.etkinlik(ws, oyuncuId, d, simdi);
+        const r = isle();
+        if (!kabul(r)) { sonuc = r; throw RED; }
+        oyuncuSonGorulmeYaz(this.sql, oyuncuId, simdi);
+        return { r, gm };
+      });
+    } catch (e) {
+      if (e === RED) return sonuc;
+      throw e;
     }
-    oyuncuSonGorulmeYaz(this.sql, oyuncuId, simdi);
+    if (sonuc.gm) this.gonder(ws, sonuc.gm);
+    return sonuc.r;
   }
 
   /** Bağlı oyuncunun gelirini şimdiye kadar (boştaysa tavanla) işler ve varsa `gelir` yollar. */
@@ -237,21 +259,20 @@ export class Kampus extends DurableObject {
         return this.atomik(() => kaydetIsle(this.sql, d.id, id, m.profil, simdi));
       case "para":
         if (m.donem !== d.id || bitti) return yanit({ red: "donem" });
-        return yanit(this.atomik(() => { this.etkinlik(ws, id, d, simdi); return paraIsle(this.sql, d, id, m, simdi); }));
+        return yanit(this.kabulEt(ws, id, d, simdi, () => paraIsle(this.sql, d, id, m, simdi), (r) => !r.red));
       case "xp":
         if (bitti) return yanit({ red: "donem" });
         return yanit(this.atomik(() => xpIsle(this.sql, d, id, m, simdi)));
       case "teslim": {
-        const r = this.atomik(() => { this.etkinlik(ws, id, d, simdi); return teslimIsle(this.sql, d, id, m, simdi, this.ortancaNet(simdi)); });
+        const r = this.kabulEt(ws, id, d, simdi, () => teslimIsle(this.sql, d, id, m, simdi, this.ortancaNet(simdi)), (x) => !x.red);
         if (r.red) return this.gonder(ws, { t: "red", sebep: r.red, ...(typeof m.isId === "string" ? { isId: m.isId } : {}) });
         return this.gonder(ws, { t: "bakiye", ...r.bakiye, degisen: r.degisen });
       }
       case "eylem": {
-        const r = this.atomik(() => {
-          this.etkinlik(ws, id, d, simdi);
+        const r = this.kabulEt(ws, id, d, simdi, () => {
           this.gelirIsle(ws, id, "zaman");
           return eylemUygula(this.sql, id, d.id, m.ad, m.arg, simdi);
-        });
+        }, (x) => x.ok === true);
         const s = { t: "sonuc", no: m.no, ok: r.ok, bakiye: r.bakiye, degisen: r.degisen };
         if (r.hata) s.hata = r.hata;
         if (r.tutar !== undefined) s.tutar = r.tutar;
@@ -278,7 +299,7 @@ export class Kampus extends DurableObject {
     }
     const simdi = this.simdi();
     const d = await donemHazirla(this.sql, simdi);
-    // Çevrimdışı gelir: son eylemden en fazla cevrimdisiTavanSaat; sonrası hiç işlemez. Bağlanmak etkinlik sayılır.
+    // Çevrimdışı gelir: son eylemden en fazla cevrimdisiTavanSaat; sonrası hiç işlemez. Bağlanmak etkinlik SAYILMAZ (yalnız ilk bağlantı pencereyi başlatır).
     let g = null;
     try {
       g = this.atomik(() => {
@@ -289,7 +310,10 @@ export class Kampus extends DurableObject {
     } catch (e) {
       console.error("merhaba geliri", o.id, e && e.stack ? e.stack : e);
     }
-    oyuncuSonGorulmeYaz(this.sql, o.id, simdi);
+    // Yalnızca ilk bağlantıda (son_gorulme hiç yazılmamış = 0) yazılır, yeni oyuncunun gelir penceresi başlasın. Sonrakiler
+    // (istemci her kopmada kendiliğinden yeniden bağlanır) eylemsizlik saatini SIFIRLAMAZ (R12). Dönem sıfırlaması
+    // `oyuncu` satırına dokunmaz; yeni dönemde ilk oyun eylemi boşluğu zaten atlayıp son eylemi günceller.
+    if (!oyuncuSonGorulme(this.sql, o.id)) oyuncuSonGorulmeYaz(this.sql, o.id, simdi);
     ws.serializeAttachment({ oyuncuId: o.id, ad: o.ad });
     ws.send(JSON.stringify(this.profilMesaji(o.id)));
     const gm = g && this.gelirMesaji(g, "cevrimdisi", o.id);
