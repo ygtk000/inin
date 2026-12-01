@@ -24930,6 +24930,7 @@ void main() {
       }
     } catch {}
   }
+  window.__UI = { toast: (a, b) => mt(a, b), big: (a, b, c) => Ot() && Ot().big(a, b, c), rozet: (a, b, c, d) => ACHPOP(a, b, c, d), xp: (a) => FLOAT(a) };
   function ACHPOP(ic, title, nm, rw) {
     if (S.save && S.save.opt && S.save.opt.notif === 0) return vn(ic + " " + nm + " · " + rw, "good");
     ACHq.push([ic, title, nm, rw]);
@@ -26354,7 +26355,78 @@ void main() {
     if (t - V18LF < 31) return !0;
     return ((V18LF = t), !1);
   }
-  // büyük birleşik ağları hücrelere böl (yalnızca performans modunda kullanılır)
+  function V18INSTMERGE() {
+    if (!V18SC || V18SC.userData.imerged) return;
+    V18SC.userData.imerged = 1;
+    let hareketli = new Set((V18PED || []).map((q) => q[0])),
+      aile = new Map();
+    for (let o of V18SC.children) {
+      if (!o.isInstancedMesh || !o.visible || o.count < 1 || hareketli.has(o) || Array.isArray(o.material)) continue;
+      if (o.userData.src && hareketli.has(o.userData.src)) continue;
+      if (o.position.lengthSq() > 1e-6 || o.rotation.x || o.rotation.y || o.rotation.z || o.scale.x !== 1) continue;
+      let k = o.geometry.uuid + "|" + o.material.uuid + "|" + (o.userData.src ? "o" : "n") + "|" + o.castShadow + o.receiveShadow + o.renderOrder;
+      (aile.get(k) || aile.set(k, []).get(k)).push(o);
+    }
+    let C = 320;
+    for (let [, L] of aile) {
+      if (L.length < 4) continue;
+      let kova = new Map(),
+        renkli = !!L[0].instanceColor;
+      for (let o of L)
+        for (let i = 0; i < o.count; i++) {
+          let a = o.instanceMatrix.array,
+            x = a[i * 16 + 12],
+            z = a[i * 16 + 14],
+            key = Math.floor(x / C) + "," + Math.floor(z / C),
+            b = kova.get(key) || kova.set(key, { m: [], c: [] }).get(key);
+          for (let j = 0; j < 16; j++) b.m.push(a[i * 16 + j]);
+          renkli && b.c.push(o.instanceColor.array[i * 3], o.instanceColor.array[i * 3 + 1], o.instanceColor.array[i * 3 + 2]);
+        }
+      let o0 = L[0];
+      for (let [key, b] of kova) {
+        let n = b.m.length / 16,
+          im = new o0.constructor(o0.geometry, o0.material, n);
+        (im.instanceMatrix.array.set(b.m), (im.instanceMatrix.needsUpdate = !0));
+        renkli && im.setColorAt && (im.setColorAt(0, new Le()), im.instanceColor.array.set(b.c), (im.instanceColor.needsUpdate = !0));
+        ((im.castShadow = o0.castShadow), (im.receiveShadow = o0.receiveShadow), (im.renderOrder = o0.renderOrder), (im.frustumCulled = !0));
+        im.computeBoundingSphere();
+        if (o0.userData.src) {
+          let bs = im.boundingSphere;
+          im.userData.src = { count: n, visible: !0, userData: { cx: bs.center.x, cz: bs.center.z } };
+          OUTLIST.push(im);
+        }
+        V18SC.add(im);
+      }
+      for (let o of L) {
+        o.visible = !1;
+        o.count = 0;
+        if (o.userData.src) {
+          let ix = OUTLIST.indexOf(o);
+          ix >= 0 && OUTLIST.splice(ix, 1);
+        }
+      }
+    }
+    V18IN = null;
+  }
+  var V18IN = null;
+  function V18INSTCUT(cx, cz, D) {
+    if (!V18SC) return;
+    if (!V18IN) {
+      V18IN = [];
+      let hareketli = new Set((V18PED || []).map((q) => q[0]));
+      for (let o of V18SC.children)
+        if (o.isInstancedMesh && o.count > 0 && o.visible && !hareketli.has(o) && !(o.userData.src && hareketli.has(o.userData.src))) {
+          try {
+            (o.boundingSphere || o.computeBoundingSphere(), o.boundingSphere && o.boundingSphere.radius < 400 && V18IN.push(o));
+          } catch (e) {}
+        }
+    }
+    for (let o of V18IN) {
+      let b = o.boundingSphere;
+      o.visible = Math.hypot(b.center.x - cx, b.center.z - cz) - b.radius < D;
+    }
+  }
+  // büyük birleşik ağları hücrelere böl (her modda; görüş dışındaki hücreler çizilmez)
   function V18CHUNKPREP() {
     if (V18CH || !V18SC) return;
     V18CH = { orig: [], subs: [], tiles: [] };
@@ -26374,7 +26446,7 @@ void main() {
       if (o.position.lengthSq() > 1e-6 || o.rotation.x || o.rotation.y || o.rotation.z || o.scale.x !== 1) continue;
       let P = g.attributes.position.array,
         I = g.index ? g.index.array : null,
-        C = 160,
+        C = 320,
         cells = new Map();
       for (let t = 0; t < T; t++) {
         let a = I ? I[t * 3] : t * 3,
@@ -26426,29 +26498,35 @@ void main() {
       V18PED || (V18PED = [Ga, Va, Es, Dr].map((q) => [q, q.count]));
       for (let [q, n] of V18PED) q.count = p === 2 ? Math.round(n * 0.35) : n;
     } catch {}
-    if (p) V18CHUNKPREP();
-    if (V18CH) {
-      for (let o of V18CH.orig) o.visible = !p;
-      if (!p) {
-        for (let s of V18CH.subs) s.o.visible = !1;
-        for (let s of V18CH.tiles) s.o.visible = !0;
-      }
+    V18CHUNKPREP();
+    try {
+      V18INSTMERGE();
+    } catch (e) {
+      console.error("INSTMERGE", e);
     }
+    if (V18CH) for (let o of V18CH.orig) o.visible = !1;
+    V18CT2 = 9;
     ((V18CT2 = 9), S.applyOutline && S.applyOutline());
+  }
+  function V18GORUS() {
+    let p = V18PF(),
+      f = ut.scene && ut.scene.fog ? ut.scene.fog.far : 520;
+    return p ? V18VD(999) : f + 40;
   }
   function V18PERFF(dt) {
     let p = V18PF();
     if (p !== V18PFL) ((V18PFL = p), V18PERFAPPLY());
     let cam = S.camera;
     if (!cam) return;
-    cam.far = p ? V18VD(999) + 40 : 1200;
-    if (p && V18CH && (V18CT2 += dt) > 0.25) {
+    cam.far = V18GORUS() + 40;
+    if (V18CH && (V18CT2 += dt) > 0.25) {
       V18CT2 = 0;
       let cx = cam.position.x,
         cz = cam.position.z,
-        D = V18VD(999);
+        D = V18GORUS();
       for (let s of V18CH.subs) s.o.visible = Math.hypot(s.x - cx, s.z - cz) - s.r < D;
       for (let s of V18CH.tiles) s.o.visible = Math.hypot(s.x - cx, s.z - cz) - s.r < D;
+      V18INSTCUT(cx, cz, D);
       if (p === 2) for (let c of di) c.mesh && (c.mesh.visible = (c.x - cx) ** 2 + (c.z - cz) ** 2 < 16900);
     }
     // otomatik öneri: uzun süre düşük kare hızı
@@ -27388,6 +27466,120 @@ void main() {
       }
       this.m.geometry.attributes.position.needsUpdate = !0;
       this.m.material.opacity = 0.35 + 0.5 * FEEL.sf;
+    },
+  };
+  // --- İNİN v2.3: arayüz yerleşim düzenleyicisi (hiçbir HUD parçası üst üste binmez) ---
+  var YER = {
+    t: 0,
+    imza: "",
+    son: [],
+    BOSLUK: 4,
+    SABIT: ["#stat", "#mini", "#topbtn", "#ctrlR .pedal", "#steerVis", "#joyVis", "#nethud"],
+    KAYDIR: ["#speed", "#small", "#acts .act", "#limit", "#job", "#hint"],
+    BILDIRIM: ["#netserit", "#big", ".achpop", "#toasts .toast", ".fl"],
+    bas() {
+      if (this.t) return;
+      // her arayüz değişikliğinde, ekran çizilmeden önce (mikro görev) yeniden yerleştir
+      this.mo = new MutationObserver(() => this.planla());
+      this.mo.observe(document.body, { subtree: !0, childList: !0, attributes: !0, attributeFilter: ["style", "class"] });
+      this.t = setInterval(() => this.planla(), 250);
+      addEventListener("resize", () => ((this.imza = ""), this.planla()));
+      this.planla();
+    },
+    planla() {
+      if (this.p) return;
+      this.p = 1;
+      queueMicrotask(() => {
+        this.p = 0;
+        try {
+          this.coz();
+        } catch (e) {}
+        this.mo && this.mo.takeRecords();
+      });
+    },
+    gor(el) {
+      if (!el || !el.isConnected || el.closest(".modal")) return !1;
+      let cs = getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity > 0.02 && el.offsetWidth > 1 && el.offsetHeight > 1;
+    },
+    topla(sec) {
+      let L = [];
+      for (let q of sec)
+        for (let el of document.querySelectorAll(q.startsWith("#") || q.startsWith(".") ? q : q)) {
+          if (el.closest("#menu")) continue;
+          L.push(el);
+        }
+      return L;
+    },
+    kesis(a, b) {
+      let g = this.BOSLUK;
+      return a.x < b.x + b.w + g && b.x < a.x + a.w + g && a.y < b.y + b.h + g && b.y < a.y + a.h + g;
+    },
+    serbest(k, yer, W, H) {
+      if (k.x < 0 || k.y < 0 || k.x + k.w > W || k.y + k.h > H) return !1;
+      for (let p of yer) if (this.kesis(k, p)) return !1;
+      return !0;
+    },
+    // en yakın boş konumu bul: önce dikey, sonra yatay kaydırmalar
+    bul(k, yer, W, H) {
+      if (this.serbest(k, yer, W, H)) return [0, 0];
+      let A = 8,
+        best = null,
+        bd = 1e18;
+      for (let dy = -H; dy <= H; dy += A)
+        for (let dx = -Math.min(W, 320); dx <= Math.min(W, 320); dx += 16) {
+          let d = dx * dx * 4 + dy * dy;
+          if (d >= bd) continue;
+          let c = { x: k.x + dx, y: k.y + dy, w: k.w, h: k.h };
+          this.serbest(c, yer, W, H) && ((bd = d), (best = [dx, dy]));
+        }
+      return best;
+    },
+    coz() {
+      let W = innerWidth,
+        H = innerHeight,
+        ui = document.getElementById("ui");
+      if (!ui || ui.classList.contains("inmenu")) return;
+      let sabit = this.topla(this.SABIT),
+        kay = this.topla(this.KAYDIR),
+        bil = this.topla(this.BILDIRIM).reverse();
+      // ölçmeden önce eski kaydırmaları kaldır
+      for (let el of kay.concat(bil)) ((el.style.translate = ""), el.classList.remove("yergizli"));
+      let kutu = (el) => {
+          let r = el.getBoundingClientRect();
+          return { x: r.left, y: r.top, w: r.width, h: r.height };
+        },
+        yer = [];
+      for (let el of sabit) this.gor(el) && yer.push(kutu(el));
+      // önbellek: hiçbir parçanın konumu/boyutu değişmediyse son çözümü yeniden uygula
+      let liste = [],
+        imza = W + "x" + H + ";" + yer.map((k) => [k.x, k.y, k.w, k.h].map(Math.round).join(",")).join("|");
+      for (let el of kay.concat(bil)) if (this.gor(el)) {
+        let k = kutu(el);
+        liste.push([el, k]);
+        imza += "|" + [k.x, k.y, k.w, k.h].map(Math.round).join(",");
+      }
+      if (imza === this.imza) {
+        for (let [el, o] of this.son) o ? (o[0] || o[1]) && (el.style.translate = o[0] + "px " + o[1] + "px") : el.classList.add("yergizli");
+        return;
+      }
+      ((this.imza = imza), (this.son = []));
+      let olc = new Map(liste),
+        uygula = (L, gizlenebilir) => {
+        for (let el of L) {
+          if (!olc.has(el)) continue;
+          let k = olc.get(el),
+            o = this.bul(k, yer, W, H);
+          if (!o) {
+            let gz = gizlenebilir || el.matches("#job,#hint,#limit");
+            (this.son.push([el, gz ? null : [0, 0]]), gz ? el.classList.add("yergizli") : yer.push(k));
+            continue;
+          }
+          this.son.push([el, o]);
+          ((o[0] || o[1]) && (el.style.translate = o[0] + "px " + o[1] + "px"), yer.push({ x: k.x + o[0], y: k.y + o[1], w: k.w, h: k.h }));
+        }
+      };
+      (uygula(kay, !1), uygula(bil, !0));
     },
   };
   function V18F(dt, act) {
@@ -29371,6 +29563,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #job .tx{float:right;margin:-2px -3px 0 8px;padding:0 5px;font-size:13px;opacity:.75;border-radius:6px;background:rgba(255,255,255,.08)}
 #joyVis{width:104px;height:104px}#joyVis i{left:29px;top:29px;width:46px;height:46px}
 #stat .money{transition:color .3s}#stat .money.up{color:#7ff0a0}
+.yergizli{visibility:hidden!important}
+@media (max-width:760px){#speed{min-width:150px;padding:3px 12px 4px}#speed .v{font-size:calc(var(--rb) * .95)}#speed .seg i{width:7px}#speed .sub{font-size:11px;gap:6px}}
 
 /* ---- İNİN v2.0: Arı teması ---- */
 :root{--bg:#0B1326;--panel:rgba(16,26,51,.86);--panel2:rgba(27,42,78,.92);--line:rgba(160,185,235,.17);--fg:#F2F5FA;--muted:#9AA8C7;--acc:#3DBCC8;--acc2:#2A97A2;--accg:rgba(61,188,200,.32);--ink:#04252A;--gold:#E8B04B;--red:#FF5E4D;--win:#3FD68B;--hd:'Saira',system-ui,sans-serif;--sk:-9deg}
@@ -29715,6 +29909,7 @@ html,body{font-stretch:100%}
     z3 = 0,
     O1 = [];
   function Q4(n, e) {
+    YER.bas();
     L3 += n;
     let t = S.save,
       i = x.mode === "ride" || x.mode === "fallen";
@@ -30822,7 +31017,7 @@ html,body{font-stretch:100%}
         shadows: e.opt.shadows && t > 0,
         shadowSize: t >= 2 ? 2048 : 1024,
         trees: t > 0,
-        pr: t >= 2 ? Math.min(2, devicePixelRatio) : t === 1 ? Math.min(1.5, devicePixelRatio) : 1,
+        pr: t >= 1 ? Math.min(2, devicePixelRatio) : Math.min(1.5, devicePixelRatio),
       },
       s = document.getElementById("gl"),
       a = new Go({ canvas: s, antialias: t >= 1, powerPreference: "high-performance" });
