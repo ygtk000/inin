@@ -29641,8 +29641,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn.gray{background:linear-gradient(165deg,#3a3f46,#262a30);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}.btn.red{background:linear-gradient(165deg,#e0766c,#a8382f);color:#fff}.btn.dis{opacity:.4}
 .btn:active{transform:scale(.94);filter:brightness(1.15)}
 .price{color:var(--acc);font-weight:700}
-#menu{position:absolute;inset:0;pointer-events:auto;display:flex;align-items:center;background:linear-gradient(90deg,rgba(15,17,19,.94) 0%,rgba(15,17,19,.82) 38%,rgba(15,17,19,.15) 70%,rgba(15,17,19,0) 100%)}
-#menu .box{padding:0 0 0 calc(6vw + env(safe-area-inset-left));max-width:520px;animation:pin .6s ease-out both}
+#menu{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px);pointer-events:auto;display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(15,17,19,.94) 0%,rgba(15,17,19,.82) 38%,rgba(15,17,19,.15) 70%,rgba(15,17,19,0) 100%)}
+#menu .box{margin:auto 0;padding:0 0 0 calc(6vw + env(safe-area-inset-left));max-width:520px;animation:pin .6s ease-out both}
+@media (max-height:520px){#menu .logo{font-size:52px}#menu h3{font-size:15px;margin:2px 0}#menu .tag{margin:3px 0 8px}#menu .mbtn{margin:4px 0;padding:8px 14px;font-size:17px;width:260px}}
 #menu .logo{font-family:var(--hd);font-weight:800;font-size:76px;line-height:.9;letter-spacing:2px;color:var(--fg);text-shadow:0 0 30px var(--accg)}
 #menu .logo span{color:var(--acc)}
 #menu h3{margin:6px 0 4px;font-family:var(--hd);font-weight:700;font-size:20px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
@@ -31073,9 +31074,9 @@ html,body{font-stretch:100%}
   }
   function th(n, e, t) {
     let i =
-      Bt(`<div id="menu"><div class="box"><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.0</div>
+      Bt(`<div id="menu"><div class="box"><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.3.1</div>
     ${n ? '<div class="mbtn pri" id="mc"><i>\u25B6</i>Devam et</div>' : ""}<div class="mbtn ${n ? "" : "pri"}" id="mn"><i>${n ? "\uFF0B" : "\u25B6"}</i>${n ? "Yeni oyun" : "Ba\u015Fla"}</div><div class="mbtn" id="mo"><i>\u{1F310}</i>Online oyna</div><div class="mbtn" id="mh"><i>?</i>Nas\u0131l oynan\u0131r</div>
-    <div class="foot">v2.0.0 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
+    <div class="foot">v2.3.1 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
     (mi.appendChild(i), mi.classList.add("inmenu"), (S.inMenu = !0));
     let s = i.querySelector(".box");
     i.addEventListener("pointermove", (r) => {
