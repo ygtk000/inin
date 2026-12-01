@@ -12,6 +12,11 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.3.0
+- 🧩 Arayüz hiçbir ekranda üst üste binmez: kontroller ve bildirimler çalışma anında boş yere yerleştirilir, yer kalmazsa en eski bildirim gizlenir (7 ekran boyutunda, yürüme/sürüş/yoğun bildirim testlerinde 0 çakışma).
+- ⚡ Optimizasyon: büyük ağlar parçalara bölünüp yalnızca görüş mesafesindekiler çizilir, ağaç ve sabit nesneler birleştirilir, uzaktaki arabalar çizilmez, yüksek çözünürlüklü ekranlarda gereksiz kenar yumuşatma kapalı. Görsel modda çizilen üçgen ~1,15 M → ~0,45 M, çizim çağrısı ~500 → ~400. Varsayılan çözünürlük cihazın tam çözünürlüğü; kare hızı düşerse otomatik ayarlanır.
+- 🛣️ Yollar: kavşak dolgusu yolla aynı tonda, kavşak köşelerinde kavisli kaldırım, çıkmaz yol uçlarında yuvarlak kapak, yol kenarında koyu hale yerine açık çimen geçişi.
+
 ## v2.2.0
 - 🌐 **İNİN Online (aşama 1):** Ana menüde "Online oyna". Kayıt için davet kodu oyun sahibinden alınır.
   - Herkes her Pazartesi ve Perşembe 19:00'da (TSİ) sıfırdan başlar; kozmetikler ve rozetler kalıcıdır.
