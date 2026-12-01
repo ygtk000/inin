@@ -12,6 +12,14 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.2.0
+- 🌐 **İNİN Online (aşama 1):** Ana menüde "Online oyna". Kayıt için davet kodu oyun sahibinden alınır.
+  - Herkes her Pazartesi ve Perşembe 19:00'da (TSİ) sıfırdan başlar; kozmetikler ve rozetler kalıcıdır.
+  - İşletmeler tek sahiplidir, sahibinin adı görünür. Büyüme vergisi (%9/işletme) ve geride kalana yetişme primi var.
+  - Para ve satın almalar sunucuda tutulur; işletme ve filo çevrimdışıyken en fazla 8 saat kazanır, 10 dk hareketsiz kalan çevrimdışı sayılır.
+  - Sunucu: Cloudflare Workers + Durable Objects (ücretsiz), `sunucu/`; yönetim notları `sunucu/yonetim.md`.
+- 📦 APK v2.2.0 internet izniyle (v2.1.0 ile aynı imza, üzerine güncelleme olarak kurulur).
+
 ## v2.1.0
 - ⚖️ Ekonomi baştan dengelendi: günde 1,5 saat oynayan biri her şeyi (44 işletme Sv 5 + müdür, tam filo, garaj, mağaza, Rektör) yaklaşık 3 haftada bitirir (1 sa/gün ~4,5 hafta, 2 sa/gün ~2,5 hafta). Yavaşlatmaları kapatıp 100 km/s'le oynayanlar da hesaba katıldı.
   - Zorluk çarpanı artık yalnızca teslimat ücretine ve XP'sine uygulanır (yavaş sürüşü telafi eder); işletme ve filo geliri her ayarda aynı.
