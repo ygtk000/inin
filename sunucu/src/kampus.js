@@ -9,6 +9,7 @@ import {
   TIK_MS, eylemUygula, hesapla, tahakkukSonu, zamanIlerlet, profilGorunum, isletmeHaritasi, kaydetIsle, paraIsle, xpIsle,
   teslimIsle, ortancaNetHesapla, bakiye, profilHazirla, bostaMi,
 } from "./eylemler.js";
+import { Canli } from "./canli.js";
 
 const MESAJ_EN_BUYUK = 256 * 1024; // daha büyük mesajlar yok sayılır (kaydet boyut sınırı)
 export const API_GOVDE_EN_BUYUK = 2048; // /api/* gövdesi (bayt); fazlası 413
@@ -23,6 +24,7 @@ export class Kampus extends DurableObject {
     semaKur(this.sql);
     // Giriş/kayıt deneme sınırı: PBKDF2'den ÖNCE denetlenir (CPU ve şifre tahmini).
     this.sinir = new DenemeSiniri(cfg.girisSinir.hata, cfg.girisSinir.saniye * 1000);
+    this.canli = new Canli(); // aşama 2: canlı konumlar (yalnız bellekte)
     // İlk kurulumda dönem ve alarm hazır olsun.
     ctx.blockConcurrencyWhile(() => this.hazirla());
   }
@@ -45,6 +47,31 @@ export class Kampus extends DurableObject {
   oyuncuSayisi() { return new Set(this.bagli().map(([, k]) => k.oyuncuId)).size; }
   gonder(ws, o) { try { ws.send(JSON.stringify(o)); } catch { /* kapalı */ } }
   yayinla(o) { const s = JSON.stringify(o); for (const [ws] of this.bagli()) { try { ws.send(s); } catch { /* kapalı */ } } }
+  /** Verilen oyuncunun bağlantıları dışındaki herkese yollar. */
+  digerlerine(id, o) { const s = JSON.stringify(o); for (const [ws, k] of this.bagli()) if (k.oyuncuId !== id) { try { ws.send(s); } catch { /* kapalı */ } } }
+  /** Verilen oyuncunun bağlantılarına yollar. */
+  oyuncuya(id, o) { const s = JSON.stringify(o); for (const [ws, k] of this.bagli()) if (k.oyuncuId === id) { try { ws.send(s); } catch { /* kapalı */ } } }
+
+  /** Aşama 2 mesajları (konum, görünüm, çarpışma): ekonomiye ve eylemsizlik saatine dokunmaz. Ele alındıysa true. */
+  canliIsle(kim, m) {
+    const simdi = this.simdi();
+    if (m.t === "konum") {
+      const y = this.canli.konumAl(kim.oyuncuId, kim.ad, m, simdi);
+      if (y) this.digerlerine(kim.oyuncuId, y);
+      return true;
+    }
+    if (m.t === "gorunum") {
+      const y = this.canli.gorunumAl(kim.oyuncuId, kim.ad, m.g);
+      if (y) this.digerlerine(kim.oyuncuId, y);
+      return true;
+    }
+    if (m.t === "carpisma") {
+      const r = this.canli.carpismaDene(kim.oyuncuId, m.kim, simdi);
+      if (r) for (const { id, yon } of r) this.oyuncuya(id, { t: "dus", yon: Math.round(yon * 1000) / 1000 });
+      return true;
+    }
+    return false;
+  }
 
   /** Ortanca net değer, dakikada bir önbelleğe alınır. */
   ortancaNet(simdi) {
@@ -237,6 +264,7 @@ export class Kampus extends DurableObject {
     if (!kim) return ws.send(JSON.stringify({ t: "hata", kod: "giris" }));
     if (!m) return;
     try {
+      if (this.canliIsle(kim, m)) return;
       this.mesajIsle(ws, kim.oyuncuId, m);
     } catch (e) {
       // Bir mesajın hatası öbürlerini bozmasın: istemci yanıtları sırayla eşlediği için her zaman yanıt verilir.
@@ -316,6 +344,8 @@ export class Kampus extends DurableObject {
     if (!oyuncuSonGorulme(this.sql, o.id)) oyuncuSonGorulmeYaz(this.sql, o.id, simdi);
     ws.serializeAttachment({ oyuncuId: o.id, ad: o.ad });
     ws.send(JSON.stringify(this.profilMesaji(o.id)));
+    const liste = this.canli.liste(o.id, simdi);
+    if (liste.l.length) ws.send(JSON.stringify(liste)); // kampüs boşsa gönderilmez
     const gm = g && this.gelirMesaji(g, "cevrimdisi", o.id);
     if (gm && gm.tutar) this.gonder(ws, gm);
     await this.alarmKur(simdi);
@@ -337,6 +367,8 @@ export class Kampus extends DurableObject {
     try { kim = ws.deserializeAttachment(); ws.serializeAttachment(null); } catch { /* kapalı */ }
     if (!kim) return;
     if (this.bagli().some(([w, k]) => w !== ws && k.oyuncuId === kim.oyuncuId)) return;
+    this.canli.ayril(kim.oyuncuId);
+    this.digerlerine(kim.oyuncuId, { t: "ayrildi", id: kim.oyuncuId });
     const d = suankiDonem(this.sql);
     const simdi = this.simdi();
     if (!d) return;
