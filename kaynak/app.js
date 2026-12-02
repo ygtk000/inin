@@ -25035,7 +25035,7 @@ void main() {
       return;
     }
     ((x.yaw += re * n),
-      Math.abs(m) < 0.6 && (x.yaw += e.steer * 1.3 * (1 - Math.abs(m) / 0.6) * n),
+      Math.abs(m) < 4.17 && (x.yaw += e.steer * 2.2 * (1 - Math.abs(m) / 4.17) * n),
       (x.lean += (Math.atan2(m * re, y) * 0.9 + Y * 3 - x.lean) * Math.min(1, n * 8)));
     let pe = x.x + Math.sin(x.yaw) * m * n,
       Ce = x.z + Math.cos(x.yaw) * m * n,
@@ -30730,10 +30730,11 @@ html,body{font-stretch:100%}
       a = e.ArrowDown || e.KeyS;
     if (x.mode === "walk") {
       if (Fe.joyTouch == null)
-        if (((Fe.jx = (i ? 1 : 0) - (t ? 1 : 0)), (Fe.jy = (a ? 1 : 0) - (s ? 1 : 0)), e.ShiftLeft && (Fe.jx || Fe.jy))) {
-          let r = Math.hypot(Fe.jx, Fe.jy);
+        if (((Fe.jx = (i ? 1 : 0) - (t ? 1 : 0)), (Fe.jy = (a ? 1 : 0) - (s ? 1 : 0)), Fe.jx || Fe.jy)) {
+          // tam hız (koşu); Shift basılıyken yavaş yürüyüş
+          let r = Math.hypot(Fe.jx, Fe.jy) / (e.ShiftLeft || e.ShiftRight ? 0.5 : 1);
           ((Fe.jx /= r), (Fe.jy /= r));
-        } else (Fe.jx || Fe.jy) && ((Fe.jx *= 0.7), (Fe.jy *= 0.7));
+        }
     } else {
       if (Fe.steerTouch == null) {
         let r = (t ? 1 : 0) - (i ? 1 : 0);
@@ -31902,7 +31903,7 @@ html,body{font-stretch:100%}
   <b>\u0130lerleme:</b> \u{1F3C6} Rozetler, \u{1F4CD} kamp\xFCste ke\u015Fif (yerlerin yan\u0131na git) ve \u{1F525} seri teslimat bonusu (+%10/teslimat, en fazla +%100; iş bitince 3 dk içinde yenisini almazsan seri biter).<br>
   <b>v1.8:</b> \u{1F393} Seviyen akademik \xFCnvan verir (Hazırlık → Rekt\xF6r). \u{1F3EA} Kamp\xFCsteki 44 ger\xE7ek işletmeyi satın al, y\xFCkselt, m\xFCd\xFCr tut, kasayı topla. \u{1F6F4} Sv 9'da kendi filonu kur. \u{1F3AF} G\xFCnl\xFCk/haftalık g\xF6revler, giriş serisi, kurye ligi, fak\xFClte itibarı, etkinlik g\xFCnleri. \u{1F3A8} Garajda model, renk, kıyafet, iz ve zil. \u{1F47B} Yarışlarda kendi hayaletine karşı yarış. \u{1F41D} Kamp\xFCse saklanmış 40 Altın Arı'yı bul.<br>
   <b>Hayatta kal:</b> Enerji azal\u0131r \u2192 yemekhane/kafe. Telefon \u015Farj\u0131 biter \u2192 k\xFCt\xFCphane/yurt/powerbank. Saat 02:00 olmadan yurtta uyu.<br>
-  <b>Klavye:</b> WASD/oklar, Space fren, E etkile\u015Fim, B zil, L far, M telefon.</div></div></div>`);
+  <b>Klavye:</b> WASD/oklar (yürürken tam hız; Shift ile yavaş yürü), Space fren, E etkile\u015Fim, B zil, L far, M telefon.</div></div></div>`);
     (mi.appendChild(n), (n.querySelector(".x").onclick = () => n.remove()));
   }
   function U1(n) {
