@@ -28166,6 +28166,11 @@ void main() {
   function V18F(dt, act) {
     if (!V18READY || !S.save) return;
     V18PERFF(dt);
+    try {
+      RMTTICK(dt);
+    } catch (er) {
+      console.error("RMT", er);
+    }
     let e = S.save,
       v = V18S(),
       cam = S.camera ? S.camera.position : null,
@@ -28217,7 +28222,8 @@ void main() {
         st = v.biz[id],
         px = d(b.dx),
         py = E(b.dz);
-      (st && ((g.fillStyle = "rgba(255,194,26,.95)"), g.beginPath(), g.arc(px, py, 11, 0, 7), g.fill()), (g.font = (st ? 14 : 11) + "px sans-serif"), (g.fillStyle = "#fff"), g.fillText(V18BC[b.cat][1], px, py));
+      if (!st && m < 1.2) continue; // satın alınmamış işletmeler yalnız yakınlaştırınca
+      (st && ((g.fillStyle = "rgba(255,194,26,.95)"), g.beginPath(), g.arc(px, py, 10, 0, 7), g.fill()), (g.font = (st ? 13 : 11) + "px sans-serif"), (g.fillStyle = "#fff"), g.fillText(V18BC[b.cat][1], px, py));
     }
     for (let i = 0; i < V18Z.length; i++) {
       let z = v.fl.z[V18Z[i][0]];
@@ -28381,6 +28387,241 @@ void main() {
   }
   window.ONLINE = ONLINE;
   var NETHATA = { para: "Para yetmiyor", seviye: "Seviyen yetmiyor", sahipli: "Bu işletmeyi başka bir oyuncu aldı", zaten: "Zaten sende", sahip: "Bu işletme senin değil", max: "En üst seviyede", bos: "Yapılacak bir şey yok", lisans: "Önce bayi lisansı al", izin: "Önce bölge izni al", gecersiz: "Geçersiz işlem", donem: "Dönem bitti", kendi: "Önce kendi scooter'ını al", baglanti: "Bağlantı yok: bu işlem sunucuyla yapılır", ad: "Kullanıcı adı 3–16 harf, rakam ya da _ olmalı", sifre: "Şifre en az 8 karakter olmalı", davet: "Davet kodu hatalı", alinmis: "Bu kullanıcı adı alınmış", hatali: "Ad ya da şifre hatalı" };
+  // ---- İNİN v2.5: canlı oyuncular (Online aşama 2) ----
+  var RMT = { o: new Map(), kt: 0, gt: 0, sonGor: "", carp: {}, mat: null };
+  function RMTGORUNUM() {
+    if (!S.save || !S.save.v18) return null;
+    let g = {},
+      sayi = (v) => (Number.isInteger(v) && v >= 0 && v <= 16777215 ? v : void 0);
+    for (let k of ["hood", "pants", "hair", "hel", "col"]) {
+      let v;
+      try {
+        v = sayi(V18PICK(k));
+      } catch {}
+      v !== void 0 && (g[k] = v);
+    }
+    let md = "";
+    try {
+      md = String(V18S().gar.eq.model || "");
+    } catch {}
+    g.model = md.replace(/[^a-z0-9]/g, "").slice(0, 12);
+    g.kask = S.save.items && S.save.items.helmet ? 1 : 0;
+    return g;
+  }
+  function RMTYOLLA(o) {
+    try {
+      NET.ws && NET.durum === "acik" && NET.ws.send(JSON.stringify(o));
+    } catch {}
+  }
+  function RMTGORYOLLA(zorla) {
+    let g = RMTGORUNUM();
+    if (!g) return;
+    let k = JSON.stringify(g);
+    (zorla || k !== RMT.sonGor) && ((RMT.sonGor = k), RMTYOLLA({ t: "gorunum", g }));
+  }
+  function RMTKONUM(m) {
+    if (!m || m.id == null || !isFinite(m.x) || !isFinite(m.z)) return;
+    let o = RMT.o.get(m.id);
+    o || RMT.o.set(m.id, (o = { id: m.id, ad: m.ad, buf: [], g: null, obj: null, ph: 0, px: m.x, pz: m.z }));
+    m.ad && (o.ad = m.ad);
+    let t = performance.now();
+    (o.buf.push({ t, x: m.x, z: m.z, y: +m.y || 0, yaw: +m.yaw || 0, v: +m.v || 0, lean: +m.lean || 0, st: +m.st || 0, mod: m.mod, far: m.far }), o.buf.length > 24 && o.buf.shift(), (o.son = t));
+  }
+  function RMTGOR(id, g) {
+    let o = RMT.o.get(id);
+    o || RMT.o.set(id, (o = { id, ad: "", buf: [], g: null, obj: null, ph: 0, px: 0, pz: 0, son: 0 }));
+    ((o.g = g || null), o.obj && RMTBOYA(o));
+  }
+  function RMTSIL(id) {
+    let o = RMT.o.get(id);
+    (o && RMTKALDIR(o), RMT.o.delete(id));
+  }
+  function RMTTEMIZLE() {
+    for (let o of RMT.o.values()) RMTKALDIR(o);
+    RMT.o.clear();
+  }
+  function RMTKALDIR(o) {
+    if (!o.obj) return;
+    (o.obj.g.parent && o.obj.g.parent.remove(o.obj.g), o.obj.lbl.parent && o.obj.lbl.parent.remove(o.obj.lbl));
+    o.obj.g.traverse((m) => m.isMesh && m.geometry && m.userData.rmtGeo && m.geometry.dispose());
+    (o.obj.lbl.material.map && o.obj.lbl.material.map.dispose(), o.obj.lbl.material.dispose(), (o.obj = null));
+  }
+  // scooter: tek modelin parçaları malzemeye göre birleştirilir (gövde rengi oyuncuya özel)
+  function RMTSCOOTER() {
+    let t = b1(!1);
+    t.updateMatrixWorld(!0);
+    let gr = Y6().green,
+      ana = yn(4045768),
+      M = new Map();
+    t.traverse((s2) => {
+      if (!s2.isMesh) return;
+      let mt2 = s2.material === gr ? ana : s2.material,
+        a = s2.geometry.clone().applyMatrix4(s2.matrixWorld);
+      (M.has(mt2) || M.set(mt2, []), M.get(mt2).push(a));
+    });
+    let g = new Tn();
+    for (let [mt2, L] of M) {
+      let ms = new Ie(i7(L), mt2);
+      ((ms.userData.rmtGeo = 1), (ms.castShadow = !1), g.add(ms));
+    }
+    return ((g.userData.govde = ana), g);
+  }
+  function RMTYAP(o) {
+    if (!V18SC) return;
+    let g = new Tn(),
+      per = i4(1688534, 2834005, 15911845, 3877408, !1, !0),
+      sc = RMTSCOOTER();
+    per.traverse((m) => m.isMesh && (m.castShadow = !1));
+    (g.add(sc), g.add(per));
+    let lbl = new bi(new hi({ map: Ys(o.ad || "?"), transparent: !0, depthWrite: !1, fog: !1 }));
+    (lbl.scale.set(4, 1, 1), V18SC.add(g), V18SC.add(lbl), (o.obj = { g, per, sc, lbl }), RMTBOYA(o));
+  }
+  function RMTBOYA(o) {
+    let g = o.g || {},
+      M = o.obj.per.userData.mats;
+    (M && (g.hood != null && M.hood.color.setHex(g.hood), g.pants != null && M.pants.color.setHex(g.pants), g.hair != null && M.hair.color.setHex(g.hair), g.hel != null && M.hel.color.setHex(g.hel)),
+      g.col != null && o.obj.sc.userData.govde.color.setHex(g.col));
+  }
+  // gecikmeli ara değerleme: örnekler arası aralığa göre 150–600 ms geriden, son örnekten sonra en fazla 250 ms ileri tahmin
+  function RMTDURUM(o, now) {
+    let B = o.buf;
+    if (!B.length) return null;
+    let ar = B.length > 2 ? (B[B.length - 1].t - B[Math.max(0, B.length - 5)].t) / Math.min(4, B.length - 1) : 200,
+      gec = Math.max(150, Math.min(600, ar * 1.2 + 50)),
+      rt = now - gec,
+      son = B[B.length - 1];
+    if (rt >= son.t) {
+      let ek = Math.min(0.25, (rt - son.t) / 1e3) * (son.mod === "r" || son.mod === "w" ? 1 : 0);
+      return { ...son, x: son.x + Math.sin(son.yaw) * son.v * ek, z: son.z + Math.cos(son.yaw) * son.v * ek };
+    }
+    let i = B.length - 1;
+    for (; i > 0 && B[i - 1].t > rt; ) i--;
+    if (i === 0) return { ...B[0] };
+    let a = B[i - 1],
+      b = B[i],
+      u = Math.max(0, Math.min(1, (rt - a.t) / (b.t - a.t || 1))),
+      dy = b.yaw - a.yaw;
+    for (; dy > Math.PI; ) dy -= Math.PI * 2;
+    for (; dy < -Math.PI; ) dy += Math.PI * 2;
+    return {
+      x: a.x + (b.x - a.x) * u,
+      z: a.z + (b.z - a.z) * u,
+      y: a.y + (b.y - a.y) * u,
+      yaw: a.yaw + dy * u,
+      v: a.v + (b.v - a.v) * u,
+      lean: a.lean + (b.lean - a.lean) * u,
+      st: a.st + (b.st - a.st) * u,
+      mod: b.mod,
+      far: b.far,
+    };
+  }
+  function RMTTICK(dt) {
+    if (!ONLINE() || !NET.acik) return void (RMT.o.size && RMTTEMIZLE());
+    let now = performance.now();
+    // gönder
+    if (NET.durum === "acik" && NET.ws && !document.hidden && !S.paused && S.save) {
+      let mod = x.mode === "ride" ? "r" : x.mode === "fallen" ? "f" : "w",
+        hz = mod === "r" ? 5 : Math.abs(x.speed) > 0.3 ? 2 : 0.5;
+      if (now - RMT.kt >= 1e3 / hz) {
+        RMT.kt = now;
+        RMTYOLLA({ t: "konum", x: x.x, z: x.z, y: x.y + (mod === "r" ? x.yOff || 0 : 0), yaw: mod === "f" ? x.fallYaw || 0 : x.yaw, v: x.speed || 0, lean: x.lean || 0, st: x.steerA || 0, mod, far: x.headlight ? 1 : 0 });
+      }
+      (RMT.gt += dt) > 3 && ((RMT.gt = 0), RMTGORYOLLA());
+    }
+    // çiz
+    let pf = V18PF(),
+      enCok = pf === 2 ? 6 : 14,
+      L = [];
+    for (let o of RMT.o.values()) {
+      if (o.son && now - o.son > 15e3) {
+        RMTSIL(o.id);
+        continue;
+      }
+      let d = RMTDURUM(o, now);
+      if (!d) continue;
+      ((o.d = d), (o.px = d.x), (o.pz = d.z), (o.mesafe = Math.hypot(d.x - x.x, d.z - x.z)), L.push(o));
+    }
+    L.sort((a, b) => a.mesafe - b.mesafe);
+    L.forEach((o, i) => {
+      let gor = o.mesafe < 150 && i < enCok;
+      if (!gor) {
+        o.obj && ((o.obj.g.visible = !1), (o.obj.lbl.visible = !1));
+        return;
+      }
+      o.obj || RMTYAP(o);
+      if (!o.obj) return;
+      let { g, per, sc, lbl } = o.obj,
+        d = o.d,
+        sur = d.mod === "r",
+        ud = per.userData;
+      ((g.visible = !0), (sc.visible = sur || d.mod === "f"));
+      if (sur) {
+        (sc.position.set(d.x, d.y, d.z), (sc.rotation.order = "YXZ"), sc.rotation.set(0, d.yaw, -(FEEL.lean ? FEEL.lean(d.lean) : d.lean * 0.5)));
+        (per.position.copy(sc.position), (per.position.y += 0.21), per.rotation.copy(sc.rotation), s4(per, d.lean, d.st, Math.min(1, Math.abs(d.v) / 7), d.v));
+      } else if (d.mod === "f") {
+        ((sc.rotation.order = "YXZ"), sc.rotation.set(0, d.yaw, 1.4), sc.position.set(d.x, d.y + 0.05, d.z));
+        ((per.rotation.order = "YXZ"), per.rotation.set(-1.45, d.yaw + 0.6, 0), per.position.set(d.x + Math.sin(d.yaw) * 1.5, d.y + 0.25, d.z + Math.cos(d.yaw) * 1.5), p3(per, 0, 0));
+      } else {
+        ((o.ph += dt * Math.abs(d.v) * 3.2), a4(per), per.position.set(d.x, d.y, d.z), (per.rotation.order = "XYZ"), per.rotation.set(0, d.yaw, 0), p3(per, o.ph, Math.min(1, Math.abs(d.v) / 2.6) * 0.7));
+      }
+      ud.hel && (ud.hel.visible = !!(o.g && o.g.kask) && d.mod !== "w");
+      ((lbl.visible = o.mesafe < 60 && o.mesafe > 4), lbl.visible && lbl.position.set(d.x, d.y + (sur ? 2.55 : 2.25), d.z));
+      // çarpışma bildirimi: ikimiz de sürüyoruz, 0,9 m'den yakınız, başlangıç noktasının 60 m'lik korumalı alanı dışındayız;
+      // aynı kişiyle 30 sn içinde yeniden bildirilmez (sunucu da aynı kuralları uygular)
+      // düşük kare hızında iki kare arasında birbirinin içinden geçmeyi de yakalamak için göreli konumun izlediği
+      // doğru parçasının orijine en yakın uzaklığına bakılır
+      let rx = d.x - x.x,
+        rz = d.z - x.z,
+        en = Math.hypot(rx, rz);
+      if (o.rel) {
+        let [ax, az] = o.rel,
+          vx = rx - ax,
+          vz = rz - az,
+          L2 = vx * vx + vz * vz,
+          u = L2 > 1e-6 ? Math.max(0, Math.min(1, -(ax * vx + az * vz) / L2)) : 0;
+        en = Math.min(en, Math.hypot(ax + vx * u, az + vz * u));
+      }
+      o.rel = sur && x.mode === "ride" ? [rx, rz] : null;
+      x.mode === "ride" &&
+        sur &&
+        Math.abs(x.speed) > 1 &&
+        en < 0.9 &&
+        Math.hypot(x.x + 219, x.z - 163) >= 60 &&
+        now - (RMT.carp[o.id] || -1e9) > 3e4 &&
+        ((RMT.carp[o.id] = now), RMTYOLLA({ t: "carpisma", kim: o.id }));
+    });
+  }
+  // mevcut kaza akışı (sert yavaşlama, sarsıntı, uyarı). Ti'nin 3. parametresi "göle düştün" demek (kıyıya ışınlar),
+  // o yüzden kullanılmaz; "yavaşlatmalar kapalı" ayarı yalnız bu çağrı süresince aşılır (çarpışma ayardan bağımsız).
+  function RMTDUS(yon) {
+    if (x.mode !== "ride") return;
+    let ns = OPTX.noslow;
+    OPTX.noslow = !1;
+    try {
+      Ti("Başka bir oyuncuyla çarpıştın!", 3);
+    } finally {
+      OPTX.noslow = ns;
+    }
+  }
+  // haritalar: uzak oyuncular beyaz nokta (büyük haritada adıyla)
+  function RMTMINI(n, t, i, s, a, e) {
+    for (let o of RMT.o.values()) {
+      if (!o.son) continue;
+      let [f, p] = $a(o.px, o.pz, t, i, s, a);
+      f < 0 || p < 0 || f > e || p > e || ((n.fillStyle = "#ffffff"), (n.strokeStyle = "#0b1326"), (n.lineWidth = 2.5), n.beginPath(), n.arc(f, p, 6.5, 0, 7), n.fill(), n.stroke());
+    }
+  }
+  function RMTMAP(g, d, E) {
+    for (let o of RMT.o.values()) {
+      if (!o.son) continue;
+      let X = d(o.px),
+        Z = E(o.pz);
+      ((g.fillStyle = "#ffffff"), (g.strokeStyle = "#0b1326"), (g.lineWidth = 2.5), g.beginPath(), g.arc(X, Z, 6, 0, 7), g.fill(), g.stroke());
+      ((g.font = "bold 12px sans-serif"), (g.textAlign = "center"), (g.fillStyle = "rgba(0,0,0,.7)"));
+      let w = g.measureText(o.ad || "").width + 8;
+      (g.fillRect(X - w / 2, Z - 24, w, 15), (g.fillStyle = "#fff"), g.fillText(o.ad || "", X, Z - 16));
+    }
+  }
   function NETOTURUM(v) {
     try {
       if (v === void 0) return JSON.parse(localStorage.getItem("inin_online") || "null");
@@ -28408,7 +28649,7 @@ void main() {
     /^(para|xp|teslim)$/.test(q.m.t) && NET.bekleyen.push(q);
   }
   function NETKOPTU() {
-    NET.durum = "kapali";
+    (NET.durum = "kapali"), RMTTEMIZLE();
     // yanıtı gelmemiş teslimatlar yeniden yollanır (sunucu isId ile tekrarı tanır); para/xp bırakılır (profil gerçeği verir)
     NET.kuyruk = NET.bekleyen.filter((q) => q.m.t === "teslim").concat(NET.kuyruk);
     NET.bekleyen = [];
@@ -28424,7 +28665,18 @@ void main() {
   function NETMESAJ(m) {
     switch (m.t) {
       case "profil":
-        return NETPROFILGELDI(m);
+        return (NETPROFILGELDI(m), RMTGORYOLLA(!0));
+      case "oy":
+        return RMTKONUM(m);
+      case "gor":
+        return RMTGOR(m.id, m.g);
+      case "oyuncular":
+        for (let o of m.l || []) (o.g && RMTGOR(o.id, o.g), RMTKONUM(o));
+        return;
+      case "ayrildi":
+        return RMTSIL(m.id);
+      case "dus":
+        return RMTDUS(m.yon);
       case "bakiye":
       case "red": {
         let q = NET.bekleyen.shift();
@@ -28547,8 +28799,17 @@ void main() {
     let b = Vn.querySelector(".ph-body");
     b && V18RR(b);
   }
+  // --- İNİN v2.5: son konuma dönüş ---
+  function KONUMDON(p) {
+    if (!Array.isArray(p) || !isFinite(p[0]) || !isFinite(p[1])) return !1;
+    let [px, pz] = p;
+    if (px < Me.minX + 3 || px > Me.maxX - 3 || pz < Me.minZ + 3 || pz > Me.maxZ - 3 || YOLKAPALI(px, pz) || cn(px, pz, 0.4)) return !1;
+    ((x.mode = "walk"), (x.speed = 0), (x.x = px), (x.z = pz), (x.y = Ss(px, pz)), (x.yaw = isFinite(p[2]) ? p[2] : 0), (x.yawCam = x.yaw));
+    return !0;
+  }
   function NETKAYDET(z) {
     NET.kirli = 1;
+    S.save && NET.acik && (S.save.pos = [Math.round(x.x * 10) / 10, Math.round(x.z * 10) / 10, Math.round(x.yaw * 100) / 100]);
     NET.acik && NET.durum === "acik" && S.save && (z || Date.now() - NET.sonKayit > 6e4) && ((NET.kirli = 0), (NET.sonKayit = Date.now()), NET.gonder({ t: "kaydet", donem: NET.donem ? NET.donem.id : 0, profil: S.save }));
   }
   function NETESC(t) {
@@ -28750,7 +29011,7 @@ void main() {
     if (!m || !basla || NET.durum !== "acik") return;
     (NETEKON(), (NET.acik = !0), (NET.ilk = null), NETPROFIL(m, !0), (S.job = null), (S.offers = []), (S.race = null), (S.route = null));
     (NETCSS(), document.body.appendChild(Bt('<div id="nethud"><i></i><span></span><b id="netbekle"></b></div>')), document.body.appendChild(Bt('<div id="netserit"></div>')));
-    (setInterval(NETHUD, 1e3), setInterval(NETKAYDET, 15e3), NETHUD(), basla(), NETBAKIYE(NET.sunucu));
+    (setInterval(NETHUD, 1e3), setInterval(NETKAYDET, 15e3), NETHUD(), basla(), KONUMDON((m.profil || {}).pos), NETBAKIYE(NET.sunucu));
     // sayfa kapanırken/arka plana geçerken profil 60 sn beklemeden kaydedilir
     (addEventListener("pagehide", () => NETKAYDET(1)), document.addEventListener("visibilitychange", () => document.hidden && NETKAYDET(1)));
     let g = NET.cevrimdisi;
@@ -30732,6 +30993,7 @@ html,body{font-stretch:100%}
       let [h, f] = $a(S.save.ownPos[0], S.save.ownPos[1], t, i, s, a);
       ((n.fillStyle = "#2b6fd6"), n.beginPath(), n.arc(h, f, 7, 0, 7), n.fill());
     }
+    RMTMINI(n, t, i, s, a, e);
     for (let h of di) {
       let [f, p] = $a(h.x, h.z, t, i, s, a);
       f < 0 ||
@@ -31325,7 +31587,7 @@ html,body{font-stretch:100%}
     let a = Bt('<div style="position:absolute;left:8px;right:8px;bottom:8px;display:none" class="card"></div>');
     e.appendChild(a);
     let r = Bt(
-      '<div style="position:absolute;left:6px;top:6px;font-size:10.5px;background:rgba(0,0,0,.5);padding:4px 7px;border-radius:8px;line-height:1.5">\u{1F7E2} Dolu \u{1F7E1} Orta \u{1F534} D\xFC\u015F\xFCk \u{1F7E0} \u015Earj i\u015Fi \u26A1 \u015Earj noktas\u0131</div>',
+      '<div style="position:absolute;left:6px;bottom:6px;font-size:10px;background:rgba(8,14,28,.72);padding:3px 7px;border-radius:8px;line-height:1.5;pointer-events:none">\u{1F7E2} Dolu \u{1F7E1} Orta \u{1F534} D\xFC\u015F\xFCk \u{1F7E0} \u015Earj i\u015Fi \u26A1 \u015Earj noktas\u0131</div>',
     );
     e.appendChild(r);
     let o = () => {
@@ -31358,30 +31620,35 @@ html,body{font-stretch:100%}
             ({ food: 2, dorm: 2, library: 3, metro: 3, faculty: 1, sport: 1, gate: 1 }[Qs.D.pois[_].cat] || 0) -
               ({ food: 2, dorm: 2, library: 3, metro: 3, faculty: 1, sport: 1, gate: 1 }[Qs.D.pois[M].cat] || 0),
         );
+      let HMAX = m < 0.6 ? 10 : m < 1.2 ? 24 : 999,
+        ONEM = (k) => v.includes(k) || /^(food|dorm|library|metro)$/.test(Qs.D.pois[k].cat);
       for (let M of P) {
         let _ = Qs.D.pois[M];
         if (_.guessed) continue;
+        if (w.length >= HMAX) break;
+        if (m < 0.6 && !ONEM(M)) continue;
+        let AD = _.name.length > 20 ? _.name.slice(0, 19).trim() + "…" : _.name;
         let D = d((k = _.cx) != null ? k : _.x),
           V = E((I = _.cz) != null ? I : _.z);
         if (D < -50 || V < -10 || D > p + 50 || V > y + 10) continue;
-        let F = g.measureText(_.name).width + 8,
+        let F = g.measureText(AD).width + 8,
           q = [D - F / 2, V - 8, F, 16];
-        w.some((j) => q[0] < j[0] + j[2] && q[0] + q[2] > j[0] && q[1] < j[1] + j[3] && q[1] + q[3] > j[1]) ||
+        w.some((j) => q[0] < j[0] + j[2] + 8 && q[0] + q[2] + 8 > j[0] && q[1] < j[1] + j[3] + 6 && q[1] + q[3] + 6 > j[1]) ||
           (w.push(q),
           (g.fillStyle = v.includes(M) ? "rgba(4,40,46,.88)" : "rgba(0,0,0,.55)"),
           g.fillRect(...q),
           (g.fillStyle = v.includes(M) ? "#7fe6f2" : "#fff"),
-          g.fillText(_.name, D, V));
+          g.fillText(AD, D, V));
       }
-      for (let [M, _] of Pn) ((g.font = "16px sans-serif"), g.fillText("⚡", d(M), E(_) - 16));
-      V18MAP(g, d, E, m);
+      for (let [M, _] of Pn) ((g.font = "13px sans-serif"), g.fillText("⚡", d(M), E(_) - 14));
+      (V18MAP(g, d, E, m), RMTMAP(g, d, E));
       for (let M of Kt)
         M.state !== "ride" &&
           ((g.fillStyle = M.job ? "#ff9a2a" : M.batt < 0.15 ? "#ff4a4a" : M.batt < 0.4 ? "#ffd23a" : "#19c3d6"),
           (g.strokeStyle = M === s ? "#fff" : "#032227"),
           (g.lineWidth = M === s ? 3 : 1.5),
           g.beginPath(),
-          g.arc(d(M.x), E(M.z), 5.5, 0, 7),
+          g.arc(d(M.x), E(M.z), m < 0.6 ? 3.5 : 5, 0, 7),
           g.fill(),
           g.stroke());
       S.save.own &&
@@ -31527,9 +31794,9 @@ html,body{font-stretch:100%}
   }
   function th(n, e, t) {
     let i =
-      Bt(`<div id="menu"><div class="box"><div class="kg">KELE\u015E GAMES</div><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.4.0</div>
+      Bt(`<div id="menu"><div class="box"><div class="kg">KELE\u015E GAMES</div><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.5.0</div>
     ${n ? '<div class="mbtn pri" id="mc"><i>\u25B6</i>Devam et</div>' : ""}<div class="mbtn ${n ? "" : "pri"}" id="mn"><i>${n ? "\uFF0B" : "\u25B6"}</i>${n ? "Yeni oyun" : "Ba\u015Fla"}</div><div class="mbtn" id="mo"><i>\u{1F310}</i>Online oyna</div><div class="mbtn" id="mh"><i>?</i>Nas\u0131l oynan\u0131r</div>
-    <div class="foot">v2.4.0 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
+    <div class="foot">v2.5.0 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
     (mi.appendChild(i), mi.classList.add("inmenu"), (S.inMenu = !0));
     let s = i.querySelector(".box");
     i.addEventListener("pointermove", (r) => {
@@ -31871,7 +32138,7 @@ html,body{font-stretch:100%}
         S.save.lookHint || ((S.save.lookHint = 1), setTimeout(() => vn("\u{1F446} Ekran\u0131 s\xFCr\xFCkleyerek etraf\u0131na bakabilirsin \xB7 \u{1F3A5} ile birinci \u015Fah\u0131s", "info"), 5e3));
       };
     (Za(1),
-      th(n, I, () => {
+      th(n, () => (KONUMDON(S.save && S.save.pos), I()), () => {
         (I1(), I());
       }),
       addEventListener("pointerdown", () => D3(), { once: !1 }));

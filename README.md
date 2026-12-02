@@ -12,6 +12,13 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.5.0
+- 👥 **İNİN Online aşama 2: canlı oyuncular.** Diğer oyuncular kampüste karakteri, scooter'ı ve isim etiketiyle görünür; mini haritada ve büyük haritada beyaz nokta olarak çıkar (büyük haritada adıyla). 150 m içinde en fazla 14 oyuncu tam modelle çizilir (Ultra akıcı: 6).
+- 💥 Oyuncular arası çarpışma: ikiniz de scooter üstündeyken yaklaşma hızı 20 km/s'yi geçerse ikiniz de kaza yapar (sert yavaşlama + uyarı). Yürüyenler birbirinin içinden geçer. Başlangıç noktasının (kütüphane önü) 60 m çevresinde çarpışma yok; aynı kişiyle 30 sn içinde ikinci kez çarpışılmaz.
+- 📍 Oyundan çıkıp girince en son bırakılan yerden başlanır (tek oyunculuda "Devam et", online'da girişte). Yeni oyun ve yeni dönem kütüphane önünden başlar.
+- 🗺️ Büyük harita sadeleşti: uzak görünümde yalnız önemli yerlerin adları, uzun adlar kısaltılır, satın alınmamış işletmeler yakınlaştırınca görünür, renk açıklaması alta alındı.
+- ⚠️ Bu sürümün online özellikleri için sunucunun yeniden yayınlanması gerekir (`sunucu/` → `npx wrangler deploy`).
+
 ## v2.4.0
 - 🧭 Navigasyon: yerdeki rota şeridi yenilendi (yumuşak köşeler, parlak kenarlı yarı saydam şerit, akan oklar). Geçilen kısım silinir; işteyken rotadan 30 m'den fazla sapınca rota yeniden çizilir. Hedefte yukarı doğru sönen ışık sütunu ve yerde atan halka var.
 - 🏢 Teslimat noktaları: bina içinde ya da duvara yapışık olan noktalar en yakın açık alana taşındı. Rotanın başı ve sonu artık binanın içinden geçmiyor (300 örnek rotada uç noktada bina geçişi 33 → 0).
