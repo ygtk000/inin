@@ -21,6 +21,8 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 - 🧍 Ana karakter gerçekçi oranlarla yeniden yapıldı. Kask takılınca saç artık kasktan taşmıyor.
 - 👥 Yeni NPC isimleri; giriş ekranında KELEŞ GAMES.
 - 🏢 Bina cepheleri güzelleşti: çerçeveli ve dikmeli pencereler, cam yansıması, stor perde ve tül, denizlik, kat bantları; tuğla örgüsü, klinker karo, beton panel derzleri, cam giydirme cephe, yurtlarda balkon korkuluğu. Gece pencereleri sıcak ışıkla yanar. Yalnız doku değişti: çizim ve üçgen sayısı aynı.
+- 🧱 Çevre bütünlüğü: sokak lambaları artık yola, binaya, suya düşmüyor (yürüme yolu lambaları yolun yönüne göre konuyor; üst üste binenler ayıklandı). Çiçek ve çalılar yola/kaldırıma taşmıyor, park halindeki scooter'lar yol ortasında ya da bina içinde başlamıyor.
+- 🏠 Çatılar: korkuluk kenarı, binadan binaya değişen çatı tonu, büyük çatılarda merdiven kulesi ve klima kutuları. Aynı yükseklikte üst üste çizilmiş binalar ayıklandı (çatı titremesi giderildi). Çizim sayısı değişmedi.
 
 ## v2.3.0
 - 🧩 Arayüz hiçbir ekranda üst üste binmez: kontroller ve bildirimler çalışma anında boş yere yerleştirilir, yer kalmazsa en eski bildirim gizlenir (7 ekran boyutunda, yürüme/sürüş/yoğun bildirim testlerinde 0 çakışma).

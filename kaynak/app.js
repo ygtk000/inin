@@ -21459,6 +21459,39 @@ void main() {
     }
     return !0;
   }
+  // --- İNİN v2.4: çevre nesneleri için zemin kontrolleri ---
+  function LAMBAOK(x, z) {
+    let k = tn(x, z);
+    if (k === Pt.ROAD || k === Pt.BUILDING || k === Pt.WATER || k === Pt.STAIRS || k === Pt.TRACK) return !1;
+    for (let q = 0; q < 8; q++) {
+      let a = (q * Math.PI) / 4,
+        k2 = tn(x + Math.cos(a) * 0.7, z + Math.sin(a) * 0.7);
+      if (k2 === Pt.ROAD || k2 === Pt.BUILDING || k2 === Pt.WATER) return !1;
+    }
+    return !0;
+  }
+  function PARKOK(x, z) {
+    let k = tn(x, z);
+    if (!(k === Pt.SIDEWALK || k === Pt.PAVER || k === Pt.COBBLE || k === Pt.LOT || k === Pt.GRASS)) return !1;
+    for (let q = 0; q < 8; q++) {
+      let a = (q * Math.PI) / 4,
+        k2 = tn(x + Math.cos(a) * 0.9, z + Math.sin(a) * 0.9);
+      if (k2 === Pt.ROAD || k2 === Pt.BUILDING || k2 === Pt.WATER) return !1;
+    }
+    return !0;
+  }
+  function PARKPT(x, z) {
+    if (PARKOK(x, z)) return [x, z];
+    let ic = sn(x, z);
+    for (let r = 0.6; r <= 14; r += 0.6)
+      for (let k = 0, N = Math.max(10, Math.round(r * 6)); k < N; k++) {
+        let a = (k / N) * Math.PI * 2,
+          px = x + Math.cos(a) * r,
+          pz = z + Math.sin(a) * r;
+        if (PARKOK(px, pz) && sn(px, pz) === ic) return [px, pz];
+      }
+    return [x, z];
+  }
   // nokta açık alanda ve duvardan en az 1,6 m uzakta mı
   function HEDEFBOS(x, z) {
     if (YOLKAPALI(x, z)) return !1;
@@ -23172,9 +23205,49 @@ void main() {
       xe = { beton: 7828336, tugla: 6967108, beyaz: 10328724, cam: 5595242, yurt: 9071957, metro: 3033702, klinker: 7166020, perfore: 9343126, elek: 9081238, yesil: 7310954 },
       LMK = [],
       EDG = [];
+    {
+      // İNİN v2.4: üst üste binen binalar. Küçüğü büyüğün içinde kalıyor ve yükseklikleri yakınsa küçük çizilmez
+      // (yinelenen çizim); kısmen binip yükseklikleri yakınsa küçüğün çatısı 0,8 m yükseltilir (çatı titremesi olmasın).
+      let ic = (x, z, P) => {
+          let c = !1;
+          for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+            let a = P[i],
+              b = P[j];
+            a[1] > z != b[1] > z && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0] && (c = !c);
+          }
+          return c;
+        },
+        kt = Zi.map((C) => {
+          let x0 = 1e9,
+            x1 = -1e9,
+            z0 = 1e9,
+            z1 = -1e9;
+          for (let q of C.poly) ((x0 = Math.min(x0, q[0])), (x1 = Math.max(x1, q[0])), (z0 = Math.min(z0, q[1])), (z1 = Math.max(z1, q[1])));
+          return [x0, x1, z0, z1];
+        }),
+        alan = (C, k) => {
+          let n = 0;
+          for (let x = k[0] + 0.5; x < k[1]; x += 1) for (let z = k[2] + 0.5; z < k[3]; z += 1) ic(x, z, C.poly) && n++;
+          return n;
+        };
+      for (let i = 0; i < Zi.length; i++)
+        for (let j = i + 1; j < Zi.length; j++) {
+          let A = kt[i],
+            B = kt[j];
+          if (A[1] < B[0] || B[1] < A[0] || A[3] < B[2] || B[3] < A[2] || Math.abs(Zi[i].h - Zi[j].h) > 0.5 || Zi[i].lm || Zi[j].lm) continue;
+          let o = [Math.max(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[2], B[2]), Math.min(A[3], B[3])],
+            n = 0;
+          for (let x = o[0] + 0.5; x < o[1]; x += 1) for (let z = o[2] + 0.5; z < o[3]; z += 1) ic(x, z, Zi[i].poly) && ic(x, z, Zi[j].poly) && n++;
+          if (n < 4) continue;
+          let ai = alan(Zi[i], A),
+            aj = alan(Zi[j], B),
+            kucuk = ai <= aj ? Zi[i] : Zi[j];
+          n >= 0.8 * Math.min(ai, aj) ? (kucuk.atla = !0) : (kucuk.h += 0.8);
+        }
+    }
     for (let C of Zi) {
       let W = C.poly.slice();
-      if (W.length < 3) continue;
+      if (W.length < 3 || C.atla) continue;
       let te = 0;
       for (let ae = 0, me = W.length - 1; ae < W.length; me = ae++) te += (W[me][0] - W[ae][0]) * (W[me][1] + W[ae][1]);
       te > 0 && W.reverse();
@@ -23218,6 +23291,15 @@ void main() {
           Ze.push(...ki, ...ki, ...As, ...As, ...ti, ...ti),
           yt.push(gt, gt + 1, gt + 2, gt, gt + 2, gt + 3, gt + 3, gt + 2, gt + 4, gt + 3, gt + 4, gt + 5),
           (gt += 6));
+        if (!C.lm) {
+          // korkuluk bandı: duvar 0,6 m yukarı uzar; dokunun pencere üstündeki düz duvar kısmı eşlenir (pencere görünmez)
+          let VeP = Ve + 0.6;
+          (Ne.push(Be[0], Ve, Be[1], me[0], Ve, me[1], Be[0], VeP, Be[1], me[0], VeP, me[1]),
+            $e.push(Oe, 0.945, 0, 0.945, Oe, 0.992, 0, 0.992),
+            Ze.push(...ti, ...ti, ...ti, ...ti),
+            yt.push(gt + 1, gt, gt + 2, gt + 1, gt + 2, gt + 3),
+            (gt += 4));
+        }
       }
       let T = new St();
       (T.setAttribute("position", new tt(Ne, 3)),
@@ -23246,15 +23328,45 @@ void main() {
         (U.forEach((me) => ae.push(me[0], me[1], me[2])), H.setIndex(ae), H.computeVertexNormals());
       }
       let ce = new Le(xe[C.style] || 8947848),
-        _e = new Float32Array(NV * 3);
-      for (let ae = 0; ae < NV; ae++) ce.toArray(_e, ae * 3);
+        _e = new Float32Array(NV * 3),
+        // bina başına çatı tonu + köşeler arasında hafif yıpranma geçişi (ek üçgen yok)
+        CT = 0.86 + ((Yt >>> 8) % 23) / 100;
+      for (let ae = 0; ae < NV; ae++) {
+        let v2 = CT * (0.95 + ((((Yt >>> (ae % 16)) ^ (ae * 2654435761)) >>> 0) % 11) / 100);
+        ((_e[ae * 3] = ce.r * v2), (_e[ae * 3 + 1] = ce.g * v2), (_e[ae * 3 + 2] = ce.b * v2));
+      }
       if ((H.setAttribute("color", new wt(_e, 3)), C.lm === "kutuphane" || C.lm === "havuz" || Q.push(H), C.area > 600 && !C.lm && !HO.some((ae) => Gs(C.cx, C.cz, ae)) && Gs(C.cx, C.cz, W))) {
         let ae = new ot(6, 2.2, 4);
         ae.translate(C.cx, Ve + 1.1, C.cz);
         let me = new Float32Array(ae.attributes.position.count * 3).fill(0.55);
         (ae.setAttribute("color", new wt(me, 3)), Q.push(ae));
+        // büyük çatılarda ek ekipman: merdiven kulesi ve klima kutuları (birleşik ağa girer, çizim sayısı değişmez)
+        if (C.area > 1500) {
+          let ek = [
+            [9, 0, 3, 2.6, 3, 0.62],
+            [-9, 3, 2.2, 1.2, 2.2, 0.72],
+            [0, -8, 2.4, 1.3, 1.6, 0.68],
+          ];
+          for (let [dx, dz, w2, h2, d2, ton] of ek) {
+            let px = C.cx + dx,
+              pz = C.cz + dz,
+              icd = !0;
+            for (let [a2, b2] of [
+              [w2, d2],
+              [-w2, d2],
+              [w2, -d2],
+              [-w2, -d2],
+            ])
+              Gs(px + a2, pz + b2, W) || (icd = !1);
+            if (!icd || HO.some((h3x) => Gs(px, pz, h3x))) continue;
+            let g = new ot(w2, h2, d2);
+            g.translate(px, Ve + h2 / 2, pz);
+            let cc = new Float32Array(g.attributes.position.count * 3).fill(ton);
+            (g.setAttribute("color", new wt(cc, 3)), Q.push(g));
+          }
+        }
       }
-      if (((C.top = Ve), (C.base = Ue), (C.ring = W), (C.ground = Re), C.lm && LMK.push(C), EDG.push([W, Ue, Ve, Re]), HO.forEach((ae) => EDG.push([ae, Ue, Ve, Re])), C.name)) {
+      if (((C.top = Ve), (C.base = Ue), (C.ring = W), (C.ground = Re), C.lm && LMK.push(C), EDG.push([W, Ue, C.lm ? Ve : Ve + 0.6, Re]), HO.forEach((ae) => EDG.push([ae, Ue, C.lm ? Ve : Ve + 0.6, Re])), C.name)) {
         let ae = C.name.length > 28 ? C.name.replace(/Fakültesi/g, "Fak.").slice(0, 30) : C.name,
           me = Ys(ae),
           Be = new bi(new hi({ map: me, transparent: !0, depthWrite: !1, fog: !1 }));
@@ -23707,7 +23819,13 @@ void main() {
         let k = rz();
         if (k < 0.45) {
           let s = 0.6 + rz() * 0.7,
-            c = new Le().setHSL(0.24 + rz() * 0.1, 0.45 + rz() * 0.2, 0.22 + rz() * 0.12);
+            c = new Le().setHSL(0.24 + rz() * 0.1, 0.45 + rz() * 0.2, 0.22 + rz() * 0.12),
+            tasar = !1;
+          for (let q = 0; q < 6 && !tasar; q++) {
+            let k3 = tn(x2 + Math.cos(q * 1.047) * s, z2 + Math.sin(q * 1.047) * s);
+            k3 !== Pt.GRASS && k3 !== Pt.FOREST && (tasar = !0);
+          }
+          if (tasar) continue;
           (pv.set(x2, Wt(x2, z2) - 0.1, z2), q2.setFromAxisAngle(new L(0, 1, 0), rz() * 6.28), sv.set(s, s * (0.6 + rz() * 0.3), s), bush.push({ x: x2, z: z2, m: new ct().compose(pv, q2, sv), c }));
         } else if (k < 0.85) {
           let hue = [0.0, 0.13, 0.85, 0.75, 0.6][(rz() * 5) | 0],
@@ -23717,6 +23835,7 @@ void main() {
               fz = z2 + (rz() - 0.5) * 2.4,
               s = 0.18 + rz() * 0.14,
               c = new Le().setHSL(hue + (rz() - 0.5) * 0.04, 0.8, 0.62 + rz() * 0.15);
+            if (tn(fx, fz) !== Pt.GRASS || cn(fx, fz, 0.3)) continue;
             (pv.set(fx, Wt(fx, fz) + 0.05, fz), sv.set(s, s * 0.7, s), q2.set(0, 0, 0, 1), flw.push({ x: fx, z: fz, m: new ct().compose(pv, q2, sv), c }));
           }
         } else if (k < 0.92) {
@@ -23745,17 +23864,53 @@ void main() {
             Ue = oe[1] - te[1],
             Ve = Math.hypot(Re, Ue);
           ((Re /= Ve), (Ue /= Ve));
-          let Ne = (W / 10) % 2 ? 1 : -1,
-            $e = C.w / 2 + 0.6,
-            yt = te[0] - Ue * $e * Ne,
-            Ze = te[1] + Re * $e * Ne;
-          Pe.push([yt, Ze, Math.atan2(-Ue * Ne, -Re * Ne)]);
+          let N0 = (W / 10) % 2 ? 1 : -1;
+          LAMBADENE: for (let Ne of [N0, -N0])
+            for (let ek of [0.6, 1.2, 1.8]) {
+              let $e = C.w / 2 + ek,
+                yt = te[0] - Ue * $e * Ne,
+                Ze = te[1] + Re * $e * Ne;
+              if (LAMBAOK(yt, Ze)) {
+                Pe.push([yt, Ze, Math.atan2(-Ue * Ne, -Re * Ne)]);
+                break LAMBADENE;
+              }
+            }
         }
     for (let C of Lt)
       for (let W = 6; W < C.line.length - 2; W += 9) {
-        let te = C.line[W];
-        Pe.push([te[0] + C.w / 2 + 0.5, te[1], 0]);
+        let te = C.line[W],
+          oe = C.line[W + 1],
+          Re = oe[0] - te[0],
+          Ue = oe[1] - te[1],
+          Ve = Math.hypot(Re, Ue) || 1;
+        ((Re /= Ve), (Ue /= Ve));
+        LAMBADENE2: for (let Ne of [1, -1])
+          for (let ek of [0.5, 1, 1.5]) {
+            let $e = C.w / 2 + ek,
+              yt = te[0] - Ue * $e * Ne,
+              Ze = te[1] + Re * $e * Ne;
+            if (LAMBAOK(yt, Ze)) {
+              Pe.push([yt, Ze, Math.atan2(-Ue * Ne, -Re * Ne)]);
+              break LAMBADENE2;
+            }
+          }
       }
+    {
+      // birbirine 4 m'den yakın lambaları ele (kavşaklarda üst üste binenler)
+      let IZ = new Map(),
+        Y2 = [];
+      for (let q of Pe) {
+        let gx = Math.floor(q[0] / 4),
+          gz = Math.floor(q[1] / 4),
+          yakin = !1;
+        for (let a2 = -1; a2 <= 1 && !yakin; a2++)
+          for (let b2 = -1; b2 <= 1 && !yakin; b2++) for (let o2 of IZ.get(gx + a2 + "," + (gz + b2)) || []) Math.hypot(o2[0] - q[0], o2[1] - q[1]) < 4 && (yakin = !0);
+        if (yakin) continue;
+        let kk = gx + "," + gz;
+        (IZ.has(kk) || IZ.set(kk, []), IZ.get(kk).push(q), Y2.push(q));
+      }
+      Pe = Y2;
+    }
     let ge = new ln(0.07, 0.1, 6, 4, 1, !0);
     ge.translate(0, 3, 0);
     let Te = new ot(0.9, 0.18, 0.35);
@@ -24640,6 +24795,9 @@ void main() {
         };
       if (s >= en.length * 1.5) {
         let o = T1();
+        ((r.x = o[0]), (r.z = o[1]));
+      } else {
+        let o = PARKPT(r.x, r.z);
         ((r.x = o[0]), (r.z = o[1]));
       }
       Kt.push(r);
