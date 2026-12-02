@@ -28217,7 +28217,7 @@ void main() {
     if (!V18READY) return;
     let v = V18S();
     ((g.textAlign = "center"), (g.textBaseline = "middle"));
-    for (let id in V18BI) {
+    for (let id in HK("isletme") ? V18BI : {}) {
       let b = V18BI[id],
         st = v.biz[id],
         px = d(b.dx),
@@ -28225,11 +28225,11 @@ void main() {
       if (!st && m < 1.2) continue; // satın alınmamış işletmeler yalnız yakınlaştırınca
       (st && ((g.fillStyle = "rgba(255,194,26,.95)"), g.beginPath(), g.arc(px, py, 10, 0, 7), g.fill()), (g.font = (st ? 13 : 11) + "px sans-serif"), (g.fillStyle = "#fff"), g.fillText(V18BC[b.cat][1], px, py));
     }
-    for (let i = 0; i < V18Z.length; i++) {
+    for (let i = 0; HK("filo") && i < V18Z.length; i++) {
       let z = v.fl.z[V18Z[i][0]];
       z && z.n && ((g.font = "bold 12px sans-serif"), (g.fillStyle = "#9cc8ff"), g.fillText((V18FEMB[V18FLOOK().emb][2] || "🛴") + " " + V18FNAME() + " · " + z.n, d(V18FHUB[i].x), E(V18FHUB[i].z) + 14));
     }
-    for (let r of V18RVN)
+    for (let r of HK("rakip") ? V18RVN : [])
       r.pts &&
         ((g.fillStyle = "#" + r.col.toString(16).padStart(6, "0")),
         g.beginPath(),
@@ -28244,18 +28244,18 @@ void main() {
     let v = V18S(),
       inb = (q) => q[0] > -10 && q[1] > -10 && q[0] < sz + 10 && q[1] < sz + 10;
     ((n.textAlign = "center"), (n.textBaseline = "middle"));
-    for (let id in v.biz) {
+    for (let id in HK("isletme") ? v.biz : {}) {
       let b = V18BI[id];
       if (!b) continue;
       let q = P(b.dx, b.dz);
       inb(q) && ((n.fillStyle = v.biz[id].cash >= V18BCAP(b, v.biz[id]) - 1 && !v.biz[id].mgr ? "#ff6a5a" : "#ffc21a"), n.beginPath(), n.arc(q[0], q[1], 6, 0, 7), n.fill(), (n.font = "bold 9px sans-serif"), (n.fillStyle = "#000"), n.fillText("₺", q[0], q[1] + 0.5));
     }
-    for (let r of V18RVN) {
+    for (let r of HK("rakip") ? V18RVN : []) {
       if (!r.pts) continue;
       let q = P(r.x, r.z);
       inb(q) && ((n.fillStyle = "#" + r.col.toString(16).padStart(6, "0")), (n.strokeStyle = "#fff"), (n.lineWidth = 1.5), n.beginPath(), n.arc(q[0], q[1], 4.5, 0, 7), n.fill(), n.stroke());
     }
-    if (v.radar) {
+    if (v.radar && HK("ari")) {
       let bi = -1,
         bd = 1e18;
       for (let i = 0; i < V18BEES.length; i++) {
@@ -30943,6 +30943,31 @@ html,body{font-stretch:100%}
       l = Math.sin(a);
     return [t + r * c - o * l, i + r * l + o * c];
   }
+  // --- İNİN v2.5: harita katmanları ---
+  var HKLIST = [
+    ["ad", "🏷️ Yer adları"],
+    ["scooter", "🛴 Kiralık scooter'lar"],
+    ["kendi", "🔵 Kendi scooter'ın"],
+    ["isletme", "🏪 İşletmeler"],
+    ["filo", "🚩 Filo bölgeleri"],
+    ["rakip", "🏁 Rakip kuryeler"],
+    ["oyuncu", "👥 Diğer oyuncular"],
+    ["sarj", "⚡ Şarj noktaları"],
+    ["arac", "🚗 Araçlar (mini harita)"],
+    ["rota", "🧭 Rota"],
+    ["hedef", "📍 İş hedefi"],
+    ["ari", "🐝 Altın arı radarı (mini harita)"],
+    ["aciklama", "ℹ️ Renk açıklaması"],
+  ];
+  function HK(k) {
+    let h = S.save && S.save.opt && S.save.opt.harita;
+    return !h || h[k] !== 0;
+  }
+  function HKSET(k, acik) {
+    if (!S.save) return;
+    let o = S.save.opt || (S.save.opt = {});
+    ((o.harita = o.harita || {}), (o.harita[k] = acik ? 1 : 0));
+  }
   function R7() {
     q4.setTransform(Xe.mini.width / 264, 0, 0, Xe.mini.width / 264, 0, 0);
     let n = q4,
@@ -30962,7 +30987,8 @@ html,body{font-stretch:100%}
       n.rotate(a),
       n.scale(s, s),
       n.drawImage(F3, Me.minX - x.x, Me.minZ - x.z, Ct, It),
-      S.route &&
+      HK("rota") &&
+        S.route &&
         ((n.strokeStyle = "#2f9bff"),
         (n.lineWidth = (5 / s) * 1.4),
         (n.lineCap = "round"),
@@ -30975,7 +31001,7 @@ html,body{font-stretch:100%}
       n.arc(t, i, e / 2, 0, 7),
       n.clip());
     for (let h of Kt) {
-      if (h.state === "ride") continue;
+      if (h.state === "ride" || !HK("scooter")) continue;
       let [f, p] = $a(h.x, h.z, t, i, s, a);
       f < -10 ||
         p < -10 ||
@@ -30989,12 +31015,12 @@ html,body{font-stretch:100%}
         n.fill(),
         n.stroke());
     }
-    if (S.save.own && S.save.ownPos && !S.ride) {
+    if (HK("kendi") && S.save.own && S.save.ownPos && !S.ride) {
       let [h, f] = $a(S.save.ownPos[0], S.save.ownPos[1], t, i, s, a);
       ((n.fillStyle = "#2b6fd6"), n.beginPath(), n.arc(h, f, 7, 0, 7), n.fill());
     }
-    RMTMINI(n, t, i, s, a, e);
-    for (let h of di) {
+    HK("oyuncu") && RMTMINI(n, t, i, s, a, e);
+    for (let h of HK("arac") ? di : []) {
       let [f, p] = $a(h.x, h.z, t, i, s, a);
       f < 0 ||
         p < 0 ||
@@ -31002,7 +31028,7 @@ html,body{font-stretch:100%}
         p > e ||
         ((n.fillStyle = h.kind === "sec" ? "#ff8a00" : h.kind === "bus" ? "#3a7bff" : "#ddd"), n.fillRect(f - 3, p - 3, 6, 6));
     }
-    for (let [h, f] of Pn) {
+    for (let [h, f] of HK("sarj") ? Pn : []) {
       let [p, y] = $a(h, f, t, i, s, a);
       ((n.font = "16px sans-serif"), (n.textAlign = "center"), (n.textBaseline = "middle"), n.fillText("⚡", p, y));
     }
@@ -31017,7 +31043,7 @@ html,body{font-stretch:100%}
             z: S.race.pts[S.race.stage === "goto" ? 0 : Math.min(S.race.idx, S.race.pts.length - 1)][1],
           }
         : null;
-    if (o) {
+    if (o && HK("hedef")) {
       let [h, f] = $a(o.x, o.z, t, i, s, a),
         p = h - t,
         y = f - i,
@@ -31590,6 +31616,40 @@ html,body{font-stretch:100%}
       '<div style="position:absolute;left:6px;bottom:6px;font-size:10px;background:rgba(8,14,28,.72);padding:3px 7px;border-radius:8px;line-height:1.5;pointer-events:none">\u{1F7E2} Dolu \u{1F7E1} Orta \u{1F534} D\xFC\u015F\xFCk \u{1F7E0} \u015Earj i\u015Fi \u26A1 \u015Earj noktas\u0131</div>',
     );
     e.appendChild(r);
+    {
+      let CH = "display:inline-block;margin:3px;padding:6px 10px;border-radius:14px;font-size:12px;cursor:pointer;user-select:none;border:1px solid ",
+        kat = Bt(
+          '<div style="position:absolute;left:6px;top:6px;z-index:2;max-width:min(330px,calc(100% - 70px))"><div class="hkb" style="' + CH + 'rgba(255,255,255,.25);background:rgba(8,14,28,.85);font-weight:700">🗂️ Katmanlar</div><div class="hkp" style="display:none;margin-top:4px;padding:6px;border-radius:12px;background:rgba(8,14,28,.92);border:1px solid rgba(255,255,255,.12);max-height:min(230px,42vh);overflow-y:auto"></div></div>',
+        ),
+        kp = kat.querySelector(".hkp"),
+        ciz = () => {
+          kp.innerHTML = "";
+          let hep = (acik) => {
+            let b = Bt('<div style="' + CH + 'rgba(255,255,255,.2);background:rgba(255,255,255,.06)">' + (acik ? "✅ Hepsini aç" : "⬜ Hepsini kapat") + "</div>");
+            ((b.onclick = (ev) => {
+              (ev.stopPropagation(), HKLIST.forEach(([k]) => HKSET(k, acik)), ciz(), o());
+            }),
+              kp.appendChild(b));
+          };
+          (hep(!0), hep(!1));
+          for (let [k, ad] of HKLIST) {
+            let on = HK(k),
+              c = Bt('<div style="' + CH + (on ? "var(--acc);background:rgba(61,188,200,.32)" : "rgba(255,255,255,.18);background:rgba(255,255,255,.04);opacity:.6") + '"></div>');
+            ((c.textContent = ad),
+              (c.onclick = (ev) => {
+                (ev.stopPropagation(), HKSET(k, !HK(k)), ciz(), o());
+              }),
+              kp.appendChild(c));
+          }
+          r.style.display = HK("aciklama") ? "" : "none";
+        };
+      ((kat.querySelector(".hkb").onclick = (ev) => {
+        (ev.stopPropagation(), (kp.style.display = kp.style.display === "none" ? "" : "none"));
+      }),
+        ["pointerdown", "pointermove", "pointerup", "wheel"].forEach((t2) => kat.addEventListener(t2, (ev) => ev.stopPropagation())),
+        e.appendChild(kat),
+        ciz());
+    }
     let o = () => {
       var k, I;
       let p = e.clientWidth,
@@ -31603,7 +31663,8 @@ html,body{font-stretch:100%}
       ((g.fillStyle = "#3c5a2b"),
         g.fillRect(0, 0, p, y),
         g.drawImage(F3, d(Me.minX), E(Me.minZ), Ct * m, It * m),
-        S.route &&
+        HK("rota") &&
+          S.route &&
           ((g.strokeStyle = "#2f9bff"),
           (g.lineWidth = 4),
           g.beginPath(),
@@ -31625,7 +31686,7 @@ html,body{font-stretch:100%}
       for (let M of P) {
         let _ = Qs.D.pois[M];
         if (_.guessed) continue;
-        if (w.length >= HMAX) break;
+        if (w.length >= HMAX || !HK("ad")) break;
         if (m < 0.6 && !ONEM(M)) continue;
         let AD = _.name.length > 20 ? _.name.slice(0, 19).trim() + "…" : _.name;
         let D = d((k = _.cx) != null ? k : _.x),
@@ -31640,9 +31701,9 @@ html,body{font-stretch:100%}
           (g.fillStyle = v.includes(M) ? "#7fe6f2" : "#fff"),
           g.fillText(AD, D, V));
       }
-      for (let [M, _] of Pn) ((g.font = "13px sans-serif"), g.fillText("⚡", d(M), E(_) - 14));
-      (V18MAP(g, d, E, m), RMTMAP(g, d, E));
-      for (let M of Kt)
+      for (let [M, _] of HK("sarj") ? Pn : []) ((g.font = "13px sans-serif"), g.fillText("⚡", d(M), E(_) - 14));
+      (V18MAP(g, d, E, m), HK("oyuncu") && RMTMAP(g, d, E));
+      for (let M of HK("scooter") ? Kt : [])
         M.state !== "ride" &&
           ((g.fillStyle = M.job ? "#ff9a2a" : M.batt < 0.15 ? "#ff4a4a" : M.batt < 0.4 ? "#ffd23a" : "#19c3d6"),
           (g.strokeStyle = M === s ? "#fff" : "#032227"),
@@ -31651,12 +31712,14 @@ html,body{font-stretch:100%}
           g.arc(d(M.x), E(M.z), m < 0.6 ? 3.5 : 5, 0, 7),
           g.fill(),
           g.stroke());
-      S.save.own &&
+      HK("kendi") &&
+        S.save.own &&
         S.save.ownPos &&
         !S.ride &&
         ((g.fillStyle = "#2b6fd6"), g.beginPath(), g.arc(d(S.save.ownPos[0]), E(S.save.ownPos[1]), 7, 0, 7), g.fill());
       let R = S.job ? (S.job.stage === "pickup" ? S.job.from : S.job.to) : null;
       (R &&
+        HK("hedef") &&
         ((g.fillStyle = "#ff3b6b"),
         (g.strokeStyle = "#fff"),
         (g.lineWidth = 3),

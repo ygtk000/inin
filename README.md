@@ -17,6 +17,7 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 - 💥 Oyuncular arası çarpışma: ikiniz de scooter üstündeyken yaklaşma hızı 20 km/s'yi geçerse ikiniz de kaza yapar (sert yavaşlama + uyarı). Yürüyenler birbirinin içinden geçer. Başlangıç noktasının (kütüphane önü) 60 m çevresinde çarpışma yok; aynı kişiyle 30 sn içinde ikinci kez çarpışılmaz.
 - 📍 Oyundan çıkıp girince en son bırakılan yerden başlanır (tek oyunculuda "Devam et", online'da girişte). Yeni oyun ve yeni dönem kütüphane önünden başlar.
 - 🗺️ Büyük harita sadeleşti: uzak görünümde yalnız önemli yerlerin adları, uzun adlar kısaltılır, satın alınmamış işletmeler yakınlaştırınca görünür, renk açıklaması alta alındı.
+- 🗂️ Harita katmanları: büyük haritanın sol üstündeki "Katmanlar" düğmesinden yer adları, scooter'lar, işletmeler, diğer oyuncular, şarj noktaları, rota ve diğerleri tek tek açılıp kapatılır; seçim mini haritaya da uygulanır ve kayıtta saklanır.
 - ⚠️ Bu sürümün online özellikleri için sunucunun yeniden yayınlanması gerekir (`sunucu/` → `npx wrangler deploy`).
 
 ## v2.4.0
