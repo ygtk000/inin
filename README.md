@@ -12,6 +12,18 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.4.0
+- 🧭 Navigasyon: yerdeki rota şeridi yenilendi (yumuşak köşeler, parlak kenarlı yarı saydam şerit, akan oklar). Geçilen kısım silinir; işteyken rotadan 30 m'den fazla sapınca rota yeniden çizilir. Hedefte yukarı doğru sönen ışık sütunu ve yerde atan halka var.
+- 🏢 Teslimat noktaları: bina içinde ya da duvara yapışık olan noktalar en yakın açık alana taşındı. Rotanın başı ve sonu artık binanın içinden geçmiyor (300 örnek rotada uç noktada bina geçişi 33 → 0).
+- ⚡ Optimizasyon: boş çoğaltılmış nesneler artık çizilmiyor (ana çizim ~480 → ~385, gölge 96 → 71 çizim).
+- 📐 Ayarlar → ⚡ Performans → Otomatik çözünürlük: oyun kasınca çözünürlüğü düşürme artık bir seçenek, varsayılan kapalı (oyun tam çözünürlükte kalır).
+- 📱 Telefonda paneller, bildirimler ve küçük tuşlar biraz küçüldü. Direksiyon ve pedallar aynı boyutta.
+- 🧍 Ana karakter gerçekçi oranlarla yeniden yapıldı. Kask takılınca saç artık kasktan taşmıyor.
+- 👥 Yeni NPC isimleri; giriş ekranında KELEŞ GAMES.
+- 🏢 Bina cepheleri güzelleşti: çerçeveli ve dikmeli pencereler, cam yansıması, stor perde ve tül, denizlik, kat bantları; tuğla örgüsü, klinker karo, beton panel derzleri, cam giydirme cephe, yurtlarda balkon korkuluğu. Gece pencereleri sıcak ışıkla yanar. Yalnız doku değişti: çizim ve üçgen sayısı aynı.
+- 🧱 Çevre bütünlüğü: sokak lambaları artık yola, binaya, suya düşmüyor (yürüme yolu lambaları yolun yönüne göre konuyor; üst üste binenler ayıklandı). Çiçek ve çalılar yola/kaldırıma taşmıyor, park halindeki scooter'lar yol ortasında ya da bina içinde başlamıyor.
+- 🏠 Çatılar: korkuluk kenarı, binadan binaya değişen çatı tonu, büyük çatılarda merdiven kulesi ve klima kutuları. Aynı yükseklikte üst üste çizilmiş binalar ayıklandı (çatı titremesi giderildi). Çizim sayısı değişmedi.
+
 ## v2.3.0
 - 🧩 Arayüz hiçbir ekranda üst üste binmez: kontroller ve bildirimler çalışma anında boş yere yerleştirilir, yer kalmazsa en eski bildirim gizlenir (7 ekran boyutunda, yürüme/sürüş/yoğun bildirim testlerinde 0 çakışma).
 - ⚡ Optimizasyon: büyük ağlar parçalara bölünüp yalnızca görüş mesafesindekiler çizilir, ağaç ve sabit nesneler birleştirilir, uzaktaki arabalar çizilmez, yüksek çözünürlüklü ekranlarda gereksiz kenar yumuşatma kapalı. Görsel modda çizilen üçgen ~1,15 M → ~0,45 M, çizim çağrısı ~500 → ~400. Varsayılan çözünürlük cihazın tam çözünürlüğü; kare hızı düşerse otomatik ayarlanır.
