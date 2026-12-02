@@ -83,6 +83,12 @@ const yapilandirma = {
     }
   },
   "carpismaEsik": 20,
+  "carpismaAraSn": 30,
+  "carpismaKoruma": {
+    "x": -219,
+    "z": 163,
+    "yaricap": 60
+  },
   "is": {
     "kuryeTaban": 45,
     "kuryeMetre": 0.16,

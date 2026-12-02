@@ -7,7 +7,10 @@ export const KONUM_ARALIK_MS = 90; // 10 Hz üstü düşürülür (ağ titremesi
 export const KONUM_TAZE_MS = 15000; // listede gösterilme süresi
 export const CARPISMA_TAZE_MS = 700; // çarpışma için iki konum da bu kadar yeni olmalı (5 Hz + gecikme payı)
 export const CARPISMA_MESAFE = 4; // m: sunucunun bildiği konumlar arasında en fazla
-export const CARPISMA_ARA_MS = 3000; // aynı ikili için ikinci çarpışma sayılmaz
+export const CARPISMA_ARA_MS = (cfg.carpismaAraSn ?? 30) * 1000; // aynı ikili bu süre içinde ikinci kez çarpışmaz
+// başlangıç noktası çevresi korumalı: oyuncu doğduğu yerde çarpışıp düşmesin
+export const KORUMA = cfg.carpismaKoruma || { x: -219, z: 163, yaricap: 60 };
+export const korumada = (k) => Math.hypot(k.x - KORUMA.x, k.z - KORUMA.z) < KORUMA.yaricap;
 const SINIR = 5000; // m: dünya sınırı (fazlası geçersiz)
 const MODLAR = new Set(["r", "w", "f"]); // sürüyor, yürüyor, düşmüş
 
@@ -84,7 +87,8 @@ export class Canli {
 
   /**
    * Çarpışma bildirimi: sunucunun bildiği konumlara bakar. İkisi de sürüyor, ikisinin konumu da yeni, aradaki mesafe
-   * < 4 m ve yaklaşma (göreli) hızı ≥ eşik ise iki oyuncu için {id, yon} döner; değilse null.
+   * < 4 m, ikisi de başlangıç noktasının korumalı alanı dışında ve yaklaşma (göreli) hızı ≥ eşik ise iki oyuncu için
+   * {id, yon} döner; değilse null. Aynı ikili carpismaAraSn (30 sn) içinde ikinci kez düşmez.
    */
   carpismaDene(id, kim, simdi) {
     if (!Number.isInteger(kim) || kim === id) return null;
@@ -93,6 +97,7 @@ export class Canli {
     if (simdi - a.t > CARPISMA_TAZE_MS || simdi - b.t > CARPISMA_TAZE_MS) return null;
     const dx = b.x - a.x, dz = b.z - a.z;
     if (Math.hypot(dx, dz) >= CARPISMA_MESAFE) return null;
+    if (korumada(a) || korumada(b)) return null;
     const goreli = Math.hypot(Math.sin(a.yaw) * a.v - Math.sin(b.yaw) * b.v, Math.cos(a.yaw) * a.v - Math.cos(b.yaw) * b.v);
     if (goreli * 3.6 < cfg.carpismaEsik) return null;
     const anahtar = Math.min(id, kim) + ":" + Math.max(id, kim);

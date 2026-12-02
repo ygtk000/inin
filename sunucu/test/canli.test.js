@@ -135,12 +135,44 @@ describe("oyuncular arası çarpışma", () => {
     expect(await a.gelmez((q) => q.t === "dus")).toBe(true);
   });
 
-  it("aynı ikili 3 sn içinde ikinci kez düşmez", async () => {
+  it("başlangıç noktasının çevresinde (60 m) çarpışma yok", async () => {
+    // başlangıç noktası (-219, 163): 40 m doğusunda karşılıklı hızlı çarpışma
+    const { a, b, idb } = await ikili({ x: -179, z: 163, v: 7, yaw: 0, mod: "r" }, { x: -179, z: 164.5, v: 7, yaw: Math.PI, mod: "r" });
+    a.yolla({ t: "carpisma", kim: idb });
+    expect(await a.gelmez((q) => q.t === "dus")).toBe(true);
+    expect(await b.gelmez((q) => q.t === "dus", 50)).toBe(true);
+  });
+
+  it("korumalı alanın hemen dışında çarpışma sayılır", async () => {
+    const { a, idb } = await ikili({ x: -150, z: 163, v: 7, yaw: 0, mod: "r" }, { x: -150, z: 164.5, v: 7, yaw: Math.PI, mod: "r" });
+    a.yolla({ t: "carpisma", kim: idb });
+    await a.bekle((q) => q.t === "dus");
+  });
+
+  it("aynı ikili 30 sn içinde ikinci kez düşmez", async () => {
     const { a, b, ida, idb } = await ikili({ x: 0, z: 0, v: 6, yaw: 0, mod: "r" }, { x: 0, z: 1.5, v: 6, yaw: Math.PI, mod: "r" });
     a.yolla({ t: "carpisma", kim: idb });
     await a.bekle((q) => q.t === "dus");
     await b.bekle((q) => q.t === "dus");
     b.yolla({ t: "carpisma", kim: ida });
     expect(await a.gelmez((q) => q.t === "dus")).toBe(true);
+  });
+});
+
+describe("çarpışma süresi (birim)", () => {
+  it("aynı ikili 30 sn sonra yeniden çarpışabilir, öncesinde çarpışamaz", async () => {
+    const { Canli, CARPISMA_ARA_MS } = await import("../src/canli.js");
+    expect(CARPISMA_ARA_MS).toBe(30000);
+    const c = new Canli();
+    const kur = (t) => {
+      c.konum.set(1, { ad: "a", x: 0, z: 0, y: 0, yaw: 0, v: 6, mod: "r", t });
+      c.konum.set(2, { ad: "b", x: 0, z: 1.5, y: 0, yaw: Math.PI, v: 6, mod: "r", t });
+    };
+    kur(1000);
+    expect(c.carpismaDene(1, 2, 1000)).not.toBeNull();
+    kur(20000);
+    expect(c.carpismaDene(2, 1, 20000)).toBeNull();
+    kur(31001);
+    expect(c.carpismaDene(1, 2, 31001)).not.toBeNull();
   });
 });
