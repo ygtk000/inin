@@ -34,6 +34,12 @@ rep('''      "Hoca",
       "Yi\\u011Fit Kele\\u015F",
       "Pusican G\\xF6leto\\u011Flu",
       "Arda Kasap",
+      "M\\xFCco",
+      "Levent Berke Durak",
+      "Yahya Emir \\xC7elik",
+      "Dodocan",
+      "\\xC7orumlu",
+      "Hasancan Mara\\u015Fo",
     ],''')
 
 # lig rakipleri (haritadaki rakip kuryeler de bu listeden: 0, 2, 3)
