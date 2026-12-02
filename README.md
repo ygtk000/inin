@@ -20,6 +20,7 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 - 📱 Telefonda paneller, bildirimler ve küçük tuşlar biraz küçüldü. Direksiyon ve pedallar aynı boyutta.
 - 🧍 Ana karakter gerçekçi oranlarla yeniden yapıldı. Kask takılınca saç artık kasktan taşmıyor.
 - 👥 Yeni NPC isimleri; giriş ekranında KELEŞ GAMES.
+- 🏢 Bina cepheleri güzelleşti: çerçeveli ve dikmeli pencereler, cam yansıması, stor perde ve tül, denizlik, kat bantları; tuğla örgüsü, klinker karo, beton panel derzleri, cam giydirme cephe, yurtlarda balkon korkuluğu. Gece pencereleri sıcak ışıkla yanar. Yalnız doku değişti: çizim ve üçgen sayısı aynı.
 
 ## v2.3.0
 - 🧩 Arayüz hiçbir ekranda üst üste binmez: kontroller ve bildirimler çalışma anında boş yere yerleştirilir, yer kalmazsa en eski bildirim gizlenir (7 ekran boyutunda, yürüme/sürüş/yoğun bildirim testlerinde 0 çakışma).
