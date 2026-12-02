@@ -33,6 +33,7 @@ rep('''      "Hoca",
       "Hasan Mandal",
       "Yi\\u011Fit Kele\\u015F",
       "Pusican G\\xF6leto\\u011Flu",
+      "Arda Kasap",
     ],''')
 
 # lig rakipleri (haritadaki rakip kuryeler de bu listeden: 0, 2, 3)
