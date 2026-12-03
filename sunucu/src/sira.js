@@ -52,9 +52,9 @@ function adlar(sql, ids) {
 }
 
 /** İlk 20 + oyuncunun kendi sırası (listede değeri yoksa ben = null). Bilinmeyen kategori → null. */
-export function siralama(sql, donemId, k, oyuncuId) {
+export function siralama(sql, donemId, k, oyuncuId, degerler = null) {
   if (!KATEGORILER.includes(k)) return null;
-  const s = sirala(donemDegerleri(sql, donemId)[k]);
+  const s = sirala((degerler || donemDegerleri(sql, donemId))[k]);
   const ilk = s.slice(0, ILK);
   const ad = adlar(sql, ilk.map((x) => x[0]));
   const i = s.findIndex((x) => x[0] === oyuncuId);

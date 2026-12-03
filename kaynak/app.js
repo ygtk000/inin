@@ -29928,8 +29928,18 @@ void main() {
     gecersiz: "Geçersiz istek",
     mesgul: "Elinde zaten bir ortak iş var",
   };
+  // bağlantı kopukken (15 dk'dan uzun) ortak işimiz başkasına geçti: cezasız düşür
+  function NETISDUSUR() {
+    let n = S.job;
+    if (n && n.sid) {
+      let e = Kt.find((t) => t.id === n.sid);
+      e && (e.job = null);
+    }
+    ((S.job = null), (S.route = null), mt("Bağlantın koptuğu sırada ortak işin süresi doldu ve başkası aldı", "warn"), NETTAZE("jobs"));
+  }
   function NETSOSRED(m) {
     if (m.istek === "al") {
+      if (S.job && S.job.hid === m.id) return NETISDUSUR();
       let o = S.offers.find((x) => x.hid === m.id);
       o && ((S.offers = S.offers.filter((x) => x !== o)), NETTAZE("jobs"));
       return mt(m.sebep === "kapildi" ? "⚡ " + (m.kim || "Biri") + " bu işi senden önce kaptı!" : m.sebep === "mesgul" ? NETREDMETIN.mesgul : "Bu iş artık yok", "warn");
@@ -29957,7 +29967,7 @@ void main() {
   }
   // --- telefon: ortak öğeler ---
   function NETGIRIS(n, ph, dugme, gonder) {
-    let w = Bt(`<div style="display:flex;gap:6px;margin:8px 0"><input maxlength="280" placeholder="${ph}" style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;font:inherit"><div class="btn">${dugme}</div></div>`),
+    let w = Bt(`<div style="display:flex;gap:6px;margin:8px 0"><input maxlength="280" placeholder="${NETESC(ph)}" style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;font:inherit"><div class="btn">${dugme}</div></div>`),
       inp = w.querySelector("input"),
       yolla = () => {
         let v = inp.value.trim();
@@ -29971,7 +29981,7 @@ void main() {
     n.appendChild(w);
     NET.odak && setTimeout(() => inp.focus(), 0);
     inp.onfocus = () => (NET.odak = 1);
-    inp.onblur = () => (NET.odak = 0);
+    inp.onblur = () => setTimeout(() => inp.isConnected && document.activeElement !== inp && (NET.odak = 0), 0);
     return inp;
   }
   function NETSATIR(m, ben, yon) {
@@ -30024,7 +30034,6 @@ void main() {
       k = NETKUTU(n);
     l.length || k.appendChild(Bt('<div class="d" style="padding:8px">Henüz mesaj yok.</div>'));
     for (let m of l) k.appendChild(NETSATIR({ ...m, ad: m.kimden === ben ? "Sen" : NETAD(m.kimden), kim: void 0 }, ben, yon));
-    l.length && NET.ark.okunmamis[kim] && (NETSOS({ t: "okundu", kim, son: l[l.length - 1].id }), delete NET.ark.okunmamis[kim]);
     NETGIRIS(n, NETAD(kim) + " kişisine yaz…", "Gönder", (v) => NETSOS({ t: "ozel", kime: kim, metin: v }));
   }
   function NETOZELAC(id) {
@@ -30185,8 +30194,11 @@ void main() {
         else if (m.kimden !== ben) ((NET.ark.okunmamis[o] = (NET.ark.okunmamis[o] || 0) + 1), mt("💬 " + NETAD(o) + ": " + m.metin.slice(0, 60), "info"));
         return NETTAZE("sohbet");
       }
-      case "ozelGecmis":
-        return ((NET.ozel[m.kim] = m.l || []), NETTAZE("sohbet"));
+      case "ozelGecmis": {
+        let l = (NET.ozel[m.kim] = m.l || []);
+        l.length && NET.ark.okunmamis[m.kim] && (NETSOS({ t: "okundu", kim: m.kim, son: l[l.length - 1].id }), delete NET.ark.okunmamis[m.kim]);
+        return NETTAZE("sohbet");
+      }
       case "arkadaslar":
         return ((NET.ark = m), NETTAZE("ark"), NETTAZE("sohbet"));
       case "sira":

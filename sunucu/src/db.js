@@ -77,6 +77,8 @@ export function semaKur(sql) {
     deger REAL NOT NULL,
     PRIMARY KEY (donem_id, kategori)
   )`);
+  // Aşama 3: küçük kalıcı durumlar (ortak iş havuzu)
+  sql.exec("CREATE TABLE IF NOT EXISTS durum (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
   // Aşama 4: sohbet, arkadaşlar, engel (kalıcı; dönem sıfırlamasından etkilenmez)
   sql.exec(`CREATE TABLE IF NOT EXISTS mesaj (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

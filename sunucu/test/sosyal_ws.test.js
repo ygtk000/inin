@@ -166,6 +166,8 @@ describe("arkadaşlar ve özel mesaj", () => {
     b.yolla({ t: "arkIstek", ad: a.ad });
     // sessizce düşer: istemciye "gönderildi" gibi; karşıya hiçbir şey gitmez
     expect(await b.bekle((m) => m.t === "sosyalRed")).toEqual({ t: "sosyalRed", sebep: "gonderildi", istek: "arkIstek" });
+    // gönderen isteği bekleyen listesinde görür (engellendiğini anlamaz)
+    expect((await b.bekle((m) => m.t === "arkadaslar" && m.giden.length)).giden).toEqual([{ id: a.id, ad: a.ad }]);
     expect(await a.gelmez((m) => m.t === "arkadaslar" && m.gelen.length)).toBe(true);
     a.yolla({ t: "engelKaldir", id: b.id });
     expect((await a.bekle((m) => m.t === "arkadaslar" && !m.engel.length)).engel).toEqual([]);
@@ -205,7 +207,7 @@ describe("sıralama ve havuz", () => {
     expect(h2.l.filter((i) => i.sahip === undefined).length).toBeGreaterThanOrEqual(6);
   });
 
-  it("bırakılan ve sahibi çıkan iş havuza döner", async () => {
+  it("bırakılan iş havuza döner; sahibi kopunca iş onda kalır, başkası teslim edemez", async () => {
     const a = await baglan(yeniAd("bA")), b = await baglan(yeniAd("bB"));
     const h = await a.bekle((m) => m.t === "havuz");
     const [i1, i2] = h.l.filter((i) => i.sahip === undefined);
@@ -215,7 +217,10 @@ describe("sıralama ve havuz", () => {
     await b.bekle((m) => m.t === "havuz" && m.l.some((i) => i.id === i1.id && i.sahip === undefined));
     a.yolla({ t: "al", id: i2.id });
     await b.bekle((m) => m.t === "alindi" && m.id === i2.id);
+    b.kutu.length = 0; // eski havuz mesajları
     a.close();
-    await b.bekle((m) => m.t === "havuz" && m.l.some((i) => i.id === i2.id && i.sahip === undefined));
+    expect(await b.gelmez((m) => m.t === "havuz" && m.l.some((i) => i.id === i2.id && i.sahip === undefined))).toBe(true);
+    b.yolla({ t: "teslim", donem: b.ilk.donem.id, isId: i2.id, ucret: 40, sure: 60, ax: -300, az: -300, bx: 300, bz: 500, tur: i2.tur });
+    expect(await b.bekle((m) => m.t === "red" && m.isId === i2.id)).toEqual({ t: "red", sebep: "kapildi", isId: i2.id });
   });
 });

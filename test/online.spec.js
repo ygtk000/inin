@@ -290,8 +290,14 @@ const kartlar = (p) => p.locator(".ph-body .card");
     await pA.waitForFunction(() => __G.G.offers.some((o) => o.hid), null, { timeout: 10000 });
     const hid = await pA.evaluate(() => __G.G.offers.find((o) => o.hid).hid);
     await pB.waitForFunction((h) => NET.havuz.some((x) => x.id === h && x.sahip == null), hid, { timeout: 10000 });
-    await pB.evaluate((h) => NET.ws.send(JSON.stringify({ t: "al", id: h })), hid);
-    await pB.waitForFunction((h) => __G.G.job && __G.G.job.hid === h, hid, { timeout: 10000 });
+    await pB.evaluate((h) => {
+      window.__SOS = [];
+      NET.ws.addEventListener("message", (e) => /"t":"(alindi|sosyalRed)"/.test(e.data) && __SOS.push(e.data));
+      NET.ws.send(JSON.stringify({ t: "al", id: h }));
+    }, hid);
+    await pB.waitForFunction((h) => __G.G.job && __G.G.job.hid === h, hid, { timeout: 10000 }).catch(async (e) => {
+      throw new Error("B işi başlatmadı: " + JSON.stringify(await pB.evaluate(() => ({ sos: __SOS, job: __G.G.job && { hid: __G.G.job.hid, title: __G.G.job.title }, enerji: __G.G.save.energy, ben: NET.ben, toast: [...document.querySelectorAll(".toast")].map((t) => t.textContent) }))));
+    });
     await pA.waitForFunction((h) => !__G.G.offers.some((o) => o.hid === h), hid, { timeout: 10000 });
     // A aynı işi isterse "kaptı" uyarısı alır ve işi başlamaz
     await pA.evaluate((h) => NET.ws.send(JSON.stringify({ t: "al", id: h })), hid);

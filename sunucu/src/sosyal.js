@@ -28,7 +28,8 @@ function arkadasMi(sql, x, y) {
 
 export function genelYaz(sql, kimden, metin, simdi) {
   const id = sql.exec("INSERT INTO mesaj (kimden, kime, metin, zaman) VALUES (?, NULL, ?, ?) RETURNING id", kimden, metin, simdi).one().id;
-  sql.exec("DELETE FROM mesaj WHERE kime IS NULL AND id <= ?", id - GENEL_SAKLA);
+  const esik = sql.exec("SELECT id FROM mesaj WHERE kime IS NULL ORDER BY id DESC LIMIT 1 OFFSET ?", GENEL_SAKLA).toArray()[0];
+  if (esik) sql.exec("DELETE FROM mesaj WHERE kime IS NULL AND id <= ?", esik.id);
   return { id, zaman: simdi };
 }
 
@@ -84,19 +85,21 @@ export function okunduYaz(sql, oyuncuId, kim, sonId) {
 export function okunmamis(sql, oyuncuId) {
   const r = sql.exec(
     `SELECT m.kimden kim, COUNT(*) n FROM mesaj m LEFT JOIN okundu k ON k.oyuncu = ? AND k.kim = m.kimden
-     WHERE m.kime = ? AND m.silindi = 0 AND m.id > COALESCE(k.son_id, 0) GROUP BY m.kimden`,
-    oyuncuId, oyuncuId,
+     WHERE m.kime = ? AND m.silindi = 0 AND m.id > COALESCE(k.son_id, 0)
+       AND EXISTS (SELECT 1 FROM arkadas f WHERE f.durum = 'kabul' AND ((f.a = m.kimden AND f.b = ?) OR (f.b = m.kimden AND f.a = ?)))
+     GROUP BY m.kimden`,
+    oyuncuId, oyuncuId, oyuncuId, oyuncuId,
   ).toArray();
   return Object.fromEntries(r.map((x) => [x.kim, x.n]));
 }
 
 /** Ada göre arkadaşlık isteği. Karşı taraf zaten istek yollamışsa doğrudan kabul edilir. */
 export function istekYolla(sql, kimden, adKucuk, simdi) {
-  const h = typeof adKucuk === "string" ? sql.exec("SELECT id FROM oyuncu WHERE ad_kucuk = ?", adKucuk.trim().toLowerCase()).toArray()[0] : null;
+  const h = typeof adKucuk === "string" ? sql.exec("SELECT id, ad FROM oyuncu WHERE ad_kucuk = ?", adKucuk.trim().toLowerCase()).toArray()[0] : null;
   if (!h) return { red: "yok" };
   const hedef = h.id;
   if (hedef === kimden) return { red: "kendin" };
-  if (engelliMi(sql, kimden, hedef)) return { red: "engel" };
+  if (engelliMi(sql, kimden, hedef)) return { red: "engel", hedef, ad: h.ad };
   const [a, b] = cift(kimden, hedef);
   const v = sql.exec("SELECT isteyen, durum FROM arkadas WHERE a = ? AND b = ?", a, b).toArray()[0];
   if (v && (v.durum === "kabul" || v.isteyen === kimden)) return { red: "zaten" };

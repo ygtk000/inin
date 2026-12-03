@@ -20,6 +20,14 @@ export class Havuz {
     this.isler = new Map();
   }
 
+  /** Kalıcı depolama için düz nesne (Durable Object uyuyup uyanınca havuz ve sahiplikler korunsun). */
+  disa() { return { n: this.n, l: this.liste() }; }
+  icine(o) {
+    if (!o || !Array.isArray(o.l)) return;
+    this.n = Math.max(this.n, Number(o.n) || 0);
+    this.isler = new Map(o.l.filter((i) => i && typeof i.id === "string").map((i) => [i.id, i]));
+  }
+
   sec(l) { return l[Math.floor(this.rnd() * l.length)]; }
 
   uret(simdi) {
@@ -76,7 +84,7 @@ export class Havuz {
   /** Sahibi teslim ettiyse işi havuzdan siler. */
   teslimEdildi(isId, oyuncuId) {
     const i = this.isler.get(isId);
-    if (!i || i.sahip === undefined || i.sahip !== oyuncuId) return false;
+    if (!i || (i.sahip !== undefined && i.sahip !== oyuncuId)) return false; // zaman aşımıyla sahipsizleşmişse de geç teslim düşürür
     this.isler.delete(isId);
     return true;
   }

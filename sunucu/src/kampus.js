@@ -11,7 +11,7 @@ import {
 } from "./eylemler.js";
 import { Canli } from "./canli.js";
 import { Havuz } from "./havuz.js";
-import { siralama, sampiyonlar, sampiyonSayilari } from "./sira.js";
+import { siralama, sampiyonlar, sampiyonSayilari, donemDegerleri } from "./sira.js";
 import * as Sos from "./sosyal.js";
 
 const MESAJ_EN_BUYUK = 256 * 1024; // daha büyük mesajlar yok sayılır (kaydet boyut sınırı)
@@ -30,7 +30,13 @@ export class Kampus extends DurableObject {
     this.canli = new Canli(); // aşama 2: canlı konumlar (yalnız bellekte)
     // aşama 3: ortak iş havuzu (bellekte; kimlikler yeniden başlamada çakışmasın diye saatten başlar)
     this.havuz = new Havuz(cfg.isler, Math.random, Date.now());
+    try {
+      const r = this.sql.exec("SELECT v FROM durum WHERE k = 'havuz'").toArray()[0];
+      if (r) this.havuz.icine(JSON.parse(r.v));
+    } catch (e) { console.error("havuz yükleme", e); }
     this.hiz = new Sos.Hiz(); // aşama 4: sohbet/özel mesaj hız sınırı
+    this.sorguHiz = new Sos.Hiz(300); // sira/sampiyonlar: oyuncu başına
+    this.siraOnbellek = null; // { donem, t, d }: donemDegerleri 30 sn önbellekte
     // İlk kurulumda dönem ve alarm hazır olsun.
     ctx.blockConcurrencyWhile(() => this.hazirla());
   }
@@ -90,6 +96,9 @@ export class Kampus extends DurableObject {
   arkadasGuncelle(id) { if (this.cevrimiciIdler().has(id)) this.oyuncuya(id, this.arkadasMesaji(id)); }
   /** Oyuncunun çevrimiçi arkadaşlarına güncel listelerini yollar (bağlanma/ayrılma). */
   arkadaslaraDuyur(id) { for (const x of Sos.arkadasListesi(this.sql, id).l) this.arkadasGuncelle(x.id); }
+  havuzKaydet() {
+    this.sql.exec("INSERT INTO durum (k, v) VALUES ('havuz', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", JSON.stringify(this.havuz.disa()));
+  }
   havuzMesaji() {
     return { t: "havuz", l: this.havuz.liste().map((i) => ({ id: i.id, tur: i.tur, a: i.a, b: i.b, esya: i.esya, frag: i.frag, ...(i.sahip !== undefined ? { sahip: i.sahip, sahipAd: i.sahipAd } : {}) })) };
   }
@@ -97,7 +106,9 @@ export class Kampus extends DurableObject {
   havuzTazele(simdi) {
     const z = this.havuz.zamanAsimi(simdi);
     const e = this.havuz.doldur(this.oyuncuSayisi(), simdi);
-    return z.length > 0 || e.length > 0;
+    const degisti = z.length > 0 || e.length > 0;
+    if (degisti) this.havuzKaydet();
+    return degisti;
   }
 
   /** Sosyal mesajlar. Ele alındıysa true. Hatalar `sosyalRed` ile (ekonomi `red` kuyruğu ayrı). */
@@ -108,21 +119,27 @@ export class Kampus extends DurableObject {
     const tamsayi = (x) => Number.isInteger(x) && x > 0;
     switch (m.t) {
       case "sira": {
-        const r = siralama(this.sql, suankiDonem(this.sql).id, m.k, id);
+        if (!this.sorguHiz.izin(id, simdi)) return true;
+        const dId = suankiDonem(this.sql).id;
+        const o = this.siraOnbellek;
+        if (!o || o.donem !== dId || simdi - o.t > 30e3) this.siraOnbellek = { donem: dId, t: simdi, d: donemDegerleri(this.sql, dId) };
+        const r = siralama(this.sql, dId, m.k, id, this.siraOnbellek.d);
         return r ? this.gonder(ws, { t: "sira", ...r }) : red("gecersiz"), true;
       }
       case "sampiyonlar":
+        if (!this.sorguHiz.izin("s" + id, simdi)) return true;
         this.gonder(ws, { t: "sampiyonlar", l: sampiyonlar(this.sql), sayilar: sampiyonSayilari(this.sql) });
         return true;
       case "al": {
         const r = typeof m.id === "string" ? this.havuz.al(m.id, id, kim.ad, simdi) : { red: "yok" };
         if (r.red) return red(r.red, { ...(r.kim ? { kim: r.kim } : {}), ...(typeof m.id === "string" ? { id: m.id } : {}) }), true;
+        this.havuzKaydet();
         this.yayinla({ t: "alindi", id: r.is.id, kim: id, ad: kim.ad });
         return true;
       }
       case "birak": {
         const i = typeof m.id === "string" && this.havuz.isler.get(m.id);
-        if (i && i.sahip === id) { this.havuz.bosalt(i); this.yayinla(this.havuzMesaji()); }
+        if (i && i.sahip === id) { this.havuz.bosalt(i); this.havuzKaydet(); this.yayinla(this.havuzMesaji()); }
         return true;
       }
       case "sohbet": {
@@ -164,7 +181,14 @@ export class Kampus extends DurableObject {
       case "arkIstek": {
         const r = Sos.istekYolla(this.sql, id, m.ad, simdi);
         // engellenmişse sessiz düşer: gönderene "gönderildi" denir, karşıya bir şey gitmez
-        if (r.red) return red(r.red === "engel" ? "gonderildi" : r.red), true;
+        if (r.red === "engel") {
+          // sessiz düşer: gönderen, istek gitmiş gibi görür (bekleyen listesinde)
+          const a = this.arkadasMesaji(id);
+          if (!a.giden.some((x) => x.id === r.hedef)) a.giden.push({ id: r.hedef, ad: r.ad });
+          this.gonder(ws, a);
+          return red("gonderildi"), true;
+        }
+        if (r.red) return red(r.red), true;
         this.arkadasGuncelle(id);
         this.arkadasGuncelle(r.hedef);
         return true;
@@ -407,10 +431,14 @@ export class Kampus extends DurableObject {
         if (bitti) return yanit({ red: "donem" });
         return yanit(this.atomik(() => xpIsle(this.sql, d, id, m, simdi)));
       case "teslim": {
+        // ortak havuz işi: başkası almışsa (zaman aşımından sonra) teslim reddedilir — aynı iş iki kez ödenmez
+        const hi = typeof m.isId === "string" && m.isId.startsWith("h") ? this.havuz.isler.get(m.isId) : null;
+        if (hi && hi.sahip !== undefined && hi.sahip !== id) return this.gonder(ws, { t: "red", sebep: "kapildi", isId: m.isId });
         const r = this.kabulEt(ws, id, d, simdi, () => teslimIsle(this.sql, d, id, m, simdi, this.ortancaNet(simdi)), (x) => !x.red);
         if (r.red) return this.gonder(ws, { t: "red", sebep: r.red, ...(typeof m.isId === "string" ? { isId: m.isId } : {}) });
         this.gonder(ws, { t: "bakiye", ...r.bakiye, degisen: r.degisen });
         if (m.isId.startsWith("h") && this.havuz.teslimEdildi(m.isId, id)) {
+          this.havuzKaydet();
           this.havuzTazele(simdi);
           this.yayinla(this.havuzMesaji());
         }
@@ -495,7 +523,7 @@ export class Kampus extends DurableObject {
     this.canli.ayril(kim.oyuncuId);
     this.digerlerine(kim.oyuncuId, { t: "ayrildi", id: kim.oyuncuId });
     try {
-      if (this.havuz.birak(kim.oyuncuId).length) this.yayinla(this.havuzMesaji());
+      // havuz işi kopunca bırakılmaz: sahibi 15 dk içinde dönüp teslim edebilir (zaman aşımı alarm tikinde)
       this.arkadaslaraDuyur(kim.oyuncuId);
     } catch (e) {
       console.error("ayrılma sosyal", kim.oyuncuId, e && e.stack ? e.stack : e);

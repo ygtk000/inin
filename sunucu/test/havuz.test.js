@@ -84,15 +84,29 @@ describe("ortak iş havuzu", () => {
     expect(h.al(i.id, 2, "B", 200000).is.sahip).toBe(2);
   });
 
-  it("teslimEdildi yalnız sahibi için", () => {
+  it("teslimEdildi yalnız sahibi için (ya da sahipsizleşmişse)", () => {
     const h = yeni();
-    const [i] = h.doldur(0, 1);
-    expect(h.teslimEdildi(i.id, 1)).toBe(false); // sahipsiz
+    const [i, j] = h.doldur(0, 1);
+    expect(h.teslimEdildi(j.id, 1)).toBe(true); // zaman aşımıyla sahipsizleşmiş işin geç teslimi
     h.al(i.id, 1, "A", 5);
     expect(h.teslimEdildi(i.id, 2)).toBe(false);
     expect(h.teslimEdildi(i.id, 1)).toBe(true);
     expect(h.liste().some((x) => x.id === i.id)).toBe(false);
     expect(h.teslimEdildi(i.id, 1)).toBe(false);
+  });
+
+  it("disa/icine: sahiplikler ve sayaç korunur", () => {
+    const h = yeni();
+    const [i] = h.doldur(0, 1);
+    h.al(i.id, 1, "A", 5);
+    const h2 = new Havuz(cfg.isler, tohum(9));
+    h2.icine(JSON.parse(JSON.stringify(h.disa())));
+    expect(h2.liste()).toEqual(h.liste());
+    expect(h2.al(i.id, 2, "B", 6)).toEqual({ red: "kapildi", kim: "A" });
+    expect(h2.doldur(0, 7).length).toBe(1);
+    expect(h2.liste().at(-1).id).toBe("h" + (h.n + 1));
+    h2.icine(null); // bozuk veri yok sayılır
+    expect(h2.liste().length).toBe(7);
   });
 
   it("birak oyuncunun işlerini havuza döndürür", () => {

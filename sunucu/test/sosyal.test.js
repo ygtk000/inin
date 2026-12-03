@@ -28,7 +28,10 @@ describe("sosyal veri", () => {
   it("genel 200 sınırı ve genelSon", () =>
     calis((sql) => {
       const a = ekle(sql, "gA");
+      const b = ekle(sql, "gB");
+      arkadasYap(sql, a, b, "gB");
       for (let i = 0; i < 205; i++) S.genelYaz(sql, a, "m" + i, 1000 + i);
+      for (let i = 0; i < 250; i++) S.ozelYaz(sql, a, b, "o" + i, 1); // ortak id dizisi genel geçmişi silmemeli
       expect(sql.exec("SELECT COUNT(*) n FROM mesaj WHERE kime IS NULL").one().n).toBe(200);
       const l = S.genelSon(sql, a);
       expect(l.length).toBe(50);
@@ -95,8 +98,8 @@ describe("sosyal veri", () => {
       expect(S.engelliMi(sql, b, a)).toBe(true);
       expect(S.arkadasListesi(sql, a)).toEqual({ l: [], gelen: [], giden: [], engel: [{ id: b, ad: "eB" }] });
       expect(S.ozelYaz(sql, b, a, "hey", 2)).toEqual({ red: "engel" });
-      expect(S.istekYolla(sql, b, "ea", 2)).toEqual({ red: "engel" });
-      expect(S.istekYolla(sql, a, "eb", 2)).toEqual({ red: "engel" });
+      expect(S.istekYolla(sql, b, "ea", 2)).toEqual({ red: "engel", hedef: a, ad: "eA" });
+      expect(S.istekYolla(sql, a, "eb", 2)).toMatchObject({ red: "engel" });
       S.genelYaz(sql, b, "sonra", 3);
       expect(S.genelSon(sql, a)).toEqual([]);
       expect(S.genelSon(sql, b).map((m) => m.metin)).toEqual(["önce", "sonra"]);
@@ -131,6 +134,10 @@ describe("sosyal veri", () => {
       S.okunduYaz(sql, a, b, son.id);
       expect(S.okunmamis(sql, a)).toEqual({});
       S.okunduYaz(sql, a, b, 1); // geri gitmez
+      expect(S.okunmamis(sql, a)).toEqual({});
+      // arkadaşlık bitince eski okunmamışlar sayılmaz (rozet takılı kalmaz)
+      S.ozelYaz(sql, b, a, "3", 4);
+      S.arkadasSil(sql, a, b);
       expect(S.okunmamis(sql, a)).toEqual({});
     }));
 });

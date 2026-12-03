@@ -46,6 +46,7 @@ export async function donemKapat(sql, donemId, simdi) {
   const degerler = donemDegerleri(sql, donemId);
   const kazananlar = {};
   for (const [k, m] of Object.entries(degerler)) {
+    if (k === "hiz") continue; // istemci raporu ve tavanda eşitlenir: şampiyonluğa sayılmaz (yalnız sıralama tablosu)
     const b = sirala(m)[0];
     kazananlar[k] = b ? { oyuncu: b[0], deger: b[1] } : null;
   }
