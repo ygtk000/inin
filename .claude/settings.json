@@ -1,12 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(curl *https://duckduckgo.com/*)",
-      "Bash(curl *https://html.duckduckgo.com/*)",
-      "Bash(curl *https://external-content.duckduckgo.com/*)",
       "Bash(curl *https://www.bing.com/images/*)",
       "Bash(curl *https://tse*.mm.bing.net/*)",
-      "WebFetch(domain:duckduckgo.com)",
       "WebFetch(domain:www.bing.com)"
     ]
   }
