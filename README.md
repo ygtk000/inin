@@ -12,6 +12,13 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.5.1
+- 📚 **Mustafa İnan Kütüphanesi yenilendi** (uydu görüntüsü ve fotoğraflardan): tuğla cephe ve en üstte cam kat, koyu gri eğrisel çatı, güneyde beyaz kanatlar, doğu ucunda beyaz silindir kule.
+- 🌊 Kütüphanenin önü artık gri taş döşeli meydan: tuğla cephe boyunca kavisli yansıma havuzu (aydınlatma babalarıyla, içinden geçilmez), ortada çimli adada **Hezarfen heykeli** (çıtalı yarık kubbe, beyaz figür).
+- 🏫 MED A (Merkezî Derslik A) 4 katlı, metal panel cepheli ve revaklı; A101 tek katlı market (tabela, vitrin, yükleme alanı); İTÜ Genç Ofis kırmızı kiremit çatılı.
+- 🦆 Gölet suyu koyu yeşil-turkuaz; kıyıda sazlık, göl kenarı yollarında ahşap korkuluk.
+- 🚶 Genç Ofis'ten basket ve padel sahalarına ağaçlı ve lambalı düz taş yaya yolu.
+
 ## v2.5.0
 - 👥 **İNİN Online aşama 2: canlı oyuncular.** Diğer oyuncular kampüste karakteri, scooter'ı ve isim etiketiyle görünür; mini haritada ve büyük haritada beyaz nokta olarak çıkar (büyük haritada adıyla). 150 m içinde en fazla 14 oyuncu tam modelle çizilir (Ultra akıcı: 6).
 - 💥 Oyuncular arası çarpışma: ikiniz de scooter üstündeyken yaklaşma hızı 20 km/s'yi geçerse ikiniz de kaza yapar (sert yavaşlama + uyarı). Yürüyenler birbirinin içinden geçer. Başlangıç noktasının (kütüphane önü) 60 m çevresinde çarpışma yok; aynı kişiyle 30 sn içinde ikinci kez çarpışılmaz.
