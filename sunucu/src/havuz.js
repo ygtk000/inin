@@ -12,10 +12,10 @@ const DENEME = 30;
  */
 export class Havuz {
   /** @param {{alis: [string,number,number][], teslim: [string,number,number][], esya: [string,number][], vip: [string,number]}} isler */
-  constructor(isler, rnd = Math.random) {
+  constructor(isler, rnd = Math.random, n0 = 0) {
     this.c = isler;
     this.rnd = rnd;
-    this.n = 0;
+    this.n = n0; // iş kimliği sayacı (Kampus saatten başlatır: yeniden başlamada eski teslimatlarla çakışmaz)
     /** @type {Map<string, Is>} */
     this.isler = new Map();
   }

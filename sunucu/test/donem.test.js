@@ -69,7 +69,7 @@ async function giris(ad) {
   const ws = (await SELF.fetch("https://x.test/ws", { headers: { Upgrade: "websocket" } })).webSocket;
   ws.accept();
   const kutu = [], bekleyen = [];
-  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); const b = bekleyen.shift(); b ? b(m) : kutu.push(m); });
+  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (["sohbetGecmis", "arkadaslar", "havuz", "alindi", "sohbet"].includes(m.t)) return; const b = bekleyen.shift(); b ? b(m) : kutu.push(m); });
   ws.sonraki = () => new Promise((coz) => (kutu.length ? coz(kutu.shift()) : bekleyen.push(coz)));
   ws.send(JSON.stringify({ t: "merhaba", anahtar }));
   ws.ilk = await ws.sonraki();

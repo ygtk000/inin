@@ -10,6 +10,9 @@ import {
   teslimIsle, ortancaNetHesapla, bakiye, profilHazirla, bostaMi,
 } from "./eylemler.js";
 import { Canli } from "./canli.js";
+import { Havuz } from "./havuz.js";
+import { siralama, sampiyonlar, sampiyonSayilari } from "./sira.js";
+import * as Sos from "./sosyal.js";
 
 const MESAJ_EN_BUYUK = 256 * 1024; // daha büyük mesajlar yok sayılır (kaydet boyut sınırı)
 export const API_GOVDE_EN_BUYUK = 2048; // /api/* gövdesi (bayt); fazlası 413
@@ -25,6 +28,9 @@ export class Kampus extends DurableObject {
     // Giriş/kayıt deneme sınırı: PBKDF2'den ÖNCE denetlenir (CPU ve şifre tahmini).
     this.sinir = new DenemeSiniri(cfg.girisSinir.hata, cfg.girisSinir.saniye * 1000);
     this.canli = new Canli(); // aşama 2: canlı konumlar (yalnız bellekte)
+    // aşama 3: ortak iş havuzu (bellekte; kimlikler yeniden başlamada çakışmasın diye saatten başlar)
+    this.havuz = new Havuz(cfg.isler, Math.random, Date.now());
+    this.hiz = new Sos.Hiz(); // aşama 4: sohbet/özel mesaj hız sınırı
     // İlk kurulumda dönem ve alarm hazır olsun.
     ctx.blockConcurrencyWhile(() => this.hazirla());
   }
@@ -73,6 +79,112 @@ export class Kampus extends DurableObject {
     return false;
   }
 
+  // ---- aşama 3–4: sıralama, havuz, sohbet, arkadaşlar (ekonomiye ve eylemsizlik saatine dokunmaz) ----
+  cevrimiciIdler() { return new Set(this.bagli().map(([, k]) => k.oyuncuId)); }
+  arkadasMesaji(id) {
+    const a = Sos.arkadasListesi(this.sql, id);
+    const on = this.cevrimiciIdler();
+    return { t: "arkadaslar", ...a, cevrimici: a.l.filter((x) => on.has(x.id)).map((x) => x.id), okunmamis: Sos.okunmamis(this.sql, id) };
+  }
+  /** Oyuncu çevrimiçiyse güncel arkadaş listesini yollar. */
+  arkadasGuncelle(id) { if (this.cevrimiciIdler().has(id)) this.oyuncuya(id, this.arkadasMesaji(id)); }
+  /** Oyuncunun çevrimiçi arkadaşlarına güncel listelerini yollar (bağlanma/ayrılma). */
+  arkadaslaraDuyur(id) { for (const x of Sos.arkadasListesi(this.sql, id).l) this.arkadasGuncelle(x.id); }
+  havuzMesaji() {
+    return { t: "havuz", l: this.havuz.liste().map((i) => ({ id: i.id, tur: i.tur, a: i.a, b: i.b, esya: i.esya, frag: i.frag, ...(i.sahip !== undefined ? { sahip: i.sahip, sahipAd: i.sahipAd } : {}) })) };
+  }
+  /** Zaman aşımı + doldurma; değiştiyse true. */
+  havuzTazele(simdi) {
+    const z = this.havuz.zamanAsimi(simdi);
+    const e = this.havuz.doldur(this.oyuncuSayisi(), simdi);
+    return z.length > 0 || e.length > 0;
+  }
+
+  /** Sosyal mesajlar. Ele alındıysa true. Hatalar `sosyalRed` ile (ekonomi `red` kuyruğu ayrı). */
+  sosyalIsle(ws, kim, m) {
+    const id = kim.oyuncuId;
+    const simdi = this.simdi();
+    const red = (sebep, ek) => this.gonder(ws, { t: "sosyalRed", sebep, ...ek, istek: m.t });
+    const tamsayi = (x) => Number.isInteger(x) && x > 0;
+    switch (m.t) {
+      case "sira": {
+        const r = siralama(this.sql, suankiDonem(this.sql).id, m.k, id);
+        return r ? this.gonder(ws, { t: "sira", ...r }) : red("gecersiz"), true;
+      }
+      case "sampiyonlar":
+        this.gonder(ws, { t: "sampiyonlar", l: sampiyonlar(this.sql), sayilar: sampiyonSayilari(this.sql) });
+        return true;
+      case "al": {
+        const r = typeof m.id === "string" ? this.havuz.al(m.id, id, kim.ad, simdi) : { red: "yok" };
+        if (r.red) return red(r.red, { ...(r.kim ? { kim: r.kim } : {}), ...(typeof m.id === "string" ? { id: m.id } : {}) }), true;
+        this.yayinla({ t: "alindi", id: r.is.id, kim: id, ad: kim.ad });
+        return true;
+      }
+      case "birak": {
+        const i = typeof m.id === "string" && this.havuz.isler.get(m.id);
+        if (i && i.sahip === id) { this.havuz.bosalt(i); this.yayinla(this.havuzMesaji()); }
+        return true;
+      }
+      case "sohbet": {
+        const metin = Sos.metinDogrula(m.metin);
+        if (!metin) return red("metin"), true;
+        if (!this.hiz.izin(id, simdi)) return red("hiz"), true;
+        const r = Sos.genelYaz(this.sql, id, metin, simdi);
+        const o = JSON.stringify({ t: "sohbet", id: r.id, kim: id, ad: kim.ad, metin, zaman: r.zaman });
+        for (const [w, k] of this.bagli()) if (k.oyuncuId === id || !Sos.engelliMi(this.sql, k.oyuncuId, id)) { try { w.send(o); } catch { /* kapalı */ } }
+        return true;
+      }
+      case "sil": {
+        const yon = this.sql.exec("SELECT yonetici FROM oyuncu WHERE id = ?", id).toArray()[0];
+        const msj = tamsayi(m.id) && this.sql.exec("SELECT kime, kimden FROM mesaj WHERE id = ?", m.id).toArray()[0];
+        if (!msj || !Sos.mesajSil(this.sql, m.id, id, !!(yon && yon.yonetici))) return red("yetki"), true;
+        if (msj.kime === null) this.yayinla({ t: "silindi", id: m.id });
+        else for (const x of [msj.kime, msj.kimden]) this.oyuncuya(x, { t: "silindi", id: m.id });
+        return true;
+      }
+      case "ozel": {
+        if (!tamsayi(m.kime)) return red("gecersiz"), true;
+        const metin = Sos.metinDogrula(m.metin);
+        if (!metin) return red("metin"), true;
+        if (!this.hiz.izin(id, simdi)) return red("hiz"), true;
+        const r = Sos.ozelYaz(this.sql, id, m.kime, metin, simdi);
+        if (r.red) return red(r.red), true;
+        const o = { t: "ozel", id: r.id, kimden: id, kime: m.kime, metin, zaman: r.zaman };
+        this.oyuncuya(id, o);
+        this.oyuncuya(m.kime, o);
+        return true;
+      }
+      case "ozelGecmis":
+        if (!tamsayi(m.kim)) return red("gecersiz"), true;
+        this.gonder(ws, { t: "ozelGecmis", kim: m.kim, l: Sos.ozelGecmis(this.sql, id, m.kim) });
+        return true;
+      case "okundu":
+        if (tamsayi(m.kim) && Number.isSafeInteger(m.son)) Sos.okunduYaz(this.sql, id, m.kim, m.son);
+        return true;
+      case "arkIstek": {
+        const r = Sos.istekYolla(this.sql, id, m.ad, simdi);
+        // engellenmişse sessiz düşer: gönderene "gönderildi" denir, karşıya bir şey gitmez
+        if (r.red) return red(r.red === "engel" ? "gonderildi" : r.red), true;
+        this.arkadasGuncelle(id);
+        this.arkadasGuncelle(r.hedef);
+        return true;
+      }
+      case "arkYanit":
+        if (tamsayi(m.id) && Sos.istekYanit(this.sql, id, m.id, m.kabul === true)) { this.arkadasGuncelle(id); this.arkadasGuncelle(m.id); }
+        return true;
+      case "arkSil":
+        if (tamsayi(m.id)) { Sos.arkadasSil(this.sql, id, m.id); this.arkadasGuncelle(id); this.arkadasGuncelle(m.id); }
+        return true;
+      case "engel":
+        if (tamsayi(m.id) && Sos.engelle(this.sql, id, m.id)) { this.arkadasGuncelle(id); this.arkadasGuncelle(m.id); }
+        return true;
+      case "engelKaldir":
+        if (tamsayi(m.id)) { Sos.engelKaldir(this.sql, id, m.id); this.arkadasGuncelle(id); }
+        return true;
+    }
+    return false;
+  }
+
   /** Ortanca net değer, dakikada bir önbelleğe alınır. */
   ortancaNet(simdi) {
     const d = suankiDonem(this.sql);
@@ -86,8 +198,10 @@ export class Kampus extends DurableObject {
   profilMesaji(oyuncuId) {
     const d = suankiDonem(this.sql);
     const simdi = this.simdi();
+    const o = this.sql.exec("SELECT id, ad, yonetici FROM oyuncu WHERE id = ?", oyuncuId).toArray()[0] || {};
     return {
       t: "profil",
+      oyuncu: { id: o.id, ad: o.ad, yonetici: o.yonetici ? 1 : 0 },
       donem: { id: d.id, baslangic: d.baslangic, bitis: d.bitis },
       profil: profilGorunum(this.sql, d.id, oyuncuId, simdi),
       isletmeler: isletmeHaritasi(this.sql, d.id),
@@ -265,6 +379,7 @@ export class Kampus extends DurableObject {
     if (!m) return;
     try {
       if (this.canliIsle(kim, m)) return;
+      if (this.sosyalIsle(ws, kim, m)) return;
       this.mesajIsle(ws, kim.oyuncuId, m);
     } catch (e) {
       // Bir mesajın hatası öbürlerini bozmasın: istemci yanıtları sırayla eşlediği için her zaman yanıt verilir.
@@ -294,7 +409,12 @@ export class Kampus extends DurableObject {
       case "teslim": {
         const r = this.kabulEt(ws, id, d, simdi, () => teslimIsle(this.sql, d, id, m, simdi, this.ortancaNet(simdi)), (x) => !x.red);
         if (r.red) return this.gonder(ws, { t: "red", sebep: r.red, ...(typeof m.isId === "string" ? { isId: m.isId } : {}) });
-        return this.gonder(ws, { t: "bakiye", ...r.bakiye, degisen: r.degisen });
+        this.gonder(ws, { t: "bakiye", ...r.bakiye, degisen: r.degisen });
+        if (m.isId.startsWith("h") && this.havuz.teslimEdildi(m.isId, id)) {
+          this.havuzTazele(simdi);
+          this.yayinla(this.havuzMesaji());
+        }
+        return;
       }
       case "eylem": {
         const r = this.kabulEt(ws, id, d, simdi, () => {
@@ -348,6 +468,11 @@ export class Kampus extends DurableObject {
     if (liste.l.length) ws.send(JSON.stringify(liste)); // kampüs boşsa gönderilmez
     const gm = g && this.gelirMesaji(g, "cevrimdisi", o.id);
     if (gm && gm.tutar) this.gonder(ws, gm);
+    this.gonder(ws, { t: "sohbetGecmis", l: Sos.genelSon(this.sql, o.id) });
+    this.gonder(ws, this.arkadasMesaji(o.id));
+    if (this.havuzTazele(simdi)) this.yayinla(this.havuzMesaji());
+    else this.gonder(ws, this.havuzMesaji());
+    this.arkadaslaraDuyur(o.id);
     await this.alarmKur(simdi);
   }
 
@@ -369,6 +494,12 @@ export class Kampus extends DurableObject {
     if (this.bagli().some(([w, k]) => w !== ws && k.oyuncuId === kim.oyuncuId)) return;
     this.canli.ayril(kim.oyuncuId);
     this.digerlerine(kim.oyuncuId, { t: "ayrildi", id: kim.oyuncuId });
+    try {
+      if (this.havuz.birak(kim.oyuncuId).length) this.yayinla(this.havuzMesaji());
+      this.arkadaslaraDuyur(kim.oyuncuId);
+    } catch (e) {
+      console.error("ayrılma sosyal", kim.oyuncuId, e && e.stack ? e.stack : e);
+    }
     const d = suankiDonem(this.sql);
     const simdi = this.simdi();
     if (!d) return;
@@ -398,6 +529,7 @@ export class Kampus extends DurableObject {
     const d = suankiDonem(this.sql);
     if (d && simdi < d.bitis) { // gelir tiki ya da erken uyanma
       this.tik(simdi);
+      try { if (this.bagli().length && this.havuzTazele(simdi)) this.yayinla(this.havuzMesaji()); } catch (e) { console.error("havuz tiki", e); }
       return this.alarmKur(simdi);
     }
     return this.donemiBitir(simdi);
