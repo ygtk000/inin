@@ -1,6 +1,7 @@
 """İNİN online: sunucu yapılandırmasını üretir.
 
-Girdi:  kaynak/denge/ekonomi.json -> "online" bölümü (Görev 5 ayarlar)
+Girdi:  kaynak/denge/isler.json    -> ortak iş havuzu noktaları (node kaynak/araclar/isler_dok.js)
+        kaynak/denge/ekonomi.json -> "online" bölümü (Görev 5 ayarlar)
         kaynak/app.js             -> işletme listesi (V18B), kategori saatleri (V18BC), bölgeler (V18Z),
                                      V18H32 (fiyat çarpanı pm) ve V18ZI (bölge), kırılgan ürünler (m7),
                                      ünvan tablosu (V18T), rozet tablosu (ACHS: kimlik → ad, para, XP).
@@ -18,6 +19,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(R, 'kaynak/app.js')
 EKO = os.path.join(R, 'kaynak/denge/ekonomi.json')
 CIKTI = os.path.join(R, 'sunucu/src/yapilandirma.js')
+ISLER = os.path.join(R, 'kaynak/denge/isler.json')  # node kaynak/araclar/isler_dok.js üretir
 
 
 def bul(s, desen, ad):
@@ -159,6 +161,11 @@ def uret():
         'sarj': {'taban': I['sarjTaban'], 'metre': I['sarjMetre'], 'frag': 0, 'carpan': 1},
         'dengele': {'taban': I['dengeTaban'], 'metre': I['dengeMetre'], 'frag': 0, 'carpan': 1},
     }
+    # ortak iş havuzu: oyunun çalışma anındaki alış (Xa) / teslim (Ya) noktaları; eşyalar app.js m7
+    J = json.load(open(ISLER, encoding='utf8'))
+    if [e[0] for e in J['esya']] != [e[0] for e in m7]:
+        raise SystemExit('kaynak/denge/isler.json eski (m7 değişmiş): node kaynak/araclar/isler_dok.js')
+    on['isler'] = {'alis': J['alis'], 'teslim': J['teslim'], 'esya': m7, 'vip': ['Profes\u00f6r\u00fcn maketi', vip_frag]}
     yineleme = int(on.pop('pbkdf2Yineleme', 100000))
     oz_denetim(app, isletmeler, on['rozetler'])
 

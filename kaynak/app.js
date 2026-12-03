@@ -30479,6 +30479,10 @@ void main() {
       best >= 0 && bd < 22500 && ((p.x = bt.pts[best][0]), (p.z = bt.pts[best][1]), (p.inCampus = !0));
     }
   }
+  window.__POI = () => {
+    let p = an.D.pois, f = (k) => [k, Math.round(p[k].x * 10) / 10, Math.round(p[k].z * 10) / 10];
+    return { alis: Xa.map(f), teslim: Ya.map(f), esya: m7.map((e) => [e[0], e[1]]) };
+  };
   function I4() {
     (POIin(),
       HEDEFDUZ(),
