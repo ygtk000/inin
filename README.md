@@ -12,6 +12,15 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.6.0
+- 💬 **İNİN Online aşama 3–4: sohbet, arkadaşlar, sıralama.** Telefonda yeni sekmeler (yalnız online): 💬 Sohbet, 👥 Arkadaşlar, 🏆 Sıralama.
+- 🌍 Genel sohbet: herkese yaz (en çok 280 karakter, saniyede bir mesaj); yeni mesajlar sol altta 6 sn görünür. Kendi mesajını 🗑 ile silebilirsin, rahatsız eden oyuncuyu 🚫 ile engelleyebilirsin.
+- 👥 Arkadaşlar: adla istek yolla ya da kampüsteki oyunculardan ekle; arkadaşların haritada mavi nokta, çevrimiçiyse kampüsteki bölgesi görünür. Yalnız arkadaşlar arasında ✉️ özel mesaj, okunmamış sayısıyla.
+- 🚫 Engelleme: arkadaşlık biter, özel mesaj ve istek gönderemez, genel mesajları sana görünmez (haritada görünmeye devam eder).
+- 🏆 Dönem sıralaması: net değer, işletme, teslimat, kazanç, en yüksek hız ve seviye (ilk 20 + kendi sıran). 👑 Şampiyonlar: geçmiş dönemlerin birincileri ve tüm zamanların şampiyonluk sayıları.
+- 🌐 Ortak iş havuzu: online'da kurye, ders notu ve VIP işleri herkese ortak; bir işi biri alınca öbürlerinin listesinden düşer, senden önce kapılırsa "kaptı" uyarısı çıkar. 15 dk içinde teslim edilmeyen iş havuza döner. Şarj ve dengeleme işleri kişisel kalır.
+- ⚠️ Bu sürümün online özellikleri için sunucunun yeniden yayınlanması gerekir (`sunucu/` → `npx wrangler deploy`).
+
 ## v2.5.1
 - 📚 **Mustafa İnan Kütüphanesi yenilendi** (uydu görüntüsü ve fotoğraflardan): tuğla cephe ve en üstte cam kat, koyu gri eğrisel çatı, güneyde beyaz kanatlar, doğu ucunda beyaz silindir kule.
 - 🌊 Kütüphanenin önü artık gri taş döşeli meydan: tuğla cephe boyunca kavisli yansıma havuzu (aydınlatma babalarıyla, içinden geçilmez), ortada çimli adada **Hezarfen heykeli** (çıtalı yarık kubbe, beyaz figür).
