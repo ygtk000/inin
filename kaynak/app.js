@@ -29588,6 +29588,7 @@ void main() {
   var NETHATA = { para: "Para yetmiyor", seviye: "Seviyen yetmiyor", sahipli: "Bu işletmeyi başka bir oyuncu aldı", zaten: "Zaten sende", sahip: "Bu işletme senin değil", max: "En üst seviyede", bos: "Yapılacak bir şey yok", lisans: "Önce bayi lisansı al", izin: "Önce bölge izni al", gecersiz: "Geçersiz işlem", donem: "Dönem bitti", kendi: "Önce kendi scooter'ını al", baglanti: "Bağlantı yok: bu işlem sunucuyla yapılır", ad: "Kullanıcı adı 3–16 harf, rakam ya da _ olmalı", sifre: "Şifre en az 8 karakter olmalı", davet: "Davet kodu hatalı", alinmis: "Bu kullanıcı adı alınmış", hatali: "Ad ya da şifre hatalı" };
   // ---- İNİN v2.5: canlı oyuncular (Online aşama 2) ----
   var RMT = { o: new Map(), kt: 0, gt: 0, sonGor: "", carp: {}, mat: null };
+  window.RMT = RMT;
   function RMTGORUNUM() {
     if (!S.save || !S.save.v18) return null;
     let g = {},

@@ -205,6 +205,48 @@ const kartlar = (p) => p.locator(".ph-body .card");
     assert.ok(await pB.evaluate(() => __G.G.save.rozd && __G.G.save.rozd.ilk_surus === 1), "rozet bu dönem ödendi olarak işaretlenmedi");
     log("rozet ödülü (R11):", JSON.stringify(rozet));
 
+    // 4b2) iki oyuncu scooter üstünde birbirini görür (model, scooter, isim etiketi; konum doğru)
+    const bin = async (p, x, z) => {
+      await p.bringToFront();
+      await p.evaluate(([x, z]) => {
+        // en yakın park hâlindeki kiralık scooter'ı istenen yere getir, oyuncuyu yanına koy
+        const s = __G.FLEET.filter((f) => f.state === "park" && !f.job && f.batt > 0.3).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+        s.x = x; s.z = z;
+        const P = __G.P; P.x = x + 0.8; P.z = z; P.speed = 0;
+      }, [x, z]);
+      await bekle(300);
+      await p.keyboard.press("KeyE");
+      try {
+        await p.waitForFunction(() => __G.P.mode === "ride", null, { timeout: 15000, polling: 250 });
+      } catch (e) {
+        const d = await p.evaluate(() => ({ mode: __G.P.mode, para: __G.G.save.money, tel: __G.G.save.phone, paused: __G.G.paused,
+          toast: [...document.querySelectorAll(".toast,.modal")].map((t) => t.textContent.slice(0, 80)) }));
+        throw new Error("binemedi: " + JSON.stringify(d));
+      }
+      await modallariKapat(p);
+    };
+    // başlangıç noktasının (−219, 163) çarpışmasız alanı dışında, 18 m arayla, birbirine bakarak
+    await bin(pA, -120, 40);
+    await bin(pB, -120, 58);
+    await pA.evaluate(() => (__G.P.yaw = 0));
+    await pB.evaluate(() => (__G.P.yaw = Math.PI));
+    const gorur = (p, kimAd) => p.waitForFunction(([kimAd]) => {
+      const o = [...RMT.o.values()].find((r) => r.ad === kimAd);
+      return !!(o && o.obj && o.obj.g.visible && o.obj.sc.visible && o.obj.lbl.visible && o.d && o.d.mod === "r");
+    }, [kimAd], { timeout: 15000, polling: 250 });
+    await gorur(pB, adA);
+    await gorur(pA, adB);
+    for (const [p, kimAd, gercek] of [[pB, adA, pA], [pA, adB, pB]]) {
+      const oz = await gercek.evaluate(() => [__G.P.x, __G.P.z]);
+      const gorulen = await p.evaluate((kimAd) => { const o = [...RMT.o.values()].find((r) => r.ad === kimAd); return [o.d.x, o.d.z]; }, kimAd);
+      const fark = Math.hypot(oz[0] - gorulen[0], oz[1] - gorulen[1]);
+      assert.ok(fark < 3, kimAd + " yanlış yerde görünüyor: " + fark.toFixed(1) + " m");
+    }
+    if (process.env.EKRAN) await pB.screenshot({ path: path.join(process.env.EKRAN, "online_gorunum_B.png") });
+    log("scooter üstünde birbirini görme: A↔B tamam");
+    // yürümeye dön (sonraki adımlar yürüyerek de çalışır)
+    for (const p of [pA, pB]) { await p.bringToFront(); await p.keyboard.press("KeyE"); await bekle(400); await modallariKapat(p); }
+
     // 4c) giriş ödülü günü İstanbul takvim günü; powerbank tüketimi sunucuda; dönem sonu uyarıları (30 / 5 dk)
     const gun = await pB.evaluate(() => ({ son: __G.G.save.v18.login.last, ist: new Date(Date.now() + 108e5).toISOString().slice(0, 10) }));
     assert.strictEqual(gun.son, gun.ist, "giriş ödülü günü İstanbul günü değil");
