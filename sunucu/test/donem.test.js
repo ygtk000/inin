@@ -37,7 +37,7 @@ describe("sıfırlama", () => {
       const r = await donemKapat(sql, eski.id, simdi);
       const yeni = await donemAc(sql, simdi);
       const kat = sql.exec("SELECT kategori, oyuncu_id FROM sampiyon WHERE donem_id = ? ORDER BY kategori", eski.id).toArray();
-      expect(kat.map((k) => k.kategori)).toEqual(["isletme", "net", "teslimat"]); // yaris yazılmaz
+      expect(kat.map((k) => k.kategori)).toEqual(["isletme", "kazanc", "net", "teslimat"]); // hız/seviye 0 → yazılmaz; yaris yok
       expect(kat.find((k) => k.kategori === "net").oyuncu_id).toBe(b); // 500+0.5*(2000+lisans) > 1000 (lisans fiyatından bağımsız)
       expect(kat.find((k) => k.kategori === "teslimat").oyuncu_id).toBe(a);
       expect(r.sampiyonlar.net.ad).toBe("sampB");
