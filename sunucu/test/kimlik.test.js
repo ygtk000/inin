@@ -15,6 +15,7 @@ async function wsAc() {
   const bekleyen = [];
   ws.addEventListener("message", (e) => {
     const m = JSON.parse(e.data);
+    if (["sohbetGecmis", "arkadaslar", "havuz", "alindi", "sohbet"].includes(m.t)) return; // aşama 3–4 mesajları bu testlerin konusu değil
     const b = bekleyen.shift();
     b ? b(m) : kutu.push(m);
   });

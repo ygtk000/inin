@@ -1,6 +1,6 @@
 // Dönem takvimi, sıfırlama, şampiyonlar.
 // Sınır: her Pazartesi ve Perşembe 19:00 TSİ (UTC+3, yaz saati yok) = 16:00 UTC.
-import { netDeger } from "./ekonomi.js";
+import { donemDegerleri, netlerHesapla, sirala } from "./sira.js";
 import cfg from "./yapilandirma.js";
 
 const GUN = 86400000;
@@ -39,34 +39,17 @@ export async function donemHazirla(sql, simdi) {
   return suankiDonem(sql) || (await donemAc(sql, simdi));
 }
 
-function enIyi(satirlar) {
-  // [{oyuncu, deger}] -> en yüksek deger, eşitlikte küçük oyuncu id
-  let b = null;
-  for (const s of satirlar) if (s.deger > 0 && (!b || s.deger > b.deger || (s.deger === b.deger && s.oyuncu < b.oyuncu))) b = s;
-  return b;
-}
-
 /** Dönemi kapatır, şampiyonları yazar, dönem verisini siler. Kozmetik/rozet dokunulmaz. */
 export async function donemKapat(sql, donemId, simdi) {
-  const profiller = sql.exec("SELECT oyuncu_id, durum FROM profil WHERE donem_id = ?", donemId).toArray();
-  const isl = sql.exec("SELECT sahip_id, COUNT(*) n, SUM(yatirim) y FROM isletme WHERE donem_id = ? AND sahip_id IS NOT NULL GROUP BY sahip_id", donemId).toArray();
-  const tes = sql.exec("SELECT oyuncu_id, COUNT(*) n FROM teslimat WHERE donem_id = ? GROUP BY oyuncu_id", donemId).toArray();
-  const islY = new Map(isl.map((r) => [r.sahip_id, r.y || 0]));
-
-  const netler = new Map();
-  for (const p of profiller) {
-    let d = {};
-    try { d = JSON.parse(p.durum) || {}; } catch { /* bozuk */ }
-    netler.set(p.oyuncu_id, netDeger(d, [{ yatirim: islY.get(p.oyuncu_id) || 0 }]));
+  const oyuncuSayisi = sql.exec("SELECT COUNT(*) n FROM profil WHERE donem_id = ?", donemId).toArray()[0].n;
+  const netler = netlerHesapla(sql, donemId);
+  const degerler = donemDegerleri(sql, donemId);
+  const kazananlar = {};
+  for (const [k, m] of Object.entries(degerler)) {
+    if (k === "hiz") continue; // istemci raporu ve tavanda eşitlenir: şampiyonluğa sayılmaz (yalnız sıralama tablosu)
+    const b = sirala(m)[0];
+    kazananlar[k] = b ? { oyuncu: b[0], deger: b[1] } : null;
   }
-  for (const [id, y] of islY) if (!netler.has(id)) netler.set(id, netDeger({}, [{ yatirim: y }]));
-
-  const kazananlar = {
-    net: enIyi([...netler].map(([oyuncu, deger]) => ({ oyuncu, deger }))),
-    isletme: enIyi(isl.map((r) => ({ oyuncu: r.sahip_id, deger: r.n }))),
-    teslimat: enIyi(tes.map((r) => ({ oyuncu: r.oyuncu_id, deger: r.n }))),
-    // yaris: yarış verisi yok; yazılmaz.
-  };
   const sampiyonlar = {};
   for (const [kategori, k] of Object.entries(kazananlar)) {
     if (!k) continue;
@@ -78,9 +61,9 @@ export async function donemKapat(sql, donemId, simdi) {
   const ortanca = sirali.length ? sirali[Math.floor(sirali.length / 2)] : 0;
   const ozet = {
     donemId,
-    oyuncuSayisi: profiller.length,
-    teslimat: tes.reduce((t, r) => t + r.n, 0),
-    isletme: isl.reduce((t, r) => t + r.n, 0),
+    oyuncuSayisi,
+    teslimat: [...degerler.teslimat.values()].reduce((t, n) => t + n, 0),
+    isletme: [...degerler.isletme.values()].reduce((t, n) => t + n, 0),
     ortancaNet: ortanca,
   };
 

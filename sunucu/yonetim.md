@@ -70,3 +70,16 @@ Gelen WebSocket mesajlarının 20'de 1'i istek sayılır. Limitler 03:00 TSİ'de
   Oyun eylemi şunlardır: `para`, `teslim`, `eylem` ya da bağlanma (`merhaba`). `kaydet` ve `xp` sayılmaz.
   Bağlı ama 10 dakikadır (`online.bostaDakika`) oyun eylemi yapmayan oyuncu da gelir için çevrimdışı sayılır (R12).
   Oyuna dönünce tavandan sonraki boşluk atlanır ve oyuncu yeniden etkin olur.
+
+## Aşama 3–4: sıralama, ortak iş havuzu, sohbet, arkadaşlar (v2.6.0)
+
+- **Yeni tablolar** (`semaKur` ilk açılışta kendiliğinden kurar, göç gerekmez): `mesaj`, `arkadas`, `engel`, `okundu`.
+  Bunlar kalıcıdır, dönem sıfırlamasından etkilenmez. Genel sohbette son 200, her özel konuşmada son 500 mesaj saklanır; eskiler silinir.
+- **Şampiyonlar:** dönem kapanınca `sampiyon` tablosuna net, işletme, teslimat, kazanç, hız ve seviye birincileri yazılır (değeri 0 olan kategori yazılmaz).
+- **Ortak iş havuzu** `durum` tablosunda (`k = 'havuz'`) saklanır; Durable Object uyuyup uyanınca işler ve sahiplikleri korunur. Alınan iş bağlantı kopunca sahibinde kalır, 15 dk teslim edilmezse havuza döner; başkasının aldığı işin teslimi `kapildi` ile reddedilir. Sıralama hesabı 30 sn önbellekte, `sira`/`sampiyonlar` oyuncu başına 300 ms'de bir. Hız tablosu şampiyonluğa sayılmaz.
+  İş noktaları `kaynak/denge/isler.json`'dan gelir. Harita ya da teslimat noktaları değişirse yeniden üretin:
+  depo kökünde `python3 -m http.server 8765` açıkken `node kaynak/araclar/isler_dok.js`, sonra `python3 kaynak/online_yapilandirma.py`.
+- **Yönetici:** `oyuncu.yonetici = 1` olan hesap her sohbet mesajını silebilir. Bunu açmak için askıya almadaki gibi bakım yolu gerekir:
+  `UPDATE oyuncu SET yonetici = 1 WHERE ad_kucuk = ?`.
+- **Sohbet sınırları:** mesaj 1–280 karakter (kontrol ve görünmez karakterler atılır), oyuncu başına saniyede 1 mesaj. Küfür filtresi yoktur; şikâyet olursa mesaj yönetici hesabıyla silinir, oyuncu gerekirse askıya alınır.
+- **Kota:** sohbet ve arkadaş mesajları da gelen WebSocket mesajıdır (20'de 1'i istek sayılır). Sohbet hız sınırı kotayı korur.

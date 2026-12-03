@@ -37,7 +37,7 @@ describe("sıfırlama", () => {
       const r = await donemKapat(sql, eski.id, simdi);
       const yeni = await donemAc(sql, simdi);
       const kat = sql.exec("SELECT kategori, oyuncu_id FROM sampiyon WHERE donem_id = ? ORDER BY kategori", eski.id).toArray();
-      expect(kat.map((k) => k.kategori)).toEqual(["isletme", "net", "teslimat"]); // yaris yazılmaz
+      expect(kat.map((k) => k.kategori)).toEqual(["isletme", "kazanc", "net", "teslimat"]); // hız/seviye 0 → yazılmaz; yaris yok
       expect(kat.find((k) => k.kategori === "net").oyuncu_id).toBe(b); // 500+0.5*(2000+lisans) > 1000 (lisans fiyatından bağımsız)
       expect(kat.find((k) => k.kategori === "teslimat").oyuncu_id).toBe(a);
       expect(r.sampiyonlar.net.ad).toBe("sampB");
@@ -69,7 +69,7 @@ async function giris(ad) {
   const ws = (await SELF.fetch("https://x.test/ws", { headers: { Upgrade: "websocket" } })).webSocket;
   ws.accept();
   const kutu = [], bekleyen = [];
-  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); const b = bekleyen.shift(); b ? b(m) : kutu.push(m); });
+  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (["sohbetGecmis", "arkadaslar", "havuz", "alindi", "sohbet"].includes(m.t)) return; const b = bekleyen.shift(); b ? b(m) : kutu.push(m); });
   ws.sonraki = () => new Promise((coz) => (kutu.length ? coz(kutu.shift()) : bekleyen.push(coz)));
   ws.send(JSON.stringify({ t: "merhaba", anahtar }));
   ws.ilk = await ws.sonraki();

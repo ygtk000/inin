@@ -12,6 +12,22 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.6.0
+- 💬 **İNİN Online aşama 3–4: sohbet, arkadaşlar, sıralama.** Telefonda yeni sekmeler (yalnız online): 💬 Sohbet, 👥 Arkadaşlar, 🏆 Sıralama.
+- 🌍 Genel sohbet: herkese yaz (en çok 280 karakter, saniyede bir mesaj); yeni mesajlar sol altta 6 sn görünür. Kendi mesajını 🗑 ile silebilirsin, rahatsız eden oyuncuyu 🚫 ile engelleyebilirsin.
+- 👥 Arkadaşlar: adla istek yolla ya da kampüsteki oyunculardan ekle; arkadaşların haritada mavi nokta, çevrimiçiyse kampüsteki bölgesi görünür. Yalnız arkadaşlar arasında ✉️ özel mesaj, okunmamış sayısıyla.
+- 🚫 Engelleme: arkadaşlık biter, özel mesaj ve istek gönderemez, genel mesajları sana görünmez (haritada görünmeye devam eder).
+- 🏆 Dönem sıralaması: net değer, işletme, teslimat, kazanç, en yüksek hız ve seviye (ilk 20 + kendi sıran). 👑 Şampiyonlar: geçmiş dönemlerin birincileri ve tüm zamanların şampiyonluk sayıları.
+- 🌐 Ortak iş havuzu: online'da kurye, ders notu ve VIP işleri herkese ortak; bir işi biri alınca öbürlerinin listesinden düşer, senden önce kapılırsa "kaptı" uyarısı çıkar. 15 dk içinde teslim edilmeyen iş havuza döner. Şarj ve dengeleme işleri kişisel kalır.
+- ⚠️ Bu sürümün online özellikleri için sunucunun yeniden yayınlanması gerekir (`sunucu/` → `npx wrangler deploy`).
+
+## v2.5.1
+- 📚 **Mustafa İnan Kütüphanesi yenilendi** (uydu görüntüsü ve fotoğraflardan): tuğla cephe ve en üstte cam kat, koyu gri eğrisel çatı, güneyde beyaz kanatlar, doğu ucunda beyaz silindir kule.
+- 🌊 Kütüphanenin önü artık gri taş döşeli meydan: tuğla cephe boyunca kavisli yansıma havuzu (aydınlatma babalarıyla, içinden geçilmez), ortada çimli adada **Hezarfen heykeli** (çıtalı yarık kubbe, beyaz figür).
+- 🏫 MED A (Merkezî Derslik A) 4 katlı, metal panel cepheli ve revaklı; A101 tek katlı market (tabela, vitrin, yükleme alanı); İTÜ Genç Ofis kırmızı kiremit çatılı.
+- 🦆 Gölet suyu koyu yeşil-turkuaz; kıyıda sazlık, göl kenarı yollarında ahşap korkuluk.
+- 🚶 Genç Ofis'ten basket ve padel sahalarına ağaçlı ve lambalı düz taş yaya yolu.
+
 ## v2.5.0
 - 👥 **İNİN Online aşama 2: canlı oyuncular.** Diğer oyuncular kampüste karakteri, scooter'ı ve isim etiketiyle görünür; mini haritada ve büyük haritada beyaz nokta olarak çıkar (büyük haritada adıyla). 150 m içinde en fazla 14 oyuncu tam modelle çizilir (Ultra akıcı: 6).
 - 💥 Oyuncular arası çarpışma: ikiniz de scooter üstündeyken yaklaşma hızı 20 km/s'yi geçerse ikiniz de kaza yapar (sert yavaşlama + uyarı). Yürüyenler birbirinin içinden geçer. Başlangıç noktasının (kütüphane önü) 60 m çevresinde çarpışma yok; aynı kişiyle 30 sn içinde ikinci kez çarpışılmaz.

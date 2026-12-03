@@ -205,6 +205,109 @@ const kartlar = (p) => p.locator(".ph-body .card");
     assert.ok(await pB.evaluate(() => __G.G.save.rozd && __G.G.save.rozd.ilk_surus === 1), "rozet bu dönem ödendi olarak işaretlenmedi");
     log("rozet ödülü (R11):", JSON.stringify(rozet));
 
+    // 4b2) iki oyuncu scooter üstünde birbirini görür (model, scooter, isim etiketi; konum doğru)
+    const bin = async (p, x, z) => {
+      await p.bringToFront();
+      await p.evaluate(([x, z]) => {
+        // en yakın park hâlindeki kiralık scooter'ı istenen yere getir, oyuncuyu yanına koy
+        const s = __G.FLEET.filter((f) => f.state === "park" && !f.job && f.batt > 0.3).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
+        s.x = x; s.z = z;
+        const P = __G.P; P.x = x + 0.8; P.z = z; P.speed = 0;
+      }, [x, z]);
+      await bekle(300);
+      await p.keyboard.press("KeyE");
+      try {
+        await p.waitForFunction(() => __G.P.mode === "ride", null, { timeout: 15000, polling: 250 });
+      } catch (e) {
+        const d = await p.evaluate(() => ({ mode: __G.P.mode, para: __G.G.save.money, tel: __G.G.save.phone, paused: __G.G.paused,
+          toast: [...document.querySelectorAll(".toast,.modal")].map((t) => t.textContent.slice(0, 80)) }));
+        throw new Error("binemedi: " + JSON.stringify(d));
+      }
+      await modallariKapat(p);
+    };
+    // başlangıç noktasının (−219, 163) çarpışmasız alanı dışında, 18 m arayla, birbirine bakarak
+    await bin(pA, -120, 40);
+    await bin(pB, -120, 58);
+    await pA.evaluate(() => (__G.P.yaw = 0));
+    await pB.evaluate(() => (__G.P.yaw = Math.PI));
+    const gorur = (p, kimAd) => p.waitForFunction(([kimAd]) => {
+      const o = [...RMT.o.values()].find((r) => r.ad === kimAd);
+      return !!(o && o.obj && o.obj.g.visible && o.obj.sc.visible && o.obj.lbl.visible && o.d && o.d.mod === "r");
+    }, [kimAd], { timeout: 15000, polling: 250 });
+    await gorur(pB, adA);
+    await gorur(pA, adB);
+    for (const [p, kimAd, gercek] of [[pB, adA, pA], [pA, adB, pB]]) {
+      const oz = await gercek.evaluate(() => [__G.P.x, __G.P.z]);
+      const gorulen = await p.evaluate((kimAd) => { const o = [...RMT.o.values()].find((r) => r.ad === kimAd); return [o.d.x, o.d.z]; }, kimAd);
+      const fark = Math.hypot(oz[0] - gorulen[0], oz[1] - gorulen[1]);
+      assert.ok(fark < 3, kimAd + " yanlış yerde görünüyor: " + fark.toFixed(1) + " m");
+    }
+    if (process.env.EKRAN) await pB.screenshot({ path: path.join(process.env.EKRAN, "online_gorunum_B.png") });
+    log("scooter üstünde birbirini görme: A↔B tamam");
+    // yürümeye dön (sonraki adımlar yürüyerek de çalışır)
+    for (const p of [pA, pB]) { await p.bringToFront(); await p.keyboard.press("KeyE"); await bekle(400); await modallariKapat(p); }
+
+    // 4b3) aşama 3–4: genel sohbet HUD'da görünür; arkadaşlık isteği/kabul; ortak havuzdan alınan iş öbüründen düşer
+    const telefonSekme = async (p, ad) => {
+      await modallariKapat(p);
+      await p.bringToFront();
+      if (!(await p.locator(".phone .tab").count())) await p.keyboard.press("KeyM");
+      await p.locator(".phone .tab", { hasText: ad }).click();
+    };
+    const telefonKapat = async (p) => {
+      await p.bringToFront();
+      await p.locator(".phone .x").click();
+      await p.waitForFunction(() => !document.querySelector(".phone") && !__G.G.paused, null, { timeout: 5000 });
+    };
+    await telefonSekme(pA, "Sohbet");
+    const giris = pA.locator(".ph-body input");
+    await giris.fill("merhaba kampüs " + adB);
+    await giris.press("Enter");
+    await pB.waitForFunction((t) => [...document.querySelectorAll("#netsohbet div")].some((d) => d.textContent.includes(t)), "merhaba kampüs " + adB, { timeout: 10000 });
+    await pA.locator(".ph-body", { hasText: "merhaba kampüs " + adB }).waitFor({ timeout: 5000 });
+    if (process.env.EKRAN) { await pA.screenshot({ path: path.join(process.env.EKRAN, "online_sohbet_A.png") }); await pB.screenshot({ path: path.join(process.env.EKRAN, "online_hud_B.png") }); }
+    log("genel sohbet: A yazdı, B'nin HUD'unda göründü");
+
+    await telefonSekme(pA, "Arkadaşlar");
+    const ark = pA.locator(".ph-body input");
+    await ark.fill(adB);
+    await ark.press("Enter");
+    await pB.waitForFunction((a) => NET.ark.gelen.some((x) => x.ad === a), adA, { timeout: 10000 });
+    await telefonSekme(pB, "Arkadaşlar");
+    await pB.locator(".ph-body .card", { hasText: adA }).getByText("Kabul").click();
+    await pA.waitForFunction((b) => NET.ark.l.some((x) => x.ad === b) && NET.ark.cevrimici.length === 1, adB, { timeout: 10000 });
+    await pB.waitForFunction((a) => NET.ark.l.some((x) => x.ad === a), adA, { timeout: 10000 });
+    if (process.env.EKRAN) await pB.screenshot({ path: path.join(process.env.EKRAN, "online_arkadas_B.png") });
+    log("arkadaşlık: A istek yolladı, B kabul etti; iki tarafta listede");
+
+    await telefonSekme(pA, "Sıralama");
+    await pA.locator(".ph-body .card").first().waitFor({ timeout: 10000 });
+    if (process.env.EKRAN) await pA.screenshot({ path: path.join(process.env.EKRAN, "online_sira_A.png") });
+    await telefonKapat(pA);
+    await telefonKapat(pB);
+
+    // ortak iş havuzu: B'nin aldığı iş A'nın tekliflerinden düşer
+    await pA.waitForFunction(() => __G.G.offers.some((o) => o.hid), null, { timeout: 10000 });
+    const hid = await pA.evaluate(() => __G.G.offers.find((o) => o.hid).hid);
+    await pB.waitForFunction((h) => NET.havuz.some((x) => x.id === h && x.sahip == null), hid, { timeout: 10000 });
+    await pB.evaluate((h) => {
+      window.__SOS = [];
+      NET.ws.addEventListener("message", (e) => /"t":"(alindi|sosyalRed)"/.test(e.data) && __SOS.push(e.data));
+      NET.ws.send(JSON.stringify({ t: "al", id: h }));
+    }, hid);
+    await pB.waitForFunction((h) => __G.G.job && __G.G.job.hid === h, hid, { timeout: 10000 }).catch(async (e) => {
+      throw new Error("B işi başlatmadı: " + JSON.stringify(await pB.evaluate(() => ({ sos: __SOS, job: __G.G.job && { hid: __G.G.job.hid, title: __G.G.job.title }, enerji: __G.G.save.energy, ben: NET.ben, toast: [...document.querySelectorAll(".toast")].map((t) => t.textContent) }))));
+    });
+    await pA.waitForFunction((h) => !__G.G.offers.some((o) => o.hid === h), hid, { timeout: 10000 });
+    // A aynı işi isterse "kaptı" uyarısı alır ve işi başlamaz
+    await pA.evaluate((h) => NET.ws.send(JSON.stringify({ t: "al", id: h })), hid);
+    await pA.getByText("bu işi senden önce kaptı").waitFor({ timeout: 10000 });
+    assert.ok(await pA.evaluate(() => !__G.G.job), "A kapılan işi başlattı");
+    // B işi bırakır (iptal): havuza döner
+    await pB.evaluate((h) => { NET.ws.send(JSON.stringify({ t: "birak", id: h })); __G.G.job = null; }, hid);
+    await pA.waitForFunction((h) => NET.havuz.some((x) => x.id === h && x.sahip == null), hid, { timeout: 10000 });
+    log("ortak iş havuzu: B aldı, A'dan düştü, A'ya 'kaptı' uyarısı; bırakılınca havuza döndü");
+
     // 4c) giriş ödülü günü İstanbul takvim günü; powerbank tüketimi sunucuda; dönem sonu uyarıları (30 / 5 dk)
     const gun = await pB.evaluate(() => ({ son: __G.G.save.v18.login.last, ist: new Date(Date.now() + 108e5).toISOString().slice(0, 10) }));
     assert.strictEqual(gun.son, gun.ist, "giriş ödülü günü İstanbul günü değil");
@@ -234,7 +337,7 @@ const kartlar = (p) => p.locator(".ph-body .card");
     await bekle(2000);
     await pA.keyboard.up("KeyW");
     const sonra = await pA.evaluate(() => ({ x: __G.P.x, z: __G.P.z, t: __G.G.t }));
-    assert.ok(sonra.t > once.t, "oyun döngüsü durdu");
+    assert.ok(sonra.t > once.t, "oyun döngüsü durdu: " + JSON.stringify(await pA.evaluate(() => ({ paused: __G.G.paused, telefon: !!document.querySelector(".phone"), modal: [...document.querySelectorAll(".modal")].map((m) => m.textContent.slice(0, 60)), odak: document.activeElement && document.activeElement.tagName }))));
     assert.ok(Math.hypot(sonra.x - once.x, sonra.z - once.z) > 0.5, "bağlantı yokken oyuncu hareket etmedi");
     log("bağlantı yokken hareket:", Math.hypot(sonra.x - once.x, sonra.z - once.z).toFixed(1), "m");
     wr = await sunucuBaslat();

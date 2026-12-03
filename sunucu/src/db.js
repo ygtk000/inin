@@ -77,6 +77,37 @@ export function semaKur(sql) {
     deger REAL NOT NULL,
     PRIMARY KEY (donem_id, kategori)
   )`);
+  // Aşama 3: küçük kalıcı durumlar (ortak iş havuzu)
+  sql.exec("CREATE TABLE IF NOT EXISTS durum (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+  // Aşama 4: sohbet, arkadaşlar, engel (kalıcı; dönem sıfırlamasından etkilenmez)
+  sql.exec(`CREATE TABLE IF NOT EXISTS mesaj (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kimden INTEGER NOT NULL,
+    kime INTEGER,
+    metin TEXT NOT NULL,
+    zaman INTEGER NOT NULL,
+    silindi INTEGER NOT NULL DEFAULT 0
+  )`);
+  sql.exec("CREATE INDEX IF NOT EXISTS mesaj_cift ON mesaj (kime, kimden, id)");
+  sql.exec(`CREATE TABLE IF NOT EXISTS arkadas (
+    a INTEGER NOT NULL,
+    b INTEGER NOT NULL,
+    isteyen INTEGER NOT NULL,
+    durum TEXT NOT NULL,
+    zaman INTEGER NOT NULL,
+    PRIMARY KEY (a, b)
+  )`);
+  sql.exec(`CREATE TABLE IF NOT EXISTS engel (
+    engelleyen INTEGER NOT NULL,
+    engellenen INTEGER NOT NULL,
+    PRIMARY KEY (engelleyen, engellenen)
+  )`);
+  sql.exec(`CREATE TABLE IF NOT EXISTS okundu (
+    oyuncu INTEGER NOT NULL,
+    kim INTEGER NOT NULL,
+    son_id INTEGER NOT NULL,
+    PRIMARY KEY (oyuncu, kim)
+  )`);
 }
 
 export function oyuncuBul(sql, adKucuk) {

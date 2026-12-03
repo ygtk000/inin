@@ -20501,6 +20501,9 @@ void main() {
   }
   function Q2(n) {
     (Object.keys(Qe).forEach((e) => delete Qe[e]), Object.assign(Qe, n), (C0 = Qe.bounds), (d1.length = 0));
+    // İNİN v2.6: Genç Ofis batı kapısı → sahalar (padel kortu) düz taş yaya yolu
+    Qe.plazas && !Qe.plazas.some((p) => p.v26) && Qe.plazas.push({ poly: [[-300,112],[-297,112],[-279,109],[-271,106],[-266,102],[-261,95],[-258,89],[-254,84],[-249,81],[-243,79],[-238,79],[-230,82],[-224,89],[-219,96],[-217,104],[-217,124.5],[-282,128.5],[-300,126]], renk: "#a2a3a2", v26: 1 });
+    Qe.paths && !Qe.paths.some((p) => p.v26) && Qe.paths.push({ pts: [[-37.6, 176.4], [-59, 175.4], [-81.2, 174.4]], w: 5, t: "tas", name: "", loop: !1, kind: "pedestrian", v26: 1 });
     for (let e of Qe.water)
       Hs(e.poly) < 20 ||
         ((e.level = Math.min(...e.poly.map((t) => J2(t[0], t[1]))) - 0.3),
@@ -22847,9 +22850,8 @@ void main() {
       o.lots.forEach((l) => {
         (r(l.poly), s.fill());
       }),
-      (s.fillStyle = "#b8ad98"),
       o.plazas.forEach((l) => {
-        (r(l.poly), s.fill());
+        ((s.fillStyle = l.renk || "#b8ad98"), r(l.poly), s.fill());
       }),
       (s.strokeStyle = "rgba(230,230,230,0.6)"),
       (s.lineWidth = 0.25),
@@ -23259,6 +23261,8 @@ void main() {
     for (let C of Zi) {
       let W = C.poly.slice();
       if (W.length < 3 || C.atla || C.kind === "stadium" || C.name === "Merkez Spor Salonu") continue;
+      C.name === "Merkezî Derslik A" && (C.h = 16.5);
+      C.name === "A101" && (C.h = 5);
       let te = 0;
       for (let ae = 0, me = W.length - 1; ae < W.length; me = ae++) te += (W[me][0] - W[ae][0]) * (W[me][1] + W[ae][1]);
       te > 0 && W.reverse();
@@ -23478,7 +23482,7 @@ void main() {
         };
       var VLN = [];
       for (let C of LMK) {
-        if (C.lm === "kutuphane") (vault(C, 10115637, 0.1), (C.top += 2));
+        if (C.lm === "kutuphane");
         else if (C.lm === "havuz") vault(C, 9087658, 0.14);
         else if (C.lm === "sdkm") {
           // üç katlı ortak atriumun cam tavanı
@@ -23948,6 +23952,584 @@ void main() {
           Be = new bi(new hi({ map: Ys(SB.name), transparent: !0, depthWrite: !1, fog: !1 }));
         (Be.scale.set(16, 4, 1), Be.position.set(lx, yH + 19, lz), (Be.visible = !1), t.add(Be), ut.labels.push(Be));
         ((SB.top = yH + 14.2), (SB.base = yH - 3), (SB.ground = yH));
+      }
+    }
+    // --- İNİN v2.6: bina partisi 1 (MED A, A101, Genç Ofis çatısı, Gölet, yaya yolu) ---
+    {
+      // ortak bina kiti
+      let renk = (g, hex, k = 1) => {
+          g.index || (g = g.toNonIndexed(), g.setIndex([...Array(g.attributes.position.count).keys()]));
+          let c = new Le(hex),
+            n2 = g.attributes.position.count,
+            a2 = new Float32Array(n2 * 3);
+          for (let i2 = 0; i2 < n2; i2++) ((a2[i2 * 3] = c.r * k), (a2[i2 * 3 + 1] = c.g * k), (a2[i2 * 3 + 2] = c.b * k));
+          return (g.attributes.uv || g.setAttribute("uv", new tt(new Float32Array(n2 * 2), 2)), g.attributes.normal || g.computeVertexNormals(), g.setAttribute("color", new wt(a2, 3)), g);
+        },
+        RP = [],
+        kutu = (x, y, z, w, h, d, rot, hex, k) => {
+          let g = new ot(w, h, d);
+          (g.rotateY(rot), g.translate(x, y, z), RP.push(renk(g, hex, k)));
+        },
+        // doku: ws × hs metre, ppm piksel/metre; ciz(g) metre birimiyle (y yukarı, 0 = alt); yatayda tekrar eder
+        doku = (ws, hs, ppm, ciz) => {
+          let cv = hn(Math.round(ws * ppm), Math.round(hs * ppm)),
+            g = cv.getContext("2d");
+          (g.save(), g.translate(0, cv.height), g.scale(ppm, -ppm), ciz(g), g.restore());
+          let t2 = new Fn(cv);
+          return ((t2.colorSpace = Zt), (t2.anisotropy = 8), (t2.wrapS = Gi), t2);
+        },
+        yaz = (g, txt, x, y, boy, renk2) => {
+          (g.save(), g.translate(x, y), g.scale(1, -1), (g.fillStyle = renk2), (g.font = "bold " + boy + "px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText(txt, 0, 0), g.restore());
+        },
+        bul = (ad) => Zi.find((C) => C.name === ad && C.ring && C.top != null),
+        // tabanın kenarları: uç noktalar, uzunluk, dış normal
+        kenarlar = (C) => {
+          let W = C.ring,
+            l = [];
+          for (let i = 0; i < W.length; i++) {
+            let p = W[i],
+              q = W[(i + 1) % W.length],
+              dx = q[0] - p[0],
+              dz = q[1] - p[1],
+              L = Math.hypot(dx, dz);
+            if (L < 0.3) continue;
+            let nx = dz / L,
+              nz = -dx / L;
+            Gs((p[0] + q[0]) / 2 + nx * 0.4, (p[1] + q[1]) / 2 + nz * 0.4, C.poly) && ((nx = -nx), (nz = -nz));
+            l.push({ p, q, L, nx, nz, ux: dx / L, uz: dz / L });
+          }
+          return l;
+        },
+        // cephe kaplaması: sec(kenar) → { tx, tw, th, yb } (doku, doku genişliği/yüksekliği m, doku tabanının y'si)
+        cephe = (C, sec) => {
+          let by = new Map(),
+            acc = 0;
+          for (let e2 of kenarlar(C)) {
+            let s2 = sec(e2);
+            if (s2) {
+              let { tx, tw, th, yb } = s2,
+                o = 0.07,
+                alt = Math.max(C.base, yb),
+                top = C.top;
+              by.has(tx) || by.set(tx, [[], [], []]);
+              let [P, U, I] = by.get(tx),
+                n2 = P.length / 3,
+                x0 = e2.p[0] + e2.nx * o,
+                z0 = e2.p[1] + e2.nz * o,
+                x1 = e2.q[0] + e2.nx * o,
+                z1 = e2.q[1] + e2.nz * o,
+                u0 = s2.tek ? 0 : acc / tw,
+                u1 = s2.tek ? 1 : (acc + e2.L) / tw;
+              (P.push(x0, alt, z0, x1, alt, z1, x1, top, z1, x0, top, z0),
+                U.push(u0, (alt - yb) / th, u1, (alt - yb) / th, u1, (top - yb) / th, u0, (top - yb) / th),
+                I.push(n2, n2 + 1, n2 + 2, n2, n2 + 2, n2 + 3));
+            }
+            acc += e2.L;
+          }
+          for (let [tx, [P, U, I]] of by) {
+            let g = new St();
+            (g.setAttribute("position", new tt(P, 3)), g.setAttribute("uv", new tt(U, 2)), g.setIndex(I), g.computeVertexNormals());
+            let m = new Ie(g, new lt({ map: tx, side: Mn }));
+            ((m.castShadow = !!e.shadows), (m.receiveShadow = !!e.shadows), t.add(m));
+          }
+        },
+        // en uzun kenara göre yönlü sınır kutusu
+        eksen = (C) => {
+          let k = kenarlar(C).sort((a, b) => b.L - a.L)[0],
+            ux = k.ux,
+            uz = k.uz,
+            pr = C.ring.map((p) => [p[0] * ux + p[1] * uz, -p[0] * uz + p[1] * ux]),
+            a0 = Math.min(...pr.map((p) => p[0])),
+            a1 = Math.max(...pr.map((p) => p[0])),
+            b0 = Math.min(...pr.map((p) => p[1])),
+            b1 = Math.max(...pr.map((p) => p[1])),
+            ca = (a0 + a1) / 2,
+            cb = (b0 + b1) / 2;
+          return { ux, uz, L: a1 - a0, W: b1 - b0, cx: ca * ux - cb * uz, cz: ca * uz + cb * ux, rot: Math.atan2(-uz, ux), uzun: k };
+        },
+        // kırma çatı: eksen kutusu + saçak payı, mahya uzun eksende
+        kirma = (C, hex, rise, sacak) => {
+          let o = eksen(C),
+            hl = o.L / 2 + sacak,
+            hw = o.W / 2 + sacak,
+            rl = Math.max(0, hl - hw),
+            y0 = C.top - 0.05,
+            y1 = y0 + rise,
+            P = (a, b, y) => [o.cx + a * o.ux - b * o.uz, y, o.cz + a * o.uz + b * o.ux],
+            e0 = P(-hl, -hw, y0),
+            e1 = P(hl, -hw, y0),
+            e2 = P(hl, hw, y0),
+            e3 = P(-hl, hw, y0),
+            r0 = P(-rl, 0, y1),
+            r1 = P(rl, 0, y1),
+            yuz = [
+              [e0, e1, r1, 1],
+              [e0, r1, r0, 1],
+              [e1, e2, r1, 0.88],
+              [e2, e3, r0, 0.96],
+              [e2, r0, r1, 0.96],
+              [e3, e0, r0, 0.84],
+            ];
+          for (let [a, b, c, k] of yuz) {
+            let ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+            ny < 0 && ([b, c] = [c, b]);
+            let g = new St();
+            (g.setAttribute("position", new tt([...a, ...b, ...c], 3)), g.computeVertexNormals(), RP.push(renk(g, hex, k)));
+          }
+          C.top = y1;
+        },
+        rz = Wn(26);
+
+      // --- MED A: camlı zemin kat + 3 kat metal panel, düzensiz pencereler ---
+      let MA = bul("Merkezî Derslik A");
+      if (MA) {
+        let medTx = doku(24, 20.5, 20, (g) => {
+          // 0–4: kaide (zemin altı), 4–8: geri çekilmiş camlı zemin kat, 8–20: panel kaplama, 20–20,5: parapet
+          ((g.fillStyle = "#8e9091"), g.fillRect(0, 0, 24, 4));
+          ((g.fillStyle = "#2c3c46"), g.fillRect(0, 4, 24, 4));
+          g.fillStyle = "#c9d2d6";
+          for (let x = 0; x < 24; x += 1.5) g.fillRect(x, 4, 0.06, 4);
+          (g.fillRect(0, 6.6, 24, 0.06), (g.fillStyle = "rgba(255,255,255,.12)"), g.fillRect(0, 6.7, 24, 1.1));
+          g.fillStyle = "#e4e4e1";
+          for (let x = 2.8; x < 24; x += 6) g.fillRect(x, 4, 0.4, 4);
+          ((g.fillStyle = "#f0f0ed"), g.fillRect(0, 7.6, 24, 0.5));
+          ((g.fillStyle = "#dcdedc"), g.fillRect(0, 8.1, 24, 12.4));
+          let r2 = Wn(7);
+          for (let q = 0; q < 1400; q++) ((g.fillStyle = r2() < 0.5 ? "rgba(0,0,0,.035)" : "rgba(255,255,255,.06)"), g.fillRect(r2() * 24, 8.1 + r2() * 12, 0.08, 0.08));
+          g.fillStyle = "#c3c6c6";
+          for (let x = 0; x < 24; x += 1.2) g.fillRect(x, 8.1, 0.04, 11.9);
+          for (let y of [8.1, 12.1, 16.1]) g.fillRect(0, y, 24, 0.05);
+          // pencereler: her katta ızgaradan rastgele, yükseklik ve genişlik değişken (fotoğraftaki dağınık düzen)
+          for (let y0 of [8.1, 12.1, 16.1])
+            for (let c = 0; c < 20; c++) {
+              if (r2() > 0.34) continue;
+              let w = r2() < 0.2 ? 2.3 : 1.1,
+                x = c * 1.2 + 0.05,
+                h = 1.5 + r2() * 0.4,
+                y = y0 + 0.9 + r2() * 0.8;
+              if (x + w > 24) continue;
+              ((g.fillStyle = "#f4f4f2"), g.fillRect(x - 0.06, y - 0.06, w + 0.12, h + 0.12));
+              ((g.fillStyle = "#435866"), g.fillRect(x, y, w, h));
+              ((g.fillStyle = "rgba(255,255,255,.2)"), g.fillRect(x, y + h * 0.55, w, h * 0.3));
+              w > 2 && ((g.fillStyle = "#f4f4f2"), g.fillRect(x + w / 2 - 0.03, y, 0.06, h));
+            }
+          ((g.fillStyle = "#e9e9e6"), g.fillRect(0, 20, 24, 0.5));
+        });
+        cephe(MA, () => ({ tx: medTx, tw: 24, th: 20.5, yb: MA.ground - 4 }));
+        // uzun cephede revak: saçak + ince sütunlar
+        let o = eksen(MA),
+          k = o.uzun,
+          sy = MA.ground + 4;
+        for (let i = 0; i <= Math.floor(k.L / 6); i++) {
+          let a = Math.min(k.L - 0.3, 0.3 + i * 6),
+            x = k.p[0] + k.ux * a + k.nx * 2.2,
+            z = k.p[1] + k.uz * a + k.nz * 2.2,
+            yb2 = Wt(x, z) - 0.3;
+          let g = new ln(0.14, 0.14, sy - yb2, 6);
+          (g.translate(x, (sy + yb2) / 2, z), RP.push(renk(g, 15066595)));
+        }
+        let mx = (k.p[0] + k.q[0]) / 2 + k.nx * 1.25,
+          mz = (k.p[1] + k.q[1]) / 2 + k.nz * 1.25;
+        kutu(mx, sy + 0.12, mz, k.L, 0.25, 2.5, Math.atan2(-k.uz, k.ux), 15790316);
+        // çatı kulübeleri (beyaz)
+        for (let f of [-0.32, -0.1, 0.14, 0.34]) {
+          let x = o.cx + o.ux * o.L * f - o.uz * o.W * 0.12,
+            z = o.cz + o.uz * o.L * f + o.ux * o.W * 0.12;
+          Gs(x, z, MA.poly) && kutu(x, MA.top + 1.05, z, 3.4, 2.1, 3, o.rot, 15921906);
+        }
+        ((MA.style = "perfore"), (MA.v26 = 1));
+      }
+
+      // --- A101: tek kat market ---
+      let AB = bul("A101");
+      if (AB) {
+        let ks = kenarlar(AB),
+          bati = ks.reduce((m2, k) => (k.nx < m2.nx ? k : m2), ks[0]),
+          guney = ks.reduce((m2, k) => (k.nz > m2.nz ? k : m2), ks[0]),
+          duz = doku(8, 7, 24, (g) => {
+            // 0–2: kaide altı, 2–6,2: krem duvar, 6,2–7: lacivert şerit
+            ((g.fillStyle = "#7d7f80"), g.fillRect(0, 0, 8, 2.6));
+            ((g.fillStyle = "#ece6d6"), g.fillRect(0, 2.6, 8, 3.6));
+            let r2 = Wn(3);
+            for (let q = 0; q < 300; q++) ((g.fillStyle = "rgba(0,0,0,.04)"), g.fillRect(r2() * 8, 2.6 + r2() * 3.6, 0.07, 0.07));
+            ((g.fillStyle = "#1d3c8c"), g.fillRect(0, 6.2, 8, 0.8));
+          }),
+          L = bati.L,
+          onTx = doku(L, 7, 24, (g) => {
+            ((g.fillStyle = "#7d7f80"), g.fillRect(0, 0, L, 2));
+            ((g.fillStyle = "#ece6d6"), g.fillRect(0, 2, L, 4.2));
+            ((g.fillStyle = "#1d3c8c"), g.fillRect(0, 6.2, L, 0.8));
+            // cam vitrin
+            let x0 = L * 0.14,
+              x1 = L * 0.86;
+            ((g.fillStyle = "#d9dcdc"), g.fillRect(x0 - 0.1, 2, x1 - x0 + 0.2, 2.75));
+            ((g.fillStyle = "#3a5562"), g.fillRect(x0, 2.05, x1 - x0, 2.6));
+            g.fillStyle = "#d9dcdc";
+            for (let x = x0; x <= x1; x += 1.5) g.fillRect(x, 2.05, 0.07, 2.6);
+            ((g.fillStyle = "rgba(255,255,255,.18)"), g.fillRect(x0, 3.7, x1 - x0, 0.7));
+            // otomatik kapı (ortada)
+            let xm = L / 2;
+            ((g.fillStyle = "#c8cccd"), g.fillRect(xm - 1.3, 2.05, 2.6, 2.3), (g.fillStyle = "#24343c"), g.fillRect(xm - 1.2, 2.05, 2.4, 2.2), (g.fillStyle = "#c8cccd"), g.fillRect(xm - 0.03, 2.05, 0.06, 2.2));
+            // tabela
+            ((g.fillStyle = "#1d3c8c"), g.fillRect(xm - 3.4, 4.85, 6.8, 1.25), (g.fillStyle = "#ffffff"), g.fillRect(xm - 3.4, 4.85, 6.8, 0.06));
+            yaz(g, "A101", xm, 5.48, 1.05, "#ffffff");
+          });
+        cephe(AB, (k) => (k === bati ? { tx: onTx, tw: L, th: 7, yb: AB.ground - 2, tek: 1 } : { tx: duz, tw: 8, th: 7, yb: AB.ground - 2 }));
+        // yükleme alanı: kasa ve paletler
+        for (let i = 0; i < 5; i++) {
+          let a = guney.L * (0.3 + i * 0.09),
+            x = guney.p[0] + guney.ux * a + guney.nx * (2.2 + (i % 2) * 1.3),
+            z = guney.p[1] + guney.uz * a + guney.nz * (2.2 + (i % 2) * 1.3),
+            y = Wt(x, z),
+            rot = Math.atan2(-guney.uz, guney.ux);
+          (kutu(x, y + 0.08, z, 1.2, 0.16, 1, rot, 10055752), i % 2 || kutu(x, y + 0.6, z, 1.1, 0.9, 0.9, rot + 0.1, 12886372));
+        }
+      }
+
+      // --- İTÜ Genç Ofis: kırmızı kiremit kırma çatı ---
+      let GO = bul("İTÜ Genç Ofis");
+      GO && kirma(GO, 11029042, 2.6, 0.55);
+
+      // --- Gölet: sazlık ve korkuluk ---
+      let gol = (Ms.D.water || []).filter((w) => w.level != null).sort((a, b) => Hs(b.poly) - Hs(a.poly))[0];
+      if (gol) {
+        let P = gol.poly,
+          lv = gol.level,
+          kenarUz = (x, z) => {
+            let m2 = 1e9;
+            for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+              let [ax, az] = P[j],
+                [bx, bz] = P[i],
+                dx = bx - ax,
+                dz = bz - az,
+                u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+              m2 = Math.min(m2, Math.hypot(ax + dx * u - x, az + dz * u - z));
+            }
+            return m2;
+          },
+          saz = [];
+        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+          let [ax, az] = P[j],
+            [bx, bz] = P[i],
+            L = Math.hypot(bx - ax, bz - az);
+          for (let d = 0; d < L; d += 1.8) {
+            if (rz() < 0.3) continue;
+            let x = ax + ((bx - ax) * d) / L,
+              z = az + ((bz - az) * d) / L,
+              y = Math.max(lv, Wt(x, z)) - 0.15;
+            for (let q = 0; q < 3; q++) {
+              let h = 0.9 + rz() * 0.8,
+                g = new ln(0.015, 0.06, h, 3);
+              (g.translate(x + (rz() - 0.5) * 0.9, y + h / 2, z + (rz() - 0.5) * 0.9), saz.push(renk(g, rz() < 0.5 ? 6656819 : 8104510)));
+            }
+            if (rz() < 0.25) {
+              let g = new Qo(0.7 + rz() * 0.5, 0);
+              (g.scale(1, 0.7, 1), g.translate(x, y + 0.4, z), saz.push(renk(g, 4877612)));
+            }
+          }
+        }
+        saz.length && t.add(new Ie($n(saz), new lt({ vertexColors: !0 })));
+        // göl kenarı yollarında ahşap korkuluk (yolun göle bakan yanında)
+        for (let l of Lt) {
+          if (!l.line || l.kind === "track" || l.v26) continue;
+          for (let i = 1; i < l.line.length; i++) {
+            let [ax, az] = l.line[i - 1],
+              [bx, bz] = l.line[i],
+              L = Math.hypot(bx - ax, bz - az);
+            if (L < 0.5) continue;
+            let mx = (ax + bx) / 2,
+              mz = (az + bz) / 2;
+            if (kenarUz(mx, mz) > 14) continue;
+            let nx = -(bz - az) / L,
+              nz = (bx - ax) / L,
+              o = (l.w || 3) / 2 + 0.35;
+            kenarUz(mx + nx * o, mz + nz * o) > kenarUz(mx - nx * o, mz - nz * o) && ((nx = -nx), (nz = -nz));
+            let x0 = ax + nx * o,
+              z0 = az + nz * o,
+              x1 = bx + nx * o,
+              z1 = bz + nz * o,
+              y0 = Wt(x0, z0),
+              y1 = Wt(x1, z1);
+            if (Gs(x0, z0, P) || Gs(x1, z1, P)) continue;
+            kutu(x0, y0 + 0.5, z0, 0.12, 1, 0.12, 0, 7031603);
+            let g = new ot(L + 0.1, 0.09, 0.09);
+            (g.rotateZ(Math.atan2(y1 - y0, L)), g.rotateY(Math.atan2(-(bz - az), bx - ax)), g.translate((x0 + x1) / 2, (y0 + y1) / 2 + 0.98, (z0 + z1) / 2), RP.push(renk(g, 8414015)));
+            let g2 = new ot(L + 0.1, 0.07, 0.07);
+            (g2.rotateZ(Math.atan2(y1 - y0, L)), g2.rotateY(Math.atan2(-(bz - az), bx - ax)), g2.translate((x0 + x1) / 2, (y0 + y1) / 2 + 0.55, (z0 + z1) / 2), RP.push(renk(g2, 7031603)));
+          }
+        }
+      }
+
+      // --- Genç Ofis–sahalar yaya yolu: iki yanda sıralı ağaç ve lamba ---
+      let YL = Lt.find((l) => l.v26);
+      if (YL) {
+        let [ax, az] = YL.line[0],
+          [bx, bz] = YL.line[YL.line.length - 1],
+          L = Math.hypot(bx - ax, bz - az),
+          ux = (bx - ax) / L,
+          uz = (bz - az) / L;
+        for (let d = 5; d < L - 3; d += 7) {
+          let ag = Math.round(d / 7) % 2 === 0;
+          for (let sg of [-1, 1]) {
+            let x = ax + ux * d - uz * sg * 3.6,
+              z = az + uz * d + ux * sg * 3.6,
+              tc = tn(x, z);
+            if (tc === Pt.ROAD || tc === Pt.BUILDING || tc === Pt.WATER) continue;
+            let y = Wt(x, z);
+            if (ag) {
+              let g = new ln(0.12, 0.17, 2.4, 5);
+              (g.translate(x, y + 1.2, z), RP.push(renk(g, 6045739)));
+              let c = new Qo(1.5 + rz() * 0.35, 1);
+              (c.scale(1, 1.15, 1), c.translate(x, y + 3.4, z), RP.push(renk(c, rz() < 0.5 ? 5281596 : 6074180)));
+            } else {
+              let g = new ln(0.06, 0.08, 4, 5);
+              (g.translate(x, y + 2, z), RP.push(renk(g, 3355443)));
+              kutu(x - uz * sg * 0.35, y + 4, z + ux * sg * 0.35, 0.3, 0.14, 0.8, Math.atan2(-uz, ux) + Math.PI / 2, 15790297);
+            }
+          }
+        }
+      }
+
+      // --- İNİN v2.6: Mustafa İnan Kütüphanesi, yansıma havuzu, Hezarfen heykeli ---
+      let MI = Zi.find((C) => C.lm === "kutuphane" && C.ring && C.top != null);
+      if (MI) {
+        let KP = [],
+          g0 = MI.ground,
+          top = MI.top,
+          yb = g0 - 2,
+          th = top - yb,
+          ucgen = (P, y, hex, k) => {
+            // yatay çokgen yüzey
+            let tri = br.triangulateShape(P.map((p) => new je(p[0], p[1])), []),
+              pos = [],
+              idx = [];
+            (P.forEach((p) => pos.push(p[0], y, p[1])), tri.forEach((f) => idx.push(f[0], f[2], f[1])));
+            let g = new St();
+            return (g.setAttribute("position", new tt(pos, 3)), g.setIndex(idx), g.computeVertexNormals(), renk(g, hex, k));
+          },
+          cubuk = (a, b, r, hex, L) => {
+            // a→b arası ince çubuk
+            let dx = b[0] - a[0],
+              dy = b[1] - a[1],
+              dz = b[2] - a[2],
+              l = Math.hypot(dx, dy, dz),
+              g = new ln(r, r, l, 5);
+            (g.rotateZ(-Math.acos(dy / l)), g.rotateY(Math.atan2(-dz, dx)), g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), (L || RP).push(renk(g, hex)));
+          };
+        // cephe dokuları
+        let tuglaTx = doku(3.3, th, 20, (g) => {
+            ((g.fillStyle = "#9a4032"), g.fillRect(0, 0, 3.3, 13.2));
+            g.fillStyle = "rgba(60,20,12,.18)";
+            for (let y = 0.25; y < 13.2; y += 0.25) g.fillRect(0, y, 3.3, 0.03);
+            for (let f of [2, 5.8, 9.6]) {
+              ((g.fillStyle = "#dcdbd6"), g.fillRect(0.72, f + 0.82, 1.86, 2.26));
+              ((g.fillStyle = "#33454f"), g.fillRect(0.8, f + 0.9, 1.7, 2.1));
+              ((g.fillStyle = "rgba(255,255,255,.16)"), g.fillRect(0.8, f + 2.1, 1.7, 0.6));
+              ((g.fillStyle = "#dcdbd6"), g.fillRect(1.62, f + 0.9, 0.06, 2.1), g.fillRect(0.8, f + 2.3, 1.7, 0.05));
+            }
+            ((g.fillStyle = "#e8e8e4"), g.fillRect(0, 13.2, 3.3, 0.28));
+            ((g.fillStyle = "#6d8792"), g.fillRect(0, 13.48, 3.3, th - 13.48));
+            ((g.fillStyle = "rgba(255,255,255,.22)"), g.fillRect(0, 14.6, 3.3, 1.2));
+            g.fillStyle = "#cfd6d8";
+            for (let x = 0; x < 3.3; x += 1.1) g.fillRect(x, 13.48, 0.06, th - 13.48);
+            (g.fillRect(0, 15.1, 3.3, 0.05), (g.fillStyle = "#3c4245"), g.fillRect(0, th - 0.5, 3.3, 0.5));
+          }),
+          beyazTx = doku(6, th, 20, (g) => {
+            ((g.fillStyle = "#9a4032"), g.fillRect(0, 0, 6, 6));
+            g.fillStyle = "rgba(60,20,12,.18)";
+            for (let y = 0.25; y < 6; y += 0.25) g.fillRect(0, y, 6, 0.03);
+            ((g.fillStyle = "#33454f"), g.fillRect(0.9, 2.6, 4.2, 2.8), (g.fillStyle = "#dcdbd6"), g.fillRect(3, 2.6, 0.06, 2.8));
+            ((g.fillStyle = "#ecebe6"), g.fillRect(0, 6, 6, th - 6));
+            for (let y0 of [7, 10.6, 14.2])
+              if (y0 + 1.8 < th - 0.4) {
+                ((g.fillStyle = "#3d505a"), g.fillRect(0.3, y0, 5.4, 1.8));
+                ((g.fillStyle = "rgba(255,255,255,.15)"), g.fillRect(0.3, y0 + 1, 5.4, 0.5));
+                g.fillStyle = "#e4e4df";
+                for (let x = 0.3; x <= 5.8; x += 1.35) g.fillRect(x, y0, 0.06, 1.8);
+              }
+            ((g.fillStyle = "#f6f6f2"), g.fillRect(0, th - 0.35, 6, 0.35));
+          });
+        cephe(MI, (k) => {
+          let mx = (k.p[0] + k.q[0]) / 2,
+            mz = (k.p[1] + k.q[1]) / 2;
+          return mz < 150 && mx < -222 && (k.nz < -0.5 || k.nx < -0.5) ? { tx: tuglaTx, tw: 3.3, th, yb } : { tx: beyazTx, tw: 6, th, yb };
+        });
+        // düz çatı (tüm taban) + kanat çatı bantları
+        RP.push(ucgen(MI.ring, top + 0.02, 12896964));
+        for (let [w0, w1, e0, e1] of [
+          [[-269.6, 161.8], [-261.2, 160.1], [-267.5, 173.1], [-258.9, 171.6]],
+          [[-251.6, 158.7], [-243.2, 157.3], [-249.7, 169.7], [-241.4, 168.4]],
+          [[-234.1, 155.6], [-225.7, 154.8], [-231.8, 166.9], [-223.8, 165.6]],
+        ]) {
+          let ex = (e0[0] + e1[0]) / 2,
+            ez = (e0[1] + e1[1]) / 2,
+            wx = (w0[0] + w1[0]) / 2,
+            wz = (w0[1] + w1[1]) / 2,
+            dl = Math.hypot(ex - wx, ez - wz),
+            ux = (ex - wx) / dl,
+            uz = (ez - wz) / dl,
+            L = (ez - 146) / uz,
+            W = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]);
+          kutu(ex - (ux * L) / 2, top + 0.8, ez - (uz * L) / 2, W - 0.4, 1.6, L, Math.atan2(ux, uz), 15527404);
+        }
+        // eğrisel çatı (tuğla blok): ön kenar cephenin 1,5 m önünde, z = 146'ya doğru 3 m yükselir
+        let on = [[-282, 127.9], [-267.8, 125.4], [-255.1, 124.2], [-244.5, 123.5], [-234.2, 123.4], [-224.9, 124.7]],
+          zf = (x) => {
+            if (x <= on[0][0]) return on[0][1];
+            for (let i = 1; i < on.length; i++) if (x <= on[i][0]) return on[i - 1][1] + ((on[i][1] - on[i - 1][1]) * (x - on[i - 1][0])) / (on[i][0] - on[i - 1][0]);
+            return on[on.length - 1][1];
+          },
+          NX = 22,
+          NV = 10,
+          x0 = -283.6,
+          x1 = -220.6,
+          zArka = 146,
+          rise = 3,
+          yr = top - 0.15,
+          cp = [],
+          ci = [];
+        for (let i = 0; i <= NX; i++) {
+          let x = x0 + ((x1 - x0) * i) / NX,
+            zo = zf(x) - 1.5;
+          for (let j = 0; j <= NV; j++) {
+            let v = j / NV;
+            cp.push(x, yr + rise * Math.sin((v * Math.PI) / 2), zo + (zArka - zo) * v);
+            i && j && ci.push((i - 1) * (NV + 1) + j - 1, i * (NV + 1) + j - 1, i * (NV + 1) + j, (i - 1) * (NV + 1) + j - 1, i * (NV + 1) + j, (i - 1) * (NV + 1) + j);
+          }
+        }
+        let cg = new St();
+        (cg.setAttribute("position", new tt(cp, 3)), cg.setIndex(ci), cg.computeVertexNormals(), KP.push(renk(cg, 5199193)));
+        // çatı uç yüzleri ve arka yüz
+        for (let x of [x0, x1]) {
+          let zo = zf(x) - 1.5,
+            pp = [x, yr, zArka];
+          for (let j = 0; j <= NV; j++) {
+            let v = j / NV;
+            pp.push(x, yr + rise * Math.sin((v * Math.PI) / 2), zo + (zArka - zo) * v);
+          }
+          let ii = [];
+          for (let j = 1; j <= NV; j++) ii.push(0, j, j + 1);
+          let g = new St();
+          (g.setAttribute("position", new tt(pp, 3)), g.setIndex(ii), g.computeVertexNormals(), KP.push(renk(g, 4080454)));
+        }
+        kutu((x0 + x1) / 2, yr + rise / 2, zArka + 0.05, x1 - x0, rise, 0.1, 0, 12172476);
+        // ön saçak altı (koyu alın)
+        for (let i = 0; i < NX; i++) {
+          let a = x0 + ((x1 - x0) * i) / NX,
+            b = x0 + ((x1 - x0) * (i + 1)) / NX,
+            za = zf(a) - 1.5,
+            zb = zf(b) - 1.5,
+            g = new ot(Math.hypot(b - a, zb - za) + 0.05, 0.35, 0.12);
+          (g.rotateY(Math.atan2(-(zb - za), b - a)), g.translate((a + b) / 2, yr - 0.1, (za + zb) / 2), KP.push(renk(g, 3947334)));
+        }
+        // köşe kulesi (beyaz silindir, üstte cam bant)
+        {
+          let cx = -222.6,
+            cz = 127.6,
+            r = 3.4,
+            g = new ln(r, r, top - 3 - (g0 - 1), 28);
+          (g.translate(cx, (top - 3 + g0 - 1) / 2, cz), RP.push(renk(g, 15592938)));
+          let g2 = new ln(r - 0.05, r - 0.05, 2.7, 28);
+          (g2.translate(cx, top - 1.65, cz), RP.push(renk(g2, 4942960)));
+          let g3 = new ln(r + 0.15, r + 0.15, 1.2, 28);
+          (g3.translate(cx, top + 0.3, cz), RP.push(renk(g3, 15921906)));
+        }
+        // yansıma havuzu
+        let HV = [[-226,123.9],[-228,123.7],[-230.5,123.3],[-233,123],[-235.5,122.8],[-238,122.8],[-240.5,122.9],[-243,122.9],[-245.5,123],[-248,123.1],[-250.5,123.3],[-253,123.5],[-255.5,123.6],[-258,123.9],[-260.5,124.1],[-263,124.3],[-265.5,124.6],[-268,124.8],[-270.5,125.3],[-273,125.7],[-275.5,126.2],[-278,126.6],[-280.5,127],[-280.5,120],[-278,119.6],[-275.5,119.2],[-273,118.7],[-270.5,118.3],[-268,117.8],[-265.5,117.6],[-263,117.3],[-260.5,117.1],[-258,116.9],[-255.5,116.6],[-253,116.5],[-250.5,116.3],[-248,116.1],[-245.5,116],[-243,115.9],[-240.5,115.9],[-238,115.8],[-235.5,115.8],[-233,116],[-231,116.2],[-229.7,116.4],[-228.5,116.9],[-227.5,117.7],[-226.7,118.7],[-226.2,120],[-226,121.2]],
+          hy = Math.max(...HV.map((p) => Wt(p[0], p[1]))),
+          hd = Math.min(...HV.map((p) => Wt(p[0], p[1]))),
+          su = ucgen(HV, hy + 0.12, 16777215),
+          sm = new Ie(su, new t1({ color: 5269876, specular: 12571608, shininess: 140, side: Mn }));
+        ((sm.receiveShadow = !!e.shadows), t.add(sm));
+        for (let i = 0; i < HV.length; i++) {
+          let a = HV[i],
+            b = HV[(i + 1) % HV.length],
+            L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (L < 0.05) continue;
+          let g = new ot(L + 0.45, hy + 0.42 - (hd - 0.3), 0.45);
+          (g.rotateY(Math.atan2(-(b[1] - a[1]), b[0] - a[0])), g.translate((a[0] + b[0]) / 2, (hy + 0.42 + hd - 0.3) / 2, (a[1] + b[1]) / 2), RP.push(renk(g, 13355457)));
+        }
+        Si({ b: { poly: HV }, kind: "havuz" });
+        // aydınlatma babaları (havuzun meydan tarafı)
+        for (let x = -278; x <= -234; x += 7.3) {
+          let z = HV.filter((p) => p[1] < 121).reduce((m2, p) => (Math.abs(p[0] - x) < Math.abs(m2[0] - x) ? p : m2))[1] - 1,
+            y = Wt(x, z),
+            g = new ln(0.1, 0.1, 0.95, 8);
+          (g.translate(x, y + 0.47, z), RP.push(renk(g, 2763310)));
+          let g2 = new ln(0.11, 0.11, 0.12, 8);
+          (g2.translate(x, y + 0.88, z), RP.push(renk(g2, 15790296)));
+        }
+        // Hezarfen heykeli (fotoğraflara göre): bordürlü çim ada, beyaz basamaklı bloklar, ortada beyaz V figür,
+        // iki yanda dikey çıtalı yarım kubbe kabuklar (ortada yarık), kabukların üst kenarında beyaz kemer
+        {
+          let hx = -250,
+            hz = 96,
+            gy = Wt(hx, hz),
+            ag = new ln(6.2, 6.4, 0.5, 32);
+          (ag.translate(hx, gy + 0.05, hz), RP.push(renk(ag, 5208890)));
+          for (let i = 0; i < 32; i++) {
+            let a = (i / 32) * Math.PI * 2,
+              b = ((i + 1) / 32) * Math.PI * 2;
+            cubuk([hx + Math.cos(a) * 6.45, gy + 0.32, hz + Math.sin(a) * 6.45], [hx + Math.cos(b) * 6.45, gy + 0.32, hz + Math.sin(b) * 6.45], 0.16, 9934743);
+          }
+          // beyaz basamaklı bloklar
+          for (let [dx, dz, w, h, d, r] of [[0, 0.4, 4.2, 0.7, 2.6, 0.1], [0.6, 1.2, 3.2, 1.2, 1.6, -0.25], [-0.9, 1.6, 2.2, 0.9, 1.4, 0.4], [1.8, 2.1, 1.8, 0.5, 1.3, 0.7]]) kutu(hx + dx, gy + 0.3 + h / 2, hz + dz, w, h, d, r, 15264224);
+          // V figür: iki eğik beyaz kanat levhası
+          for (let sg of [-1, 1]) {
+            let g = new ot(0.35, 5.6, 0.9);
+            (g.translate(0, 2.8, 0), g.rotateX(sg * 0.16), g.translate(hx + 0.2, gy + 1.0, hz + sg * 0.15), RP.push(renk(g, 15790320)));
+          }
+          // kabuklar: merkez (hx, gy+0.4, hz), yarıçap 5, yarık yarı genişliği 1,1 m (z ekseninde, yarık batıya, meydana bakar), çıtalar meridyen boyunca
+          let R = 5,
+            cy = gy + 0.4,
+            yr2 = 1.1,
+            P = (ph, th, sg) => [hx + R * Math.cos(th) * Math.sin(ph), cy + R * 1.15 * Math.sin(th), hz + sg * R * Math.cos(th) * Math.cos(ph)];
+          for (let sg of [-1, 1]) {
+            let ust = [];
+            for (let i = 0; i <= 22; i++) {
+              let ph = -1.35 + (2.7 * i) / 22,
+                p = P(ph, 0, sg),
+                son = 0;
+              for (let k = 1; k <= 8; k++) {
+                let th = (k / 8) * 1.45,
+                  q = P(ph, th, sg);
+                if (Math.abs(q[2] - hz) < yr2) break;
+                (cubuk(p, q, 0.045, 14872561), (p = q), (son = th));
+              }
+              ust.push(p);
+            }
+            // üst kenar (beyaz kemer) ve alt halka
+            for (let i = 1; i < ust.length; i++) cubuk(ust[i - 1], ust[i], 0.16, 16119285);
+            for (let i = 1; i <= 22; i++) cubuk(P(-1.35 + (2.7 * (i - 1)) / 22, 0, sg), P(-1.35 + (2.7 * i) / 22, 0, sg), 0.12, 16119285);
+            // kabuk kenar kemerleri (ön ve arka)
+            for (let ph of [-1.35, 1.35]) {
+              let p = P(ph, 0, sg);
+              for (let k = 1; k <= 8; k++) {
+                let q = P(ph, (k / 8) * 1.45, sg);
+                if (Math.abs(q[2] - hz) < yr2) break;
+                (cubuk(p, q, 0.13, 16119285), (p = q));
+              }
+            }
+          }
+          // ada çevresinde aydınlatma babaları
+          for (let i = 0; i < 6; i++) {
+            let a = (i / 6) * Math.PI * 2 + 0.3,
+              x = hx + Math.cos(a) * 7.2,
+              z = hz + Math.sin(a) * 7.2,
+              y = Wt(x, z),
+              g = new ln(0.12, 0.12, 0.9, 8);
+            (g.translate(x, y + 0.45, z), RP.push(renk(g, 2763310)));
+            let g2 = new ln(0.13, 0.13, 0.14, 8);
+            (g2.translate(x, y + 0.86, z), RP.push(renk(g2, 15790296)));
+          }
+        }
+        let km = new Ie($n(KP), new lt({ vertexColors: !0, side: Mn }));
+        ((km.castShadow = !!e.shadows), (km.receiveShadow = !!e.shadows), t.add(km));
+      }
+
+      if (RP.length) {
+        let m = new Ie($n(RP), new lt({ vertexColors: !0 }));
+        ((m.castShadow = !!e.shadows), (m.receiveShadow = !!e.shadows), t.add(m));
       }
     }
     // --- İNİN v2.5: spor alanları (padel, plaj voleybolu, basketbol, İTÜ Stadyumu, banklar) ---
@@ -28099,6 +28681,9 @@ void main() {
       let on = Vn && Vn.querySelector(".tabs .tab.on");
       on && on.scrollIntoView && on.scrollIntoView({ block: "nearest", inline: "center" });
     } catch {}
+    if (k === "sohbet") return (NETUISOHBET(n), !0);
+    if (k === "ark") return (NETUIARK(n), !0);
+    if (k === "sira") return (NETUISIRA(n), !0);
     if (!V18READY && (k === "biz" || k === "fleet" || k === "goal" || k === "gar")) return (n.appendChild(Bt('<div class="d">Yükleniyor…</div>')), !0);
     if (k === "biz") return (V18UIBIZ(n), !0);
     if (k === "fleet") return (V18UIFLT(n), !0);
@@ -28952,6 +29537,8 @@ void main() {
     durum: "kapali", ad: null, donem: null, kuyruk: [], bekleyen: [], cevap: {}, no: 0, acik: !1, ws: null,
     isletmeler: {}, oyuncuSayisi: 0, ortancaNet: 0, gecikme: 1, kopus: 0, sunucu: null, dur: !1, kota: !1, ilk: null,
     oturum: Math.random().toString(36).slice(2, 8), kirli: 0, sonKayit: 0, kira: 0,
+    ben: null, havuz: [], sohbet: [], ozel: {}, sira: {}, samp: null, sekme: "g", ozelKim: null, siraK: "net", taslak: "",
+    ark: { l: [], gelen: [], giden: [], engel: [], cevrimici: [], okunmamis: {} },
     baglan() {
       let o = NETOTURUM();
       if (!o || !o.anahtar) return;
@@ -29006,6 +29593,7 @@ void main() {
   var NETHATA = { para: "Para yetmiyor", seviye: "Seviyen yetmiyor", sahipli: "Bu işletmeyi başka bir oyuncu aldı", zaten: "Zaten sende", sahip: "Bu işletme senin değil", max: "En üst seviyede", bos: "Yapılacak bir şey yok", lisans: "Önce bayi lisansı al", izin: "Önce bölge izni al", gecersiz: "Geçersiz işlem", donem: "Dönem bitti", kendi: "Önce kendi scooter'ını al", baglanti: "Bağlantı yok: bu işlem sunucuyla yapılır", ad: "Kullanıcı adı 3–16 harf, rakam ya da _ olmalı", sifre: "Şifre en az 8 karakter olmalı", davet: "Davet kodu hatalı", alinmis: "Bu kullanıcı adı alınmış", hatali: "Ad ya da şifre hatalı" };
   // ---- İNİN v2.5: canlı oyuncular (Online aşama 2) ----
   var RMT = { o: new Map(), kt: 0, gt: 0, sonGor: "", carp: {}, mat: null };
+  window.RMT = RMT;
   function RMTGORUNUM() {
     if (!S.save || !S.save.v18) return null;
     let g = {},
@@ -29225,7 +29813,7 @@ void main() {
     for (let o of RMT.o.values()) {
       if (!o.son) continue;
       let [f, p] = $a(o.px, o.pz, t, i, s, a);
-      f < 0 || p < 0 || f > e || p > e || ((n.fillStyle = "#ffffff"), (n.strokeStyle = "#0b1326"), (n.lineWidth = 2.5), n.beginPath(), n.arc(f, p, 6.5, 0, 7), n.fill(), n.stroke());
+      f < 0 || p < 0 || f > e || p > e || ((n.fillStyle = NETARK(o.id) ? "#5aa8ff" : "#ffffff"), (n.strokeStyle = "#0b1326"), (n.lineWidth = 2.5), n.beginPath(), n.arc(f, p, 6.5, 0, 7), n.fill(), n.stroke());
     }
   }
   function RMTMAP(g, d, E) {
@@ -29233,11 +29821,303 @@ void main() {
       if (!o.son) continue;
       let X = d(o.px),
         Z = E(o.pz);
-      ((g.fillStyle = "#ffffff"), (g.strokeStyle = "#0b1326"), (g.lineWidth = 2.5), g.beginPath(), g.arc(X, Z, 6, 0, 7), g.fill(), g.stroke());
+      ((g.fillStyle = NETARK(o.id) ? "#5aa8ff" : "#ffffff"), (g.strokeStyle = "#0b1326"), (g.lineWidth = 2.5), g.beginPath(), g.arc(X, Z, 6, 0, 7), g.fill(), g.stroke());
       ((g.font = "bold 12px sans-serif"), (g.textAlign = "center"), (g.fillStyle = "rgba(0,0,0,.7)"));
       let w = g.measureText(o.ad || "").width + 8;
       (g.fillRect(X - w / 2, Z - 24, w, 15), (g.fillStyle = "#fff"), g.fillText(o.ad || "", X, Z - 16));
     }
+  }
+  // ===== İNİN v2.6: online aşama 3–4 (havuz, sohbet, arkadaşlar, sıralama) =====
+  function NETSOS(o) {
+    try {
+      NET.ws && NET.ws.readyState === 1 && NET.ws.send(JSON.stringify(o));
+    } catch {}
+  }
+  function NETESC(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  }
+  function NETARK(id) {
+    return !!(NET.ark && NET.ark.l.some((x) => x.id === id));
+  }
+  function NETAD(id) {
+    let a = NET.ark,
+      f = (a && [...a.l, ...a.gelen, ...a.giden, ...a.engel].find((x) => x.id === id)) || null,
+      r = RMT.o.get(id);
+    return (f && f.ad) || (r && r.ad) || "Oyuncu";
+  }
+  function NETTAZE(k) {
+    if (!Vn || is !== k) return;
+    let b = Vn.querySelector(".ph-body");
+    b && C7(b);
+  }
+  // --- ortak iş havuzu ---
+  function NETHAVUZTEKLIF(h) {
+    let P = an.D.pois,
+      a = P[h.a],
+      r = P[h.b];
+    if (!a || !r) return null;
+    let n = S.save,
+      e = Dn[n.weather].pay * (js() ? 1.15 : 1) * (n.score >= 90 ? 1.15 : n.score < 55 ? 0.85 : 1),
+      l = C1(a, r),
+      o;
+    if (h.tur === "not") {
+      let c = n.lvl >= 4 ? 1.25 : 1;
+      o = { title: "Ders notu ekspres", item: "Ders notu", frag: 0, from: { ...a }, to: { ...r }, pay: Math.round((ECON.is.notTaban + l * ECON.is.notMetre * e) * c), mins: Math.round(((l / 5.2 + 45) * Lr) / 60), xp: Math.round(12 + l / 45) };
+    } else {
+      let v = h.tur === "vip";
+      o = {
+        title: v ? "VIP: " + h.esya : h.esya + " teslimatı",
+        item: h.esya,
+        frag: h.frag,
+        from: { ...a, key: h.a },
+        to: { ...r },
+        pay: Math.round((v ? ECON.is.vipTaban : ECON.is.kuryeTaban) + l * (v ? ECON.is.vipMetre : ECON.is.kuryeMetre) * e + h.frag * 10),
+        mins: Math.round(((l / 4.3 + 70) * Lr) / 60),
+        xp: Math.round(15 + l / 40 + (v ? 30 : 0)),
+      };
+    }
+    return { id: R1++, type: h.tur, dist: l, who: "🌐 Ortak iş", hid: h.id, ...o };
+  }
+  function NETHAVUZTEKLIFLER() {
+    let l = [];
+    for (let h of NET.havuz) if (h.sahip == null && l.length < 6) {
+      let o = NETHAVUZTEKLIF(h);
+      o && l.push(o);
+    }
+    return l;
+  }
+  function NETHAVUZGUNCEL() {
+    if (!ONLINE()) return;
+    let bos = new Set(NET.havuz.filter((h) => h.sahip == null).map((h) => h.id));
+    // bağlantı kopup gelince kendi havuz işimizi geri iste
+    if (S.job && S.job.hid && bos.has(S.job.hid)) NETSOS({ t: "al", id: S.job.hid });
+    S.offers = S.offers.filter((o) => !o.hid || bos.has(o.hid));
+    let var_ = new Set(S.offers.filter((o) => o.hid).map((o) => o.hid)),
+      n = var_.size;
+    for (let h of NET.havuz) if (h.sahip == null && !var_.has(h.id) && n < 6) {
+      let o = NETHAVUZTEKLIF(h);
+      o && (S.offers.push(o), n++);
+    }
+    NETTAZE("jobs");
+  }
+  function NETAL(i) {
+    if (S.job) return mt("Önce mevcut işi bitir ya da iptal et", "bad");
+    if (!NET.ws || NET.ws.readyState !== 1) return mt("Sunucu bağlantısı yok", "bad");
+    (NETSOS({ t: "al", id: i.hid }), mt("İş isteniyor…", "info"));
+  }
+  function NETALINDI(m) {
+    let h = NET.havuz.find((x) => x.id === m.id);
+    h && ((h.sahip = m.kim), (h.sahipAd = m.ad));
+    if (NET.ben && m.kim === NET.ben.id) {
+      if (S.job && S.job.hid === m.id) return;
+      let o = S.offers.find((x) => x.hid === m.id) || (h && NETHAVUZTEKLIF({ ...h, sahip: null }));
+      if (!o || !L4(o)) return void NETSOS({ t: "birak", id: m.id });
+      return void (Vn && Ts());
+    }
+    let o = S.offers.find((x) => x.hid === m.id);
+    o && ((S.offers = S.offers.filter((x) => x !== o)), NETTAZE("jobs"));
+  }
+  var NETREDMETIN = {
+    metin: "Mesaj 1–280 karakter olmalı",
+    hiz: "Çok hızlı yazıyorsun, bir saniye bekle",
+    arkadasDegil: "Özel mesaj yalnız arkadaşlara gider",
+    engel: "Bu oyuncuyla mesajlaşamazsın",
+    kendin: "Kendine istek yollayamazsın",
+    zaten: "Zaten arkadaşsınız ya da istek bekliyor",
+    yetki: "Bu mesajı silemezsin",
+    gecersiz: "Geçersiz istek",
+    mesgul: "Elinde zaten bir ortak iş var",
+  };
+  // bağlantı kopukken (15 dk'dan uzun) ortak işimiz başkasına geçti: cezasız düşür
+  function NETISDUSUR() {
+    let n = S.job;
+    if (n && n.sid) {
+      let e = Kt.find((t) => t.id === n.sid);
+      e && (e.job = null);
+    }
+    ((S.job = null), (S.route = null), mt("Bağlantın koptuğu sırada ortak işin süresi doldu ve başkası aldı", "warn"), NETTAZE("jobs"));
+  }
+  function NETSOSRED(m) {
+    if (m.istek === "al") {
+      if (S.job && S.job.hid === m.id) return NETISDUSUR();
+      let o = S.offers.find((x) => x.hid === m.id);
+      o && ((S.offers = S.offers.filter((x) => x !== o)), NETTAZE("jobs"));
+      return mt(m.sebep === "kapildi" ? "⚡ " + (m.kim || "Biri") + " bu işi senden önce kaptı!" : m.sebep === "mesgul" ? NETREDMETIN.mesgul : "Bu iş artık yok", "warn");
+    }
+    if (m.sebep === "gonderildi") return mt("İstek gönderildi", "good");
+    if (m.sebep === "yok") return mt("Böyle bir oyuncu yok", "bad");
+    mt(NETREDMETIN[m.sebep] || "Olmadı (" + m.sebep + ")", "bad");
+  }
+  // --- HUD: son 3 genel mesaj, 6 sn ---
+  function NETSOHBETHUD(m) {
+    if (!ONLINE() || NET.ark.engel.some((x) => x.id === m.kim)) return;
+    let k = document.getElementById("netsohbet");
+    if (!k) {
+      k = document.createElement("div");
+      k.id = "netsohbet";
+      k.style.cssText = "position:fixed;left:12px;bottom:140px;max-width:min(420px,60vw);display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:30;font-size:13px";
+      document.body.appendChild(k);
+    }
+    let d = document.createElement("div");
+    d.style.cssText = "background:rgba(8,14,30,.62);color:#fff;padding:4px 9px;border-radius:9px;transition:opacity .6s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    d.innerHTML = `<b style="color:${NETARK(m.kim) ? "#5aa8ff" : "var(--acc)"}">${NETESC(m.ad)}</b> ${NETESC(m.metin)}`;
+    k.appendChild(d);
+    for (; k.children.length > 3; ) k.firstChild.remove();
+    setTimeout(() => ((d.style.opacity = "0"), setTimeout(() => d.remove(), 650)), 6e3);
+  }
+  // --- telefon: ortak öğeler ---
+  function NETGIRIS(n, ph, dugme, gonder) {
+    let w = Bt(`<div style="display:flex;gap:6px;margin:8px 0"><input maxlength="280" placeholder="${NETESC(ph)}" style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;font:inherit"><div class="btn">${dugme}</div></div>`),
+      inp = w.querySelector("input"),
+      yolla = () => {
+        let v = inp.value.trim();
+        v && (gonder(v), (inp.value = ""), (NET.taslak = ""));
+      };
+    inp.value = NET.taslak || "";
+    inp.oninput = () => (NET.taslak = inp.value);
+    inp.onkeydown = (ev) => (ev.stopPropagation(), ev.key === "Enter" && yolla());
+    inp.onkeyup = (ev) => ev.stopPropagation();
+    w.querySelector(".btn").onclick = (ev) => (ev.stopPropagation(), Hn.click(), yolla());
+    n.appendChild(w);
+    NET.odak && setTimeout(() => inp.focus(), 0);
+    inp.onfocus = () => (NET.odak = 1);
+    inp.onblur = () => setTimeout(() => inp.isConnected && document.activeElement !== inp && (NET.odak = 0), 0);
+    return inp;
+  }
+  function NETSATIR(m, ben, yon) {
+    let sil = m.kimden === ben || m.kim === ben || yon,
+      zaman = new Date(m.zaman).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+      d = Bt(`<div style="padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.06);line-height:1.35"><span style="opacity:.5;font-size:11px">${zaman}</span> ${m.ad != null ? `<b style="color:${NETARK(m.kim) ? "#5aa8ff" : m.kim === ben ? "#7ff0a0" : "var(--acc)"}">${NETESC(m.ad)}</b> ` : ""}${NETESC(m.metin)}</div>`);
+    if (sil) {
+      let b = Bt('<span style="cursor:pointer;opacity:.6;margin-left:6px" title="Sil">🗑</span>');
+      ((b.onclick = (ev) => (ev.stopPropagation(), NETSOS({ t: "sil", id: m.id }))), d.appendChild(b));
+    }
+    if (m.kim != null && m.kim !== ben) {
+      let b = Bt('<span style="cursor:pointer;opacity:.5;margin-left:6px" title="Engelle">🚫</span>');
+      ((b.onclick = (ev) => (ev.stopPropagation(), confirm(m.ad + " engellensin mi? Genel mesajları gizlenir, sana yazamaz.") && NETSOS({ t: "engel", id: m.kim }))), d.appendChild(b));
+    }
+    return d;
+  }
+  function NETKUTU(n) {
+    let k = Bt('<div style="max-height:44vh;overflow:auto;padding:4px 6px;background:rgba(0,0,0,.25);border-radius:12px"></div>');
+    n.appendChild(k);
+    setTimeout(() => (k.scrollTop = k.scrollHeight), 0);
+    return k;
+  }
+  function NETUISOHBET(n) {
+    let ben = NET.ben && NET.ben.id,
+      yon = !!(NET.ben && NET.ben.yonetici),
+      ok = Object.values(NET.ark.okunmamis || {}).reduce((a, b) => a + b, 0);
+    V18SEG(n, [["g", "🌍 Genel"], ["o", "✉️ Özel" + (ok ? " (" + ok + ")" : "")]], NET.sekme, (k) => ((NET.sekme = k), (NET.ozelKim = null), NETTAZE("sohbet")));
+    if (NET.sekme === "g") {
+      let eng = new Set(NET.ark.engel.map((x) => x.id)),
+        l = NET.sohbet.filter((x) => !eng.has(x.kim)).slice(-50),
+        k = NETKUTU(n);
+      l.length || k.appendChild(Bt('<div class="d" style="padding:8px">Henüz mesaj yok. İlk merhabayı sen de!</div>'));
+      for (let m of l) k.appendChild(NETSATIR(m, ben, yon));
+      NETGIRIS(n, "Herkese yaz…", "Gönder", (v) => NETSOS({ t: "sohbet", metin: v }));
+      return;
+    }
+    if (NET.ozelKim == null) {
+      NET.ark.l.length || n.appendChild(Bt('<div class="d">Özel mesaj için önce 👥 Arkadaşlar sekmesinden arkadaş ekle.</div>'));
+      let on = new Set(NET.ark.cevrimici);
+      for (let f of NET.ark.l) {
+        let u = NET.ark.okunmamis[f.id] || 0;
+        n.appendChild(Gn(`<div class="t">${on.has(f.id) ? "🟢" : "⚪"} ${NETESC(f.ad)}${u ? ` <span style="background:#e5484d;border-radius:9px;padding:0 7px;font-size:12px">${u}</span>` : ""}</div>`, [{ t: "Yaz", fn: () => NETOZELAC(f.id) }]));
+      }
+      return;
+    }
+    let kim = NET.ozelKim,
+      ust = Bt(`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div class="btn gray">← Geri</div><b>${NETESC(NETAD(kim))}</b></div>`);
+    ((ust.querySelector(".btn").onclick = (ev) => (ev.stopPropagation(), (NET.ozelKim = null), NETTAZE("sohbet"))), n.appendChild(ust));
+    let l = NET.ozel[kim] || [],
+      k = NETKUTU(n);
+    l.length || k.appendChild(Bt('<div class="d" style="padding:8px">Henüz mesaj yok.</div>'));
+    for (let m of l) k.appendChild(NETSATIR({ ...m, ad: m.kimden === ben ? "Sen" : NETAD(m.kimden), kim: void 0 }, ben, yon));
+    NETGIRIS(n, NETAD(kim) + " kişisine yaz…", "Gönder", (v) => NETSOS({ t: "ozel", kime: kim, metin: v }));
+  }
+  function NETOZELAC(id) {
+    ((is = "sohbet"), (NET.sekme = "o"), (NET.ozelKim = id), NETSOS({ t: "ozelGecmis", kim: id }));
+    let b = Vn && Vn.querySelector(".ph-body");
+    if (b) {
+      Vn.querySelectorAll(".tabs .tab").forEach((t) => t.classList.toggle("on", t.dataset.k === "sohbet"));
+      C7(b);
+    }
+  }
+  function NETBOLGE(id) {
+    let r = RMT.o.get(id);
+    if (!r || !r.son) return "";
+    try {
+      return " · 📍 " + V18Z[V18ZI(r.px, r.pz)][1];
+    } catch {
+      return "";
+    }
+  }
+  function NETUIARK(n) {
+    let a = NET.ark,
+      on = new Set(a.cevrimici);
+    NETGIRIS(n, "Oyuncu adı", "İstek yolla", (v) => NETSOS({ t: "arkIstek", ad: v }));
+    if (a.gelen.length) {
+      n.appendChild(Bt('<div class="d" style="margin:6px 0 4px;font-weight:800">📨 Gelen istekler</div>'));
+      for (let f of a.gelen) n.appendChild(Gn(`<div class="t">${NETESC(f.ad)}</div>`, [{ t: "Kabul", fn: () => NETSOS({ t: "arkYanit", id: f.id, kabul: !0 }) }, { t: "Ret", fn: () => NETSOS({ t: "arkYanit", id: f.id, kabul: !1 }) }]));
+    }
+    n.appendChild(Bt(`<div class="d" style="margin:8px 0 4px;font-weight:800">👥 Arkadaşlar (${a.l.length})</div>`));
+    a.l.length || n.appendChild(Bt('<div class="d">Henüz arkadaşın yok. Adıyla istek yolla ya da aşağıdaki çevrimiçi oyunculardan ekle.</div>'));
+    for (let f of a.l)
+      n.appendChild(
+        Gn(`<div class="t">${on.has(f.id) ? "🟢" : "⚪"} ${NETESC(f.ad)}</div><div class="d">${on.has(f.id) ? "Çevrimiçi" + NETBOLGE(f.id) : "Çevrimdışı"}</div>`, [
+          { t: "💬", fn: () => NETOZELAC(f.id) },
+          { t: "Çıkar", fn: () => confirm(f.ad + " arkadaşlıktan çıkarılsın mı?") && NETSOS({ t: "arkSil", id: f.id }) },
+          { t: "Engelle", fn: () => confirm(f.ad + " engellensin mi?") && NETSOS({ t: "engel", id: f.id }) },
+        ]),
+      );
+    for (let f of a.giden) n.appendChild(Gn(`<div class="t">⏳ ${NETESC(f.ad)}</div><div class="d">İstek bekliyor</div>`, [{ t: "İptal", fn: () => NETSOS({ t: "arkSil", id: f.id }) }]));
+    let bilinen = new Set([...a.l, ...a.gelen, ...a.giden, ...a.engel].map((x) => x.id)),
+      yakin = [...RMT.o.values()].filter((r) => r.son && !bilinen.has(r.id));
+    if (yakin.length) {
+      n.appendChild(Bt('<div class="d" style="margin:8px 0 4px;font-weight:800">🛴 Kampüsteki oyuncular</div>'));
+      for (let r of yakin) n.appendChild(Gn(`<div class="t">${NETESC(r.ad)}</div><div class="d">${NETBOLGE(r.id).slice(3)}</div>`, [{ t: "➕ Ekle", fn: () => NETSOS({ t: "arkIstek", ad: r.ad }) }]));
+    }
+    if (a.engel.length) {
+      n.appendChild(Bt('<div class="d" style="margin:8px 0 4px;font-weight:800">🚫 Engellenenler</div>'));
+      for (let f of a.engel) n.appendChild(Gn(`<div class="t">${NETESC(f.ad)}</div>`, [{ t: "Kaldır", fn: () => NETSOS({ t: "engelKaldir", id: f.id }) }]));
+    }
+  }
+  var NETSIRAK = [["net", "💰 Net"], ["isletme", "🏪 İşletme"], ["teslimat", "📦 Teslimat"], ["kazanc", "💵 Kazanç"], ["hiz", "💨 Hız"], ["seviye", "⭐ Seviye"], ["samp", "👑 Şampiyonlar"]];
+  function NETDEGER(k, v) {
+    return k === "net" || k === "kazanc" ? V18TL(v) : k === "hiz" ? v + " km/s" : k === "seviye" ? "Sv " + v : String(v);
+  }
+  function NETUISIRA(n) {
+    let k = NET.siraK,
+      ben = NET.ben && NET.ben.id;
+    V18SEG(n, NETSIRAK, k, (x) => ((NET.siraK = x), NETTAZE("sira")));
+    // en çok 20 sn'de bir tazele (yanıt yeniden çizer; döngüye girmez)
+    let z = (NET.siraZ = NET.siraZ || {}),
+      t = Date.now();
+    t - (z[k] || 0) > 2e4 && ((z[k] = t), NETSOS(k === "samp" ? { t: "sampiyonlar" } : { t: "sira", k }));
+    if (k === "samp") {
+      let c = NET.samp;
+      if (!c) return void n.appendChild(Bt('<div class="d">Yükleniyor…</div>'));
+      n.appendChild(Bt('<div class="d" style="margin:4px 0;font-weight:800">🏅 Tüm zamanlar (şampiyonluk sayısı)</div>'));
+      c.sayilar.length || n.appendChild(Bt('<div class="d">Henüz kapanmış dönem yok.</div>'));
+      c.sayilar.forEach((r, i) => n.appendChild(Bt(`<div class="card"><div class="grow"><div class="t">${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${NETESC(r.ad)}${r.id === ben ? " (sen)" : ""}</div></div><b>${r.n} 👑</b></div>`)));
+      for (let d of c.l) {
+        let t = new Date(d.bitis).toLocaleDateString("tr-TR", { day: "numeric", month: "short" }),
+          sat = NETSIRAK.filter(([q]) => d.k[q]).map(([q, ad]) => `${ad}: <b>${NETESC(d.k[q].ad)}</b> (${NETDEGER(q, d.k[q].deger)})`);
+        n.appendChild(Bt(`<div class="card"><div class="grow"><div class="t">Dönem ${d.donem} · ${t}</div><div class="d">${sat.join("<br>") || "—"}</div></div></div>`));
+      }
+      return;
+    }
+    let r = NET.sira[k];
+    if (!r) return void n.appendChild(Bt('<div class="d">Yükleniyor…</div>'));
+    r.l.length || n.appendChild(Bt('<div class="d">Bu dönemde henüz kimse yok.</div>'));
+    for (let x of r.l)
+      n.appendChild(
+        Bt(`<div class="card" style="${x.id === ben ? "outline:2px solid var(--acc)" : ""}"><div class="grow"><div class="t">${["🥇", "🥈", "🥉"][x.sira - 1] || x.sira + "."} ${NETESC(x.ad)}${NETARK(x.id) ? ' <span style="color:#5aa8ff">●</span>' : ""}</div></div><b>${NETDEGER(k, x.deger)}</b></div>`),
+      );
+    r.ben && r.ben.sira > r.l.length && n.appendChild(Bt(`<div class="card" style="outline:2px solid var(--acc)"><div class="grow"><div class="t">${r.ben.sira}. Sen</div></div><b>${NETDEGER(k, r.ben.deger)}</b></div>`));
+    r.ben || n.appendChild(Bt('<div class="d" style="margin-top:6px">Bu tabloda henüz yerin yok.</div>'));
+    n.appendChild(Bt('<div class="d" style="opacity:.6;margin-top:6px">Tablolar dönem sonunda sıfırlanır; birinciler 👑 Şampiyonlar\'a yazılır.</div>'));
   }
   function NETOTURUM(v) {
     try {
@@ -29282,7 +30162,7 @@ void main() {
   function NETMESAJ(m) {
     switch (m.t) {
       case "profil":
-        return (NETPROFILGELDI(m), RMTGORYOLLA(!0));
+        return ((NET.ben = m.oyuncu || NET.ben), NETPROFILGELDI(m), RMTGORYOLLA(!0));
       case "oy":
         return RMTKONUM(m);
       case "gor":
@@ -29294,6 +30174,39 @@ void main() {
         return RMTSIL(m.id);
       case "dus":
         return RMTDUS(m.yon);
+      case "havuz":
+        return ((NET.havuz = m.l || []), NETHAVUZGUNCEL());
+      case "alindi":
+        return NETALINDI(m);
+      case "sohbetGecmis":
+        return ((NET.sohbet = m.l || []), NETTAZE("sohbet"));
+      case "sohbet":
+        return (NET.sohbet.push(m), NET.sohbet.length > 200 && NET.sohbet.shift(), NETSOHBETHUD(m), NETTAZE("sohbet"));
+      case "silindi":
+        NET.sohbet = NET.sohbet.filter((x) => x.id !== m.id);
+        for (let k in NET.ozel) NET.ozel[k] = NET.ozel[k].filter((x) => x.id !== m.id);
+        return NETTAZE("sohbet");
+      case "ozel": {
+        let ben = NET.ben && NET.ben.id,
+          o = m.kimden === ben ? m.kime : m.kimden;
+        (NET.ozel[o] || (NET.ozel[o] = [])).push(m);
+        if (Vn && is === "sohbet" && NET.sekme === "o" && NET.ozelKim === o) NETSOS({ t: "okundu", kim: o, son: m.id });
+        else if (m.kimden !== ben) ((NET.ark.okunmamis[o] = (NET.ark.okunmamis[o] || 0) + 1), mt("💬 " + NETAD(o) + ": " + m.metin.slice(0, 60), "info"));
+        return NETTAZE("sohbet");
+      }
+      case "ozelGecmis": {
+        let l = (NET.ozel[m.kim] = m.l || []);
+        l.length && NET.ark.okunmamis[m.kim] && (NETSOS({ t: "okundu", kim: m.kim, son: l[l.length - 1].id }), delete NET.ark.okunmamis[m.kim]);
+        return NETTAZE("sohbet");
+      }
+      case "arkadaslar":
+        return ((NET.ark = m), NETTAZE("ark"), NETTAZE("sohbet"));
+      case "sira":
+        return ((NET.sira[m.k] = m), NETTAZE("sira"));
+      case "sampiyonlar":
+        return ((NET.samp = m), NETTAZE("sira"));
+      case "sosyalRed":
+        return NETSOSRED(m);
       case "bakiye":
       case "red": {
         let q = NET.bekleyen.shift();
@@ -29397,7 +30310,7 @@ void main() {
   // M4 online: ücret primsiz yollanır, sunucu yanıtına kadar "+…" gri gösterilir
   function NETTESLIM(n, u) {
     let s = S.save,
-      m = { t: "teslim", donem: NET.donem ? NET.donem.id : 0, isId: NET.oturum + "-" + n.id, ucret: Math.round(u * 100) / 100, sure: Math.round((Date.now() - (n.t0 || Date.now())) / 100) / 10, ax: n.from.x, az: n.from.z, bx: n.to.x, bz: n.to.z, tur: n.type, seri: s.streak || 0 };
+      m = { t: "teslim", donem: NET.donem ? NET.donem.id : 0, isId: n.hid || NET.oturum + "-" + n.id, ucret: Math.round(u * 100) / 100, sure: Math.round((Date.now() - (n.t0 || Date.now())) / 100) / 10, ax: n.from.x, az: n.from.z, bx: n.to.x, bz: n.to.z, tur: n.type, seri: s.streak || 0 };
     (n.v18 && (n.v18.k === "sup" || n.v18.k === "flt") && (m.ek = { k: n.v18.k, id: n.v18.id }), (s.stats.earned += u), S.audio && S.audio.cash(), NET.gonder(m), NETBEKLE());
   }
   function NETBEKLE() {
@@ -29896,6 +30809,10 @@ void main() {
       best >= 0 && bd < 22500 && ((p.x = bt.pts[best][0]), (p.z = bt.pts[best][1]), (p.inCampus = !0));
     }
   }
+  window.__POI = () => {
+    let p = an.D.pois, f = (k) => [k, Math.round(p[k].x * 10) / 10, Math.round(p[k].z * 10) / 10];
+    return { alis: Xa.map(f), teslim: Ya.map(f), esya: m7.map((e) => [e[0], e[1]]) };
+  };
   function I4() {
     (POIin(),
       HEDEFDUZ(),
@@ -29968,7 +30885,7 @@ void main() {
       let o = D4(r, t);
       o && e.push(o);
     }
-    ((S.offers = V18OFF(e)), (S.offerT = 0));
+    (ONLINE() && (e = e.filter((o) => o.type === "sarj" || o.type === "dengele").concat(NETHAVUZTEKLIFLER())), (S.offers = V18OFF(e)), (S.offerT = 0));
   }
   function D4(n, e) {
     let t = S.save,
@@ -30108,6 +31025,7 @@ void main() {
   function z4() {
     let n = S.job;
     if (n) {
+      n.hid && NETSOS({ t: "birak", id: n.hid });
       if (n.sid) {
         let e = Kt.find((t) => t.id === n.sid);
         (e && (e.job = null), S.ride && S.ride.s.id === n.sid && ns(!0));
@@ -31742,6 +32660,10 @@ html,body{font-stretch:100%}
         ["set", "\u2699\uFE0F"],
       ],
       t = Vn.querySelector(".tabs");
+    if (NET.acik) {
+      let ok = Object.values(NET.ark.okunmamis || {}).reduce((a, b) => a + b, 0);
+      e.splice(e.findIndex((x) => x[0] === "me"), 0, ["sohbet", "💬 Sohbet" + (ok ? " (" + ok + ")" : "")], ["ark", "👥 Arkadaşlar" + (NET.ark.gelen.length ? " (" + NET.ark.gelen.length + ")" : "")], ["sira", "🏆 Sıralama"]);
+    } else if (/^(sohbet|ark|sira)$/.test(is)) is = "map";
     (e.forEach(([i, s]) => {
       let a = Bt(`<div class="tab ${i === is ? "on" : ""}" data-k="${i}">${s}</div>`);
       ((a.onclick = () => {
@@ -31813,7 +32735,7 @@ html,body{font-stretch:100%}
                 {
                   t: `<span>${i.pay}\u20BA</span><br><small>Kabul</small>`,
                   fn: () => {
-                    L4(i) && Ts();
+                    i.hid ? NETAL(i) : L4(i) && Ts();
                   },
                 },
               ],
@@ -32475,9 +33397,9 @@ html,body{font-stretch:100%}
   }
   function th(n, e, t) {
     let i =
-      Bt(`<div id="menu"><div class="box"><div class="kg">KELE\u015E GAMES</div><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.5.0</div>
+      Bt(`<div id="menu"><div class="box"><div class="kg">KELE\u015E GAMES</div><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.6.0</div>
     ${n ? '<div class="mbtn pri" id="mc"><i>\u25B6</i>Devam et</div>' : ""}<div class="mbtn ${n ? "" : "pri"}" id="mn"><i>${n ? "\uFF0B" : "\u25B6"}</i>${n ? "Yeni oyun" : "Ba\u015Fla"}</div><div class="mbtn" id="mo"><i>\u{1F310}</i>Online oyna</div><div class="mbtn" id="mh"><i>?</i>Nas\u0131l oynan\u0131r</div>
-    <div class="foot">v2.5.0 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
+    <div class="foot">v2.6.0 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
     (mi.appendChild(i), mi.classList.add("inmenu"), (S.inMenu = !0));
     let s = i.querySelector(".box");
     i.addEventListener("pointermove", (r) => {
@@ -32998,7 +33920,7 @@ html,body{font-stretch:100%}
         }
         h.attributes.position.needsUpdate = !0;
       }
-      (ut.water.material.color.setHSL(0.54, 0.4, 0.28 + Math.sin(se / 1500) * 0.02 + he.day * 0.1),
+      (ut.water.material.color.setHSL(0.47, 0.34, 0.2 + Math.sin(se / 1500) * 0.02 + he.day * 0.09),
         Q0(l.position.x, l.position.z, V18VD(G.weather === "yagmur" ? 330 : 460)));
       for (let ie of ut.labels) {
         let ue = Math.hypot(ie.position.x - x.x, ie.position.z - x.z);
