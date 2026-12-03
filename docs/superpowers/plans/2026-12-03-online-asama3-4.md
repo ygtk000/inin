@@ -35,6 +35,18 @@
 
 ---
 
+### Task 0: Scooter üstünde birbirini görme — uçtan uca kanıt
+
+**Files:**
+- Modify: `test/online.spec.js`
+
+**Interfaces:**
+- Consumes: mevcut `RMT` (`RMT.o` haritası, `RMTTICK`), debug derlemesindeki `__DBG`/`__G`.
+
+- [ ] **Step 1:** Test ekle `iki oyuncu scooter üstünde birbirini görür`: A ve B online girer, ikisi de scooter'a biner (`mod: "r"`), A, B'nin 20 m yakınına konumlanır. Beklenen: B'nin sayfasında 3 sn içinde `RMT.o.has(A.id)`, A'nın nesnesi sahnede görünür (`visible === true`) ve modu sürüş pozunda; A için de simetrik. Ayrıca B'nin ekranından A'ya bakan bir ekran görüntüsü `test/cikti/gorunum.png` (git'e girmez) alınır.
+- [ ] **Step 2:** `node test/online.spec.js` → tüm adımlar geçer .
+- [ ] **Step 3:** Commit `test: online uçtan uca — scooter üstünde görünürlük, sohbet, arkadaş, havuz`.
+
 ### Task 1: Sıralama ve şampiyon sorguları (`sira.js`)
 
 **Files:**
@@ -137,20 +149,8 @@
   - Harita: `NET.ark.l` içindeki oyuncular mini ve büyük haritada mavi (`#5aa8ff`) nokta.
 
 - [ ] **Step 1:** Yamayı yaz, `python3 kaynak/patch_v27_online34.py && python3 kaynak/build.py` → hata yok.
-- [ ] **Step 2:** `test/online.spec.js`'ye uçtan uca adımlar ekle (Task 6 ile birlikte çalıştırılır): A genel mesaj yazar → B'nin HUD'unda görünür; A, B'ye istek yollar, B kabul eder → iki tarafta arkadaş listesi; B havuzdan bir iş alır → A'nın teklif listesinden düşer.
+- [ ] **Step 2:** `test/online.spec.js`'ye uçtan uca adımlar ekle (Task 0 testiyle aynı betikte çalışır): A genel mesaj yazar → B'nin HUD'unda görünür; A, B'ye istek yollar, B kabul eder → iki tarafta arkadaş listesi; B havuzdan bir iş alır → A'nın teklif listesinden düşer.
 - [ ] **Step 3:** Commit `online: istemcide havuz, sıralama, sohbet ve arkadaşlar`.
-
-### Task 6: Scooter üstünde birbirini görme — uçtan uca kanıt
-
-**Files:**
-- Modify: `test/online.spec.js`
-
-**Interfaces:**
-- Consumes: mevcut `RMT` (`RMT.o` haritası, `RMTTICK`), debug derlemesindeki `__DBG`/`__G`.
-
-- [ ] **Step 1:** Test ekle `iki oyuncu scooter üstünde birbirini görür`: A ve B online girer, ikisi de scooter'a biner (`mod: "r"`), A, B'nin 20 m yakınına konumlanır. Beklenen: B'nin sayfasında 3 sn içinde `RMT.o.has(A.id)`, A'nın nesnesi sahnede görünür (`visible === true`) ve modu sürüş pozunda; A için de simetrik. Ayrıca B'nin ekranından A'ya bakan bir ekran görüntüsü `test/cikti/gorunum.png` (git'e girmez) alınır.
-- [ ] **Step 2:** `node test/online.spec.js` → tüm adımlar geçer (Task 5'in adımları dâhil).
-- [ ] **Step 3:** Commit `test: online uçtan uca — scooter üstünde görünürlük, sohbet, arkadaş, havuz`.
 
 ### Task 7: Sürüm, belgeler, yayın hazırlığı
 
