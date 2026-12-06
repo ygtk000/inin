@@ -12,6 +12,9 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.6.1
+- 🛴 Yeni oyun (tek kişilik ve online) varsayılan olarak **Rahat** zorlukla başlar: arazi ve yavaşlatmalar kapalı, ceza yok (ödül çarpanı ×1.0). Ayarlar → Zorluk'tan Normal ya da Gerçekçi seçilebilir; mevcut kayıtların seçimi değişmez.
+
 ## v2.6.0
 - 💬 **İNİN Online aşama 3–4: sohbet, arkadaşlar, sıralama.** Telefonda yeni sekmeler (yalnız online): 💬 Sohbet, 👥 Arkadaşlar, 🏆 Sıralama.
 - 🌍 Genel sohbet: herkese yaz (en çok 280 karakter, saniyede bir mesaj); yeni mesajlar sol altta 6 sn görünür. Kendi mesajını 🗑 ile silebilirsin, rahatsız eden oyuncuyu 🚫 ile engelleyebilirsin.
