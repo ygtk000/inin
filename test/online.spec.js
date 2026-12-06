@@ -89,7 +89,8 @@ async function isletmeSekmesi(p, filtre) {
   await modallariKapat(p);
   await p.bringToFront(); // klavye olayları yalnız öndeki sayfaya gider
   if (!(await p.locator(".phone .tab").count())) await p.keyboard.press("KeyM");
-  await p.locator(".phone .tab", { hasText: "İşletme" }).click();
+  await p.locator(".phone .tab", { hasText: "Şirket" }).click();
+  await p.locator(".phone .stab", { hasText: "İşletme" }).click();
   if (filtre) await p.locator(".ph-body .seg .btn", { hasText: filtre }).click();
 }
 
@@ -252,7 +253,8 @@ const kartlar = (p) => p.locator(".ph-body .card");
       await modallariKapat(p);
       await p.bringToFront();
       if (!(await p.locator(".phone .tab").count())) await p.keyboard.press("KeyM");
-      await p.locator(".phone .tab", { hasText: ad }).click();
+      await p.locator(".phone .tab", { hasText: "Sosyal" }).click();
+      await p.locator(".phone .stab", { hasText: ad }).click();
     };
     const telefonKapat = async (p) => {
       await p.bringToFront();
