@@ -12,6 +12,11 @@ iPhone: Safari'de aç → Paylaş → Ana Ekrana Ekle. İlk açılıştan sonra 
 
 ![QR](ININ_QR.png)
 
+## v2.6.2
+- 📱 **Telefon sekmeleri sadeleşti:** 11–14 sekme yerine üstte en çok 7 ana sekme: 🗺️ Harita · 💼 İş (İşler, Görev, Yarış) · 🏪 Şirket (İşletme, Filo) · 🛒 Alışveriş (Mağaza, Garaj) · 💬 Sosyal (online: Sohbet, Arkadaşlar, Sıralama) · 👤 Ben (Profil, Rozetler) · ⚙️ Ayarlar. Alt bölümler ana sekmenin altında düğme olarak çıkar; her grupta son açılan bölüm hatırlanır, okunmamış mesaj ve istek sayısı ana sekmede rozet olarak görünür.
+- ⚙️ **Ayarlar yeniden düzenlendi:** 4 bölüm (🎮 Oyun, 🖥️ Görüntü, 🕹️ Kontrol, 💾 Kayıt). Zorluk üç kartla seçilir (Rahat ×1.0, Normal ×1.5, Gerçekçi ×2.0); arazi, yavaşlatma ve ceza ayarları "Ayrıntılı ayarlar" altında. Açık/kapalı ayarlar anahtar oldu, ayar değişince sayfa başa kaymıyor.
+- 🛴 Düzeltme: eski kayıtlarda hiçbir zorluk seçili görünmüyor ve cezalar açık kalıyordu. Tüm kayıtlar bir kereliğine **Rahat**'a alınır; sonra oyuncunun seçtiği zorluk korunur.
+
 ## v2.6.1
 - 🛴 Yeni oyun (tek kişilik ve online) varsayılan olarak **Rahat** zorlukla başlar: arazi ve yavaşlatmalar kapalı, ceza yok (ödül çarpanı ×1.0). Ayarlar → Zorluk'tan Normal ya da Gerçekçi seçilebilir; mevcut kayıtların seçimi değişmez.
 
