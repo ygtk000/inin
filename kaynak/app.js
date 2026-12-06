@@ -26453,7 +26453,7 @@ void main() {
       daily: null,
       tutorial: 0,
       pos: null,
-      opt: { quality: 1, shadows: !0, steer: "slider", sound: !0, cam: 0, vib: !0, terrain: !0, pen: !0, outline: !0 },
+      opt: { quality: 1, shadows: !0, steer: "slider", sound: !0, cam: 0, vib: !0, terrain: !1, pen: !1, noslow: !0, outline: !0 },
       ach: {},
       disc: {},
       streak: 0,
