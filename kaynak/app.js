@@ -26453,7 +26453,7 @@ void main() {
       daily: null,
       tutorial: 0,
       pos: null,
-      opt: { quality: 1, shadows: !0, steer: "slider", sound: !0, cam: 0, vib: !0, terrain: !1, pen: !1, noslow: !0, outline: !0 },
+      opt: { quality: 1, shadows: !0, steer: "slider", sound: !0, cam: 0, vib: !0, terrain: !1, pen: !1, noslow: !0, zv: 1, outline: !0 },
       ach: {},
       disc: {},
       streak: 0,
@@ -26475,6 +26475,7 @@ void main() {
             ach: { ...(n.ach || {}) },
             disc: { ...(n.disc || {}) },
           }),
+          (n.opt || {}).zv !== 1 && Object.assign(S.save.opt, { terrain: !1, pen: !1, noslow: !0, zv: 1 }),
           S.save.money < 150 && S.save.v13 !== 1 && ((S.save.money += 250), (S.save.v13gift = 1)),
           (S.save.v13 = 1),
           !0
@@ -30395,6 +30396,7 @@ void main() {
     if (tam) {
       let e = M3();
       ((S.save = { ...e, ...p, upg: { ...e.upg, ...p.upg }, items: { ...e.items, ...p.items }, stats: { ...e.stats, ...(p.stats || {}) }, opt: { ...e.opt, ...((s && s.opt) || {}) }, ach: { ...(p.ach || {}) }, disc: { ...(p.disc || {}) }, v13: 1 }), delete S.save.pos);
+      ((s && s.opt) || {}).zv !== 1 && Object.assign(S.save.opt, { terrain: !1, pen: !1, noslow: !0, zv: 1 });
     } else {
       for (let k of ["money", "xp", "lvl", "own", "upg", "items", "streak"]) p[k] !== void 0 && (s[k] = p[k]);
       let v = V18S(),
@@ -32657,7 +32659,7 @@ html,body{font-stretch:100%}
         ["gar", "\u{1F3A8} Garaj"],
         ["me", "\u{1F464} Profil"],
         ["ach", "\u{1F3C6} Rozetler"],
-        ["set", "\u2699\uFE0F"],
+        ["set", "⚙️ Ayarlar"],
       ],
       t = Vn.querySelector(".tabs");
     if (NET.acik) {
@@ -32925,218 +32927,212 @@ html,body{font-stretch:100%}
         ));
     }
     if (is === "ach") ACHVIEW(n);
-    if (is === "set") {
-      let t = e.opt,
-        i = (s, a, r, o) => {
-          let c = Gn(`<div class="t">${s}</div>`),
-            l = Bt('<div class="seg" style="flex:2"></div>');
-          (a.forEach(([u, h]) => {
-            let f = Bt(`<div class="btn ${u === r ? "" : "gray"}">${h}</div>`);
-            ((f.onclick = () => {
-              (o(u), Ln(), ea());
-            }),
-              l.appendChild(f));
+    if (is === "set") SETUI(n, e);
+  }
+  var SETK = "oyun",
+    SETOZ = !1,
+    SETCSS =
+      ".setnav{position:sticky;top:-10px;z-index:3;display:flex;gap:4px;padding:5px;margin:-4px 0 10px;background:rgba(10,16,32,.94);border-radius:14px;border:1px solid rgba(255,255,255,.08)}" +
+      ".setnav div{flex:1;text-align:center;padding:9px 4px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;color:rgba(255,255,255,.65);white-space:nowrap}" +
+      ".setnav div.on{background:var(--acc);color:#06111f}" +
+      ".setg{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:2px 12px;margin-bottom:12px}" +
+      ".setgh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);padding:10px 0 4px}" +
+      ".setr{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}" +
+      ".setgh+.setr{border-top:0}.setr.tik{cursor:pointer}" +
+      ".setl{flex:1 1 150px;min-width:0}.setl b{display:block;font-size:14px}" +
+      ".setl small{display:block;font-size:11.5px;opacity:.6;margin-top:2px;font-family:Saira;line-height:1.3}" +
+      ".setsw{flex:none;width:46px;height:27px;border-radius:14px;background:rgba(255,255,255,.18);position:relative;transition:background .15s}" +
+      ".setsw i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.4)}" +
+      ".setsw.on{background:var(--acc)}.setsw.on i{left:22px}" +
+      ".setseg{display:flex;flex:0 1 auto;background:rgba(0,0,0,.28);border-radius:10px;padding:3px;gap:2px;margin-left:auto}" +
+      ".setseg div{padding:7px 11px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;color:rgba(255,255,255,.7);white-space:nowrap}" +
+      ".setseg div.on{background:var(--acc);color:#06111f}" +
+      ".setdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 0 10px}" +
+      ".setdiff div{position:relative;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);border-radius:12px;padding:10px 10px 12px;cursor:pointer}" +
+      ".setdiff div.on{border-color:var(--acc);background:rgba(61,188,200,.16)}" +
+      ".setdiff .ic{font-size:22px;display:block;line-height:1.1}.setdiff b{display:block;font-size:15px;margin-top:5px}" +
+      ".setdiff small{display:block;font-size:11px;opacity:.65;font-family:Saira;line-height:1.3;margin-top:3px}" +
+      ".setdiff em{position:absolute;top:9px;right:9px;font-style:normal;font-size:11px;font-weight:800;color:var(--acc)}" +
+      ".setdiff div.on:after{content:'✓';position:absolute;bottom:8px;right:10px;color:var(--acc);font-weight:900}" +
+      ".setnot{font-size:11.5px;opacity:.65;font-family:Saira;line-height:1.35;padding:0 0 10px}" +
+      ".setmore{padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px;font-weight:700;color:var(--acc);cursor:pointer}" +
+      ".setx{padding:10px 0 12px}.setx .card{margin:0 0 8px}";
+  function SETUI(n, e) {
+    let t = e.opt;
+    if (!document.getElementById("setcss")) {
+      let st = document.createElement("style");
+      ((st.id = "setcss"), (st.textContent = SETCSS), document.head.appendChild(st));
+    }
+    n.innerHTML = "";
+    let yeni = () => {
+        let y = n.scrollTop;
+        (SETUI(n, e), (n.scrollTop = y));
+      },
+      kaydet = () => {
+        (Ln(), yeni());
+      },
+      nav = Bt('<div class="setnav"></div>');
+    [
+      ["oyun", "🎮 Oyun"],
+      ["gor", "🖥️ Görüntü"],
+      ["kont", "🕹️ Kontrol"],
+      ["kayit", "💾 Kayıt"],
+    ].forEach(([k, ad]) => {
+      let b = Bt(`<div class="${k === SETK ? "on" : ""}">${ad}</div>`);
+      ((b.onclick = () => {
+        ((SETK = k), SETUI(n, e), (n.scrollTop = 0));
+      }),
+        nav.appendChild(b));
+    });
+    n.appendChild(nav);
+    let grup = (bs) => {
+        let g = Bt(`<div class="setg">${bs ? `<div class="setgh">${bs}</div>` : ""}</div>`);
+        return (n.appendChild(g), g);
+      },
+      satir = (g, ad, ac, ctl) => {
+        let r = Bt(`<div class="setr"><div class="setl"><b>${ad}</b>${ac ? `<small>${ac}</small>` : ""}</div></div>`);
+        return (r.appendChild(ctl), g.appendChild(r), r);
+      },
+      anahtar = (g, ad, ac, d, fn) => {
+        let r = satir(g, ad, ac, Bt(`<div class="setsw ${d ? "on" : ""}"><i></i></div>`));
+        (r.classList.add("tik"),
+          (r.onclick = () => {
+            (Hn.click(), fn(!d), kaydet());
+          }));
+      },
+      secim = (g, ad, ac, l, d, fn) => {
+        let sg = Bt('<div class="setseg"></div>');
+        (l.forEach(([v, h]) => {
+          let b = Bt(`<div class="${v === d ? "on" : ""}">${h}</div>`);
+          ((b.onclick = () => {
+            (Hn.click(), fn(v), kaydet());
           }),
-            c.appendChild(l),
-            n.appendChild(c));
-        };
-      (V18DIFF(i, t),
-      V18PERFUI(i, t),
-      i(
-        "Grafik",
-        [
-          [0, "D\xFC\u015F\xFCk"],
-          [1, "Orta"],
-          [2, "Y\xFCksek"],
-        ],
-        t.quality,
-        (s) => {
-          ((t.quality = s), vn("Grafik ayar\u0131 oyunu yeniden a\xE7\u0131nca tam uygulan\u0131r"), S.applyQuality && S.applyQuality());
-        },
-      ),
-        i(
-          "G\xF6lgeler",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.shadows,
-          (s) => {
-            ((t.shadows = s), S.applyQuality && S.applyQuality());
-          },
-        ),
-        i(
-          "\u26F0\uFE0F Arazi zorluklar\u0131<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">Kapal\u0131yken yoku\u015F, \xE7im, arnavut kald\u0131r\u0131m\u0131, kasis, kald\u0131r\u0131m ve ya\u011Fmur seni yava\u015Flatmaz.</div>",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.terrain !== !1,
-          (s) => {
-            ((t.terrain = s), (OPTX.terrain = s), vn(s ? "Arazi zorluklar\u0131 a\xE7\u0131k" : "Arazi zorluklar\u0131 kapal\u0131: yoku\u015Flar art\u0131k seni yormaz", "good"));
-          },
-        ),
-        i(
-          "\u{1F680} H\u0130\xC7B\u0130R \u015EEY YAVA\u015ELATMASIN<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">A\xE7\u0131kken \xE7arpma, kald\u0131r\u0131m, kasis, zemin, yoku\u015F, ya\u011Fmur, yaya/ara\xE7 temas\u0131 ve d\xFC\u015F\xFCk batarya \u0130N\u0130N'i yava\u015Flatmaz; batarya %25'in alt\u0131na d\xFC\u015Fmez.</div>",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.noslow === !0,
-          (s) => {
-            ((t.noslow = s), (OPTX.noslow = s), vn(s ? "Art\u0131k hi\xE7bir \u015Fey seni yava\u015Flatmaz" : "Yava\u015Flatmalar geri a\xE7\u0131ld\u0131", "good"));
-          },
-        ),
-        i(
-          "\u{1F46E} Cezalar<div class=\"d\" style=\"font-weight:400;font-family:Saira;font-size:12px\">Kapal\u0131yken h\u0131z s\u0131n\u0131r\u0131, park, \xE7arpma, revir ve taksi \xFCcreti yok; puan\u0131n d\xFC\u015Fmez.</div>",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.pen !== !1,
-          (s) => {
-            ((t.pen = s), (OPTX.pen = s), vn(s ? "Cezalar a\xE7\u0131k" : "Cezalar kapal\u0131: rahat\u0131na bak", "good"));
-          },
-        ),
-        i(
-          "\u270F\uFE0F Belirgin hatlar",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.outline !== !1,
-          (s) => {
-            ((t.outline = s), S.applyOutline && S.applyOutline());
-          },
-        ),
-        i(
-          "\u{1F3AF} Direksiyon hassasiyeti",
-          [
-            [0.6, "D\xFC\u015F\xFCk"],
-            [1, "Orta"],
-            [1.4, "Y\xFCksek"],
-          ],
-          t.steerK || 1,
-          (s) => (t.steerK = s),
-        ),
-        i(
-          "\u{1F518} Tu\u015F boyutu",
-          [
-            ["s", "K\xFC\xE7\xFCk"],
-            ["m", "Orta"],
-            ["l", "B\xFCy\xFCk"],
-          ],
-          t.ui || "m",
-          (s) => {
-            ((t.ui = s), UIsize());
-          },
-        ),
-        i(
-          "\u{1F4D6} \xD6\u011Freticiler",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.tut !== !1,
-          (s) => (t.tut = s),
-        ),
-        i(
-          "\u{1F3A5} Kamera",
-          [
-            [0, "Arkadan"],
-            [1, "Yak\u0131n"],
-            [2, "Uzak"],
-            [3, "1. \u015Fah\u0131s"],
-          ],
-          t.cam,
-          (s) => {
-            ((t.cam = s), (LOOK.yaw = LOOK.pitch = 0));
-          },
-        ),
-        i(
-          "\u{1F5FA}\uFE0F Mini harita boyutu",
-          [
-            [100, "K\xFC\xE7\xFCk"],
-            [132, "Orta"],
-            [170, "B\xFCy\xFCk"],
-            [210, "\xC7ok b\xFCy\xFCk"],
-          ],
-          t.mm || 132,
-          (s) => {
-            ((t.mm = s), MMsize());
-          },
-        ),
-        i(
-          "Direksiyon",
-          [
-            ["slider", "Kayd\u0131r\u0131c\u0131"],
-            ["free", "Serbest dokunu\u015F"],
-          ],
-          t.steer,
-          (s) => (t.steer = s),
-        ),
-        i(
-          "Ses",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.sound,
-          (s) => {
-            ((t.sound = s), z1(s));
-          },
-        ),
-        i(
-          "Titre\u015Fim",
-          [
-            [!0, "A\xE7\u0131k"],
-            [!1, "Kapal\u0131"],
-          ],
-          t.vib,
-          (s) => (t.vib = s),
-        ),
-        ONLINE() ||
-        n.appendChild(
-          Gn('<div class="t">\u{1F4BE} Kay\u0131t aktar</div><div class="d">Uygulamay\u0131 silip yeniden kuracaksan \xF6nce kopyala, sonra yap\u0131\u015Ft\u0131r.</div>', [
+            sg.appendChild(b));
+        }),
+          satir(g, ad, ac, sg));
+      },
+      opx = () => ((OPTX.noslow = t.noslow === !0), (OPTX.terrain = t.terrain !== !1 && !OPTX.noslow), (OPTX.pen = t.pen !== !1));
+    if (SETK === "oyun") {
+      let d = V18DP(),
+        g = grup("Zorluk"),
+        k = Bt('<div class="setdiff"></div>');
+      ([
+        ["rahat", "🛴", "Rahat", "Hiçbir şey yavaşlatmaz, ceza yok", "×1.0"],
+        ["normal", "🚦", "Normal", "Arazi ve engeller yavaşlatır, ceza yok", "×1.5"],
+        ["gercek", "⛰️", "Gerçekçi", "Her şey açık, cezalar dahil", "×2.0"],
+      ].forEach(([z, ic, ad, ac, x]) => {
+        let b = Bt(`<div class="${z === d ? "on" : ""}"><em>${x}</em><span class="ic">${ic}</span><b>${ad}</b><small>${ac}</small></div>`);
+        ((b.onclick = () => {
+          (Hn.click(),
+            z === "rahat"
+              ? ((t.terrain = !1), (t.pen = !1), (t.noslow = !0))
+              : z === "normal"
+                ? ((t.terrain = !0), (t.pen = !1), (t.noslow = !1))
+                : ((t.terrain = !0), (t.pen = !0), (t.noslow = !1)),
+            opx(),
+            vn(ad + " zorluk seçildi", "good"),
+            kaydet());
+        }),
+          k.appendChild(b));
+      }),
+        g.appendChild(k),
+        g.appendChild(
+          Bt(
+            `<div class="setnot">${d === "ozel" ? "<b>Özel ayar</b> kullanıyorsun. " : ""}Ödül çarpanı <b>×${V18DM().toFixed(2)}</b>: teslimat ücretine ve XP'ye uygulanır, yavaş sürüşün telafisidir. İşletme ve filo geliri her zorlukta aynı.</div>`,
+          ),
+        ));
+      let m = Bt(`<div class="setmore">${SETOZ ? "▾" : "▸"} Ayrıntılı ayarlar</div>`);
+      ((m.onclick = () => {
+        ((SETOZ = !SETOZ), yeni());
+      }),
+        g.appendChild(m),
+        SETOZ &&
+          (anahtar(g, "⛰️ Arazi zorlukları", "Yokuş, çim, arnavut kaldırımı, kasis ve yağmur yavaşlatır", t.terrain !== !1, (v) => ((t.terrain = v), opx())),
+          anahtar(g, "🚀 Hiçbir şey yavaşlatmasın", "Çarpma, zemin, yaya teması ve düşük batarya yavaşlatmaz", t.noslow === !0, (v) => ((t.noslow = v), opx())),
+          anahtar(g, "👮 Cezalar", "Hız sınırı, park, çarpma, revir ve taksi ücreti; sürüş puanı düşer", t.pen !== !1, (v) => ((t.pen = v), opx()))));
+      let g2 = grup("Oyun");
+      (anahtar(g2, "📖 Öğreticiler", "İpucu ve rehber balonları", t.tut !== !1, (v) => (t.tut = v)),
+        secim(g2, "🔔 Bildirimler", "Seviye, ödül ve olaylar", [[1, "Şerit"], [0, "Yazı"]], t.notif === 0 ? 0 : 1, (v) => (t.notif = v)));
+    } else if (SETK === "gor") {
+      let g = grup("Performans");
+      (secim(g, "⚡ Mod", "Akıcı modlar daha az ayrıntıyla daha yüksek FPS verir", [[0, "Görsel"], [1, "Akıcı"], [2, "Ultra"]], t.perf | 0, (v) => (t.perf = v)),
+        secim(g, "🖼️ Grafik", "Tam etkisi oyun yeniden açılınca", [[0, "Düşük"], [1, "Orta"], [2, "Yüksek"]], t.quality, (v) => {
+          ((t.quality = v), S.applyQuality && S.applyQuality());
+        }),
+        anahtar(g, "📐 Otomatik çözünürlük", "Oyun kasınca çözünürlüğü kendiliğinden düşürür", t.dynres === 1, (v) => (t.dynres = v ? 1 : 0)));
+      let g2 = grup("Görünüm");
+      (anahtar(g2, "🌗 Gölgeler", "", !!t.shadows, (v) => {
+        ((t.shadows = v), S.applyQuality && S.applyQuality());
+      }),
+        anahtar(g2, "✏️ Belirgin hatlar", "", t.outline !== !1, (v) => {
+          ((t.outline = v), S.applyOutline && S.applyOutline());
+        }),
+        anahtar(g2, "💨 Hız efektleri", "Görüş açılması, kamera yatışı, hız çizgileri", t.fx !== 0, (v) => (t.fx = v ? 1 : 0)),
+        secim(g2, "🎥 Kamera", "", [[0, "Arkadan"], [1, "Yakın"], [2, "Uzak"], [3, "1. şahıs"]], t.cam, (v) => {
+          ((t.cam = v), (LOOK.yaw = LOOK.pitch = 0));
+        }),
+        secim(g2, "🗺️ Mini harita", "", [[100, "Küçük"], [132, "Orta"], [170, "Büyük"], [210, "Dev"]], t.mm || 132, (v) => {
+          ((t.mm = v), MMsize());
+        }));
+    } else if (SETK === "kont") {
+      let g = grup("Sürüş");
+      (secim(g, "🕹️ Direksiyon", "", [["slider", "Kaydırıcı"], ["free", "Serbest dokunuş"]], t.steer, (v) => (t.steer = v)),
+        secim(g, "🎯 Hassasiyet", "", [[0.6, "Düşük"], [1, "Orta"], [1.4, "Yüksek"]], t.steerK || 1, (v) => (t.steerK = v)),
+        secim(g, "🔘 Tuş boyutu", "", [["s", "Küçük"], ["m", "Orta"], ["l", "Büyük"]], t.ui || "m", (v) => {
+          ((t.ui = v), UIsize());
+        }));
+      let g2 = grup("Ses ve titreşim");
+      (anahtar(g2, "🔊 Ses", "", !!t.sound, (v) => {
+        ((t.sound = v), z1(v));
+      }),
+        anahtar(g2, "📳 Titreşim", "", !!t.vib, (v) => (t.vib = v)));
+    } else {
+      let g = grup("Kayıt"),
+        x = Bt('<div class="setx"></div>');
+      (g.appendChild(x),
+        ONLINE()
+          ? x.appendChild(Bt('<div class="setnot" style="padding:0">Online ilerlemen sunucuda saklanır; kayıt aktarma yalnız tek kişilik oyunda.</div>'))
+          : x.appendChild(
+              Gn('<div class="t">💾 Kayıt aktar</div><div class="d">Uygulamayı silip yeniden kuracaksan önce kopyala, sonra yapıştır.</div>', [
+                {
+                  t: "Kopyala",
+                  cls: "gray",
+                  fn: () => {
+                    Ln();
+                    let c = btoa(unescape(encodeURIComponent(localStorage.getItem("inin_save_v3") || "")));
+                    (navigator.clipboard &&
+                      navigator.clipboard.writeText(c).then(
+                        () => vn("Kayıt kodu panoya kopyalandı", "good"),
+                        () => prompt("Kayıt kodun (kopyala):", c),
+                      )) ||
+                      prompt("Kayıt kodun (kopyala):", c);
+                  },
+                },
+                {
+                  t: "Yükle",
+                  cls: "gray",
+                  fn: () => {
+                    let c = prompt("Kayıt kodunu yapıştır:");
+                    if (!c) return;
+                    try {
+                      let j = decodeURIComponent(escape(atob(c.trim())));
+                      if (JSON.parse(j).v !== 3) throw 0;
+                      (localStorage.setItem("inin_save_v3", j), vn("Kayıt yüklendi, oyun yeniden açılıyor", "good"), setTimeout(() => location.reload(), 800));
+                    } catch {
+                      vn("Kayıt kodu geçersiz", "bad");
+                    }
+                  },
+                },
+              ]),
+            ),
+        x.appendChild(
+          Gn('<div class="t">Kaydı sıfırla</div><div class="d">Tüm ilerleme silinir.</div>', [
             {
-              t: "Kopyala",
-              cls: "gray",
-              fn: () => {
-                Ln();
-                let c = btoa(unescape(encodeURIComponent(localStorage.getItem("inin_save_v3") || "")));
-                (navigator.clipboard && navigator.clipboard.writeText(c).then(
-                  () => vn("Kay\u0131t kodu panoya kopyaland\u0131", "good"),
-                  () => prompt("Kay\u0131t kodun (kopyala):", c),
-                )) || prompt("Kay\u0131t kodun (kopyala):", c);
-              },
-            },
-            {
-              t: "Y\xFCkle",
-              cls: "gray",
-              fn: () => {
-                let c = prompt("Kay\u0131t kodunu yap\u0131\u015Ft\u0131r:");
-                if (!c) return;
-                try {
-                  let j = decodeURIComponent(escape(atob(c.trim())));
-                  if (JSON.parse(j).v !== 3) throw 0;
-                  (localStorage.setItem("inin_save_v3", j), vn("Kay\u0131t y\xFCklendi, oyun yeniden a\xE7\u0131l\u0131yor", "good"), setTimeout(() => location.reload(), 800));
-                } catch {
-                  vn("Kay\u0131t kodu ge\xE7ersiz", "bad");
-                }
-              },
-            },
-          ]),
-        ),
-        n.appendChild(
-          Gn('<div class="t">Kayd\u0131 s\u0131f\u0131rla</div><div class="d">T\xFCm ilerleme silinir.</div>', [
-            {
-              t: "S\u0131f\u0131rla",
+              t: "Sıfırla",
               cls: "red",
               fn: () =>
-                nh("T\xFCm ilerleme silinsin mi?", () => {
-                  (I1(),
-                    Ts(),
-                    J4("YEN\u0130 OYUN", "\u0130lerleme s\u0131f\u0131rland\u0131. K\xFCt\xFCphanenin \xF6n\xFCndesin.", "info"));
+                nh("Tüm ilerleme silinsin mi?", () => {
+                  (I1(), Ts(), J4("YENİ OYUN", "İlerleme sıfırlandı. Kütüphanenin önündesin.", "info"));
                 }),
             },
           ]),
@@ -33397,9 +33393,9 @@ html,body{font-stretch:100%}
   }
   function th(n, e, t) {
     let i =
-      Bt(`<div id="menu"><div class="box"><div class="kg">KELE\u015E GAMES</div><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.6.1</div>
+      Bt(`<div id="menu"><div class="box"><div class="kg">KELE\u015E GAMES</div><div class="logo">\u0130N<span>\u0130N</span></div><h3>\u0130T\xDC Ayaza\u011Fa \xB7 Scooter Sim\xFClat\xF6r\xFC</h3><div class="tag">Ger\xE7ek kamp\xFCs haritas\u0131 \xB7 ger\xE7ek yoku\u015Flar \xB7 v2.6.2</div>
     ${n ? '<div class="mbtn pri" id="mc"><i>\u25B6</i>Devam et</div>' : ""}<div class="mbtn ${n ? "" : "pri"}" id="mn"><i>${n ? "\uFF0B" : "\u25B6"}</i>${n ? "Yeni oyun" : "Ba\u015Fla"}</div><div class="mbtn" id="mo"><i>\u{1F310}</i>Online oyna</div><div class="mbtn" id="mh"><i>?</i>Nas\u0131l oynan\u0131r</div>
-    <div class="foot">v2.6.1 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
+    <div class="foot">v2.6.2 \xB7 Hayran yap\u0131m\u0131 oyun \xB7 ger\xE7ek bir scooter \u015Firketiyle ba\u011Flant\u0131s\u0131 yok \xB7 Harita \xA9 OpenStreetMap katk\u0131c\u0131lar\u0131 (ODbL, 26.11.2026) \xB7 Y\xFCkselti: SRTM / Terrain Tiles (AWS Open Data)</div></div></div>`);
     (mi.appendChild(i), mi.classList.add("inmenu"), (S.inMenu = !0));
     let s = i.querySelector(".box");
     i.addEventListener("pointermove", (r) => {
